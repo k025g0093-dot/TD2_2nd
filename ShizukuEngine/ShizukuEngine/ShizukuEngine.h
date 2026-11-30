@@ -175,6 +175,11 @@ public:
 	//スプライトの描画関数（引数は、左上を起点に下位置、回転、スケール、色、テクスチャです）
 	//--------------------------------------------------------------
 	void DrawSprite(const Vector2& pos, const float& rot, const float& width, const float& height, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+	
+	//--------------------------------------------------------------
+	//スプライトの範囲指定切り取り描画関数（引数は、左上を起点に下位置、回転、スケール、色、テクスチャです）
+	//--------------------------------------------------------------
+	void DrawSpriteRect(const Vector2& pos, const Vector2 srcPos, const Vector2 srcSize, const float rot, const Vector2 size, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
 
 	//--------------------------------------------------------------
 	//モデルの描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です

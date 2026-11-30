@@ -4,8 +4,8 @@
 #include <string>
 #include <array>
 #include <vector>
-
 #include "DirectXTex.h"
+#include "Allinclude/AllVector.h"
 
 //テクスチャの読み込みとSRVの管理を行う
 class TextureManager
@@ -34,6 +34,11 @@ public:
 
 	D3D12_CPU_DESCRIPTOR_HANDLE GetCPUHandle(int index);
 
+	Vector2 GetLeftTop()const { return textureLeftTop; }
+	Vector2 GetTexSize()const { return textureSize; }
+
+	const Vector2 GetTextureSize(uint32_t textureIndex);
+
 private://プライベート関数
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> CreateTextureResource(const DirectX::TexMetadata& metadata);
@@ -51,7 +56,11 @@ private://プライベート関数
 	D3D12_CPU_DESCRIPTOR_HANDLE GetCPUHandleFromHeapIndex(uint32_t heapIndex);
 	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandleFromHeapIndex(uint32_t heapIndex) ;
 
+
 private://メンバ変数
+
+	Vector2 textureLeftTop = { 0.0f,0.0f };
+	Vector2 textureSize = { 100.0f,100.0f };
 
 	//外から借りているもの
 	ID3D12Device* mDevice = nullptr;

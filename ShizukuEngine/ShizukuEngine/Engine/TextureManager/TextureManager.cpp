@@ -238,5 +238,15 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetGPUHandleFromHeapIndex(
 	return handleGPU;
 }
 
+const Vector2 TextureManager::GetTextureSize(uint32_t textureIndex) {
+	assert(textureIndex);
+	Vector2 result{};
+	mTextures[textureIndex]->GetDesc();
+	
+	result.x=(float)mTextures[textureIndex]->GetDesc().Height;
+	result.y=(float)mTextures[textureIndex]->GetDesc().Width;
+	
+	return  result;
+}
 
 #pragma endregion

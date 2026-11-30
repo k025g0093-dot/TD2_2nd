@@ -54,3 +54,4 @@ void Sprite::Draw(ID3D12GraphicsCommandList* cmdList,
 
     cmdList->DrawInstanced(4, instanceCount, 0, startInstanceLocation);
 }
+

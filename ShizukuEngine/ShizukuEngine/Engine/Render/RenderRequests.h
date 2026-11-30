@@ -17,6 +17,8 @@ struct DrawRequest {
 	Vector3 rot = { 0,0,0 };
 	Vector3 scale = { 1,1,1 };
 	Vector3 pos = { 0,0,0 };
+	Vector2 uvSize = { 1.0f,1.0f };//UVの幅
+	Vector2 uvOffset = { 0.0f,0.0f };//UVの開始位置
 	int textureIndex = 0;
 	bool isMesh = false;//3Dオブジェクト化どうかの確認
 	bool isSprit = false;//スプライトかそうでないかの確認

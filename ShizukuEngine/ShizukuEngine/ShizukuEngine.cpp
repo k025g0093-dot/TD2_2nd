@@ -235,7 +235,7 @@ Matrix4x4 ShizukuEngine::GetSocketMatrix(
 
 	if (boneSlot<0 || boneSlot>mAnimators.size() ||
 		boneIndex<0 || boneIndex>kMaxBones) {
-		return Multiply(worldMat,actorWorldMatrix);
+		return Multiply(worldMat, actorWorldMatrix);
 	}
 
 
@@ -479,6 +479,44 @@ void ShizukuEngine::DrawSprite
 }
 #pragma endregion
 
+#pragma region 画像描画関数
+
+void ShizukuEngine::DrawSpriteRect
+(
+	const Vector2& pos,
+	const Vector2 srcPos,
+	const Vector2 srcSize,
+	const float rot,
+	const Vector2 size,
+	const Vector4 color,
+	int textureIndex
+) {
+	if (!mSprite) {
+		mSprite = std::make_unique<Sprite>();
+		mSprite->Initialization(mDX12Context.GetDevice());
+	}
+
+
+
+	DrawRequest req;
+	req.model = mSprite.get();
+	req.pos = { pos.x,pos.y,0 };
+
+	req.uvOffset.x = srcPos.x / mTextureManager.GetTextureSize(textureIndex).x;
+	req.uvOffset.y = srcPos.y / mTextureManager.GetTextureSize(textureIndex).y;
+	req.uvSize.x = srcSize.x / mTextureManager.GetTextureSize(textureIndex).x;
+	req.uvSize.y = srcSize.y/ mTextureManager.GetTextureSize(textureIndex).y;
+
+	req.scale = { size.x,size.y,0 };
+	req.rot = { 0,0,rot };
+	req.color = color;
+	req.textureIndex = textureIndex;
+	req.lightId = 1;
+	req.isSprit = true;
+	mRenderRequests.DrawRequestsSubmission(req);
+}
+#pragma endregion
+
 #pragma region 3Dモデル描画関数
 
 void ShizukuEngine::DrawModel
@@ -654,7 +692,7 @@ OBB ShizukuEngine::CreatModelOBBCollision(
 	const int modelIndex,
 	const Matrix4x4 mat
 ) {
-	
+
 	OBB obb{};
 	obb = UpdateMoelOBB(mat, mModelManager.Get(modelIndex)->GetLocalOBB());
 	return obb;
