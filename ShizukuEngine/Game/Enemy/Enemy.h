@@ -38,6 +38,16 @@ public:
     float GetCollisionRadius() const { return 1.2f; }
     const Vector3& GetPosition() const { return mPosition; }
 
+    // 現在のHP
+    int GetHP() const {
+        return mHP;
+    }
+
+    // 最大HP
+    int GetMaxHP() const {
+        return mMaxHP;
+    }
+
     // 敵の位置を変更
     void SetPosition(const Vector3& position) {
         mPosition = position;
@@ -85,4 +95,8 @@ private:
 
     // 弾の管理
     std::vector<Bullet> mBullets;
+
+    // HP
+    int mHP = 0;
+    int mMaxHP = 0;
 };

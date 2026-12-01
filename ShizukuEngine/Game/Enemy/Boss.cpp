@@ -45,6 +45,9 @@ void Boss::Initialize(int model, int animation, const Vector3& position) {
     mSummonRequested = false;
 
     mRecoveryTimer = 0.0f;
+
+    // HPを初期化
+    mHP = mMaxHP;
 }
 
 // GameSceneに召喚要求を渡す

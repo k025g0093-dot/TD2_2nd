@@ -40,6 +40,16 @@ public:
 
     const Vector3& GetScale() const { return mScale; }
 
+    // 現在のHP
+    int GetHP() const {
+        return mHP;
+    }
+
+    // 最大HP
+    int GetMaxHP() const {
+        return mMaxHP;
+    }
+
 private:
 
     // 通常移動
@@ -167,4 +177,8 @@ private:
     float mRecoveryTimer = 0.0f;
 
     static constexpr float kFieldHalf = 95.0f;
+
+    // HP
+    int mHP = 0;
+    int mMaxHP = 100;
 };
