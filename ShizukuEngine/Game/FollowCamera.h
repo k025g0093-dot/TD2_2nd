@@ -23,7 +23,7 @@ private:
 
 	float mYaw=0.0f;
 	float mPitch=0.3f;
-	float mDistance=10.0f;
+	float mDistance=15.0f;
 
 };
 

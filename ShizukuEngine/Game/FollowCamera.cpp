@@ -32,11 +32,11 @@ Vector3 FollowCamera::UpdateRotate(
 	mPitch += rotate.x;
 	mYaw += rotate.y;
 
-	if (mPitch <= -0.3f) {
-		mPitch = -0.3f;
+	if (mPitch <= -0.02f) {
+		mPitch = -0.02f;
 	}
-	else if (mPitch >= 1.2f) {
-		mPitch = 1.2f;
+	else if (mPitch >= 0.8f) {
+		mPitch = 0.8f;
 	}
 
 	return Vector3{ mPitch, mYaw,0.0f };
