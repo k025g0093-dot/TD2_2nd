@@ -69,7 +69,7 @@ void GameScene::Update(float dt) {
 
 		Run(dt);
 
-		if (mEngine->GetInput().GetKeyDown(VK_SPACE)) {
+		if (mEngine->GetInput().GetKeyDown(VK_CONTROL)) {
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			mPhese = Phese::kFadeOut;
 		}
