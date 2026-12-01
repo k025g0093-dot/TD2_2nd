@@ -24,15 +24,21 @@ void Enemy::Initialize(
     if (mType == Type::kChase) {
 
         mSpeed = 4.0f;
+        mMaxHP = 1;
     }
     else if (mType == Type::kRanged) {
 
         mSpeed = 2.5f;
+        mMaxHP = 1;
     }
     else if (mType == Type::kElite) {
 
         mSpeed = 4.0f;
+        mMaxHP = 2;
     }
+
+    // 現在のHPを最大HPに設定
+    mHP = mMaxHP;
 }
 
 // 更新
