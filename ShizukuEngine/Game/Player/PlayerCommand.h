@@ -1,5 +1,6 @@
 #pragma once
 #include "../../ShizukuEngine/Engine/Math/Vector3.h"
+#include "../../ShizukuEngine/Engine/Math/Vector.h"
 
 struct PlayerCommand
 {

@@ -16,9 +16,16 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	player = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
 	dancce= mEngine->LoadAnimation("resources/Flair/Flair.dae", player);
 	dancce = mEngine->CreateAnimator(dancce);
+	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
-	mPlayer.Initialize(player, dancce,Vector3{ 0.0f,0.0f,0.0f });
+	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
+
+	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "mixamorig_RightHand");
+
+
 	mFollowCamera.Initialize(mPlayer.GetPosition());
+
+	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
 
 	// 敵
 	enemy = mEngine->LoadModel("resources/Flair/Flair.dae");
@@ -104,6 +111,8 @@ void GameScene::Draw() {
 
 void GameScene::Run(float dt) {
 
+
+
 	PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(),dt);
 
 	mEngine->GetCamera().SetCameraRot(
@@ -111,6 +120,14 @@ void GameScene::Run(float dt) {
 	);
 
 	mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
+
+	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+		mRighitHandBoneIndex, dancce,
+		holdPos, holdRot, holdScale,
+		mPlayer.GetPosition(), mPlayer.GetRotation(), mPlayer.GetScale()
+	);
+
+	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
 
 	mEngine->GetCamera().SetCameraPos(
 		mFollowCamera.UpdatePos(mPlayer.GetPosition())

@@ -41,7 +41,7 @@ private:
 private:
 
 	ShizukuEngine* mEngine = nullptr;
-	
+
 	Phese mPhese = Phese::kFadeIn;
 
 	Fade* mFade = nullptr;
@@ -67,6 +67,8 @@ private:
 	int field = 0;
 	int player = 0;
 	int dancce = 0;
+	int weapon = 0;
+	int mRighitHandBoneIndex = 0;
 
 	int enemy = 0;
 	int enemyAnimation = 0;
@@ -79,6 +81,14 @@ private:
 
 	//ゲームの状態
 	bool isFinished = false;
+
+	/*ソケット式ワールドマトリックス*/
+	
+	Vector3 holdPos = { 0, 0, 0 };
+	Vector3 holdRot = { 0, 0, 0 };
+	Vector3 holdScale = { 0.005f, 0.005f, 0.005f };
+
+	Matrix4x4 mPlayerSocketMatrix{};
 
 };
 
