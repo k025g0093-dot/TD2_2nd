@@ -26,6 +26,8 @@ public:
 
 	Matrix4x4 GetBoneWorldMatrix(int boneIndex,const Matrix4x4 worldMatrix)const;
 
+	bool IsAnimationFinished()const { return mIsFinished; }
+
 private:
 	
 

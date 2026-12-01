@@ -113,6 +113,15 @@ public:
 	void ChangeAnimation(int animators, int animation, bool isRooped = true);
 
 	//--------------------------------------------------------------
+	//アニメーションが終わったかを返す関数
+	//--------------------------------------------------------------
+	bool  IsAnimationFinished(int animator) {
+		if (animator < 0 || animator >= (int)mAnimators.size()) { return false; }
+		if (mAnimators[animator] == nullptr) { return false; }
+		return mAnimators[animator]->IsAnimationFinished();
+	}
+
+	//--------------------------------------------------------------
 	//アニメーションメモリ開放関数
 	//--------------------------------------------------------------
 	void ReleaseAnimator(int animator);
