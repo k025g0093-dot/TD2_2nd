@@ -86,7 +86,7 @@ private:
 	
 	Vector3 holdPos = { 0, 0, 0 };
 	Vector3 holdRot = { 0, 0, 0 };
-	Vector3 holdScale = { 0.005f, 0.005f, 0.005f };
+	Vector3 holdScale = { 0.02f, 0.02f, 0.02f };
 
 	Matrix4x4 mPlayerSocketMatrix{};
 
