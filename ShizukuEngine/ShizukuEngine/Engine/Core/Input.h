@@ -71,7 +71,7 @@ public:
 		return (mKeysCurr[vKey] & 0x80) != 0;
 	}
 
-	void SetWindou(HWND hwnd) {
+	void SetWindow(HWND hwnd) {
 		mhwnd = hwnd;
 	}
 

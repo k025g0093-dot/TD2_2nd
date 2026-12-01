@@ -113,6 +113,11 @@ public:
 	void ChangeAnimation(int animators, int animation, bool isRooped = true);
 
 	//--------------------------------------------------------------
+	//アニメーションメモリ開放関数
+	//--------------------------------------------------------------
+	void ReleaseAnimator(int animator);
+
+	//--------------------------------------------------------------
 	//アニメーションのボーンを指定してそれを返す関数
 	// 引数はスキンモデルの番号とほしいボーンの名前です
 	//--------------------------------------------------------------
@@ -277,9 +282,13 @@ private://各種変数などの初期化
 
 	Animation mAnimation{};
 	Animator mAnimator{};
+	/*アニメーションのベクター*/
 	std::vector<std::unique_ptr<Animation>> mAnimations;
+	/*アニメーターのベクター*/
 	std::vector < std::unique_ptr< Animator>> mAnimators{};
-
+	/*アニメーターの空きスロット*/
+	std::vector<int>mFreeAnimatorSlots;
+	
 	ModelManager mModelManager{};
 
 #ifdef USE_IMGUI

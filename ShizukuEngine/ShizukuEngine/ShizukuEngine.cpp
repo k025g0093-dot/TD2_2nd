@@ -70,7 +70,7 @@ void ShizukuEngine::Initialize(int width, int Height) {
 
 
 	/*マウス固定機能*/
-	mInput.SetWindou(mWinApp.GetHwnd());
+	mInput.SetWindow(mWinApp.GetHwnd());
 
 
 	//ImGuiの初期化
@@ -191,17 +191,39 @@ int ShizukuEngine::CreateAnimator(int animation) {
 	if (animation < 0) { return -1; }
 	auto animator = std::make_unique<Animator>();
 	animator->Initialize(mAnimations[animation].get());
-	mAnimators.push_back(std::move(animator));
-
+	/*アニメーターの空きがあるかつフリースロットに空きがある場合は優先的に入れる*/
+	if (!mFreeAnimatorSlots.empty()) {
+		/*スロットの番号を取得*/
+		int freeSlot = mFreeAnimatorSlots.back();
+		/*スロットからリストを削除*/
+		mFreeAnimatorSlots.pop_back();
+		/*該当のスロットにアニメーターを格納*/
+		mAnimators[freeSlot] = std::move(animator);
+	}
+	else {
+		/*空きがない場合は後ろに追加していく*/
+		mAnimators.push_back(std::move(animator));
+	}
 	mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
 	return static_cast<int>(mAnimators.size()) - 1;
 }
 
-void ShizukuEngine::ChangeAnimation(int animators, int animation, bool isRooped) {
+void ShizukuEngine::ChangeAnimation(int animators, int animation, bool isRoped) {
 	/*アニメーション切り替え時に変える先にアニメーションが存在するかの確認*/
 	/*無ければ早期return*/
 	if (animators < 0 || animators >= (int)mAnimators.size()) { return; }
-	mAnimators[animators]->PlayAnimation(mAnimations[animation].get(), isRooped);
+	if (mAnimators[animators] == nullptr) { return; }
+	mAnimators[animators]->PlayAnimation(mAnimations[animation].get(), isRoped);
+}
+
+void ShizukuEngine::ReleaseAnimator(int animator) {
+	/*アニメーターのメモリが存在するかの確認*/
+	if (animator < 0 || animator >= (int)mAnimators.size()) { return; }
+	/*すでにアニメーターのメモリがない場合の確認*/
+	if (mAnimators[animator] == nullptr) { return; }
+	/*アニメーターのメモリ開放*/
+	mAnimators[animator] = nullptr;
+	mFreeAnimatorSlots.push_back(animator);
 }
 
 int ShizukuEngine::GetBoneIndex(int skinnedModel, const std::string& boneName) {
@@ -230,7 +252,6 @@ Matrix4x4 ShizukuEngine::GetSocketMatrix(
 	/*武器などの持ち物の行列*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);
 
-	/*対象になるボーンの行列*/
 	Matrix4x4 boneWorldMatrix = mAnimators[boneSlot]->GetBoneWorldMatrix(boneIndex, MakeIdentity4x4());
 
 	if (boneSlot<0 || boneSlot>mAnimators.size() ||
@@ -300,6 +321,7 @@ void ShizukuEngine::Update() {
 
 	/*アニメーションの更新*/
 	for (auto& animator : mAnimators) {
+		if (animator == nullptr) { continue; }
 		animator->UpdateAnimation(deltaTime);
 	}
 }
@@ -354,6 +376,7 @@ void ShizukuEngine::PostDraw()
 
 	/*アニメーションのボーンのマトリックスをアニメータの数だけ詰める*/
 	for (int it = 0; it < mAnimators.size(); it++) {
+		if (mAnimators[it] == nullptr) { continue; }
 		mRenderRequests.SetBoneMatrices(mAnimators[it]->GetAnimationMatrix(), it);
 	}
 
@@ -505,7 +528,7 @@ void ShizukuEngine::DrawSpriteRect
 	req.uvOffset.x = srcPos.x / mTextureManager.GetTextureSize(textureIndex).x;
 	req.uvOffset.y = srcPos.y / mTextureManager.GetTextureSize(textureIndex).y;
 	req.uvSize.x = srcSize.x / mTextureManager.GetTextureSize(textureIndex).x;
-	req.uvSize.y = srcSize.y/ mTextureManager.GetTextureSize(textureIndex).y;
+	req.uvSize.y = srcSize.y / mTextureManager.GetTextureSize(textureIndex).y;
 
 	req.scale = { size.x,size.y,0 };
 	req.rot = { 0,0,rot };
@@ -677,6 +700,7 @@ std::vector<OBB> ShizukuEngine::CreateAnimationModelOBBsCollision(
 
 	if (!model) { std::vector<OBB>; }
 	if (boneSlot < 0) { std::vector<OBB>; }
+	if(mAnimators[boneSlot]==nullptr) { std::vector<OBB>; }
 
 	/*ワールドマトリックスの作成*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);
