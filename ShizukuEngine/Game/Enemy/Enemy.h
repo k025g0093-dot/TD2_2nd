@@ -48,6 +48,14 @@ public:
         return mMaxHP;
     }
 
+    // ダメージを受ける
+    void TakeDamage(int damage);
+
+    // HPが0か確認
+    bool IsDead() const {
+        return mHP <= 0;
+    }
+
     // 敵の位置を変更
     void SetPosition(const Vector3& position) {
         mPosition = position;

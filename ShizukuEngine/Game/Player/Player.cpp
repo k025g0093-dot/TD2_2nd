@@ -9,21 +9,44 @@ void Player::Initialize(int model, int animation, int weapon, const Vector3& pos
 	mAnimation = animation;
 	mPosition = position;
 	mWaponModel = weapon;
+	mScale = { 1,1,1 };
 
+	// 回避の初期化
 	mIsDodging = false;
 	mPrevDodgeButton = false;
 
 	mDodgeDirection = Vector3{};
-	mScale = { 1,1,1 };
 	mDodgeTimer = 0.0f;
 	mDodgeCooldownTimer = 0.0f;
+
+	// 攻撃の初期化
+	mPrevAttackButton = false;
+	mAttackThisFrame = false;
 }
 
 void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
+	// プレイヤーの向き
+	mRotationY = yaw;
+
 	// クールタイム更新
 	if (mDodgeCooldownTimer > 0.0f) {
 		mDodgeCooldownTimer -= dt;
+	}
+
+	// Aボタンを押した瞬間を取得
+	bool attackPressed = cmd.isAttack && !mPrevAttackButton;
+
+	mPrevAttackButton = cmd.isAttack;
+
+	// 毎フレーム初期化
+	mAttackThisFrame = false;
+
+	// 回避中でなければ攻撃
+	if (attackPressed && !mIsDodging) {
+
+		// このフレームに攻撃判定を発生
+		mAttackThisFrame = true;
 	}
 
 	// Bボタンを押した瞬間
@@ -102,6 +125,4 @@ void Player::Draw(ShizukuEngine* engine) {
 		mWeaponMatrix,
 		{ 1.0f, 1.0f, 1.0f, 1.0f },-1
 	);
-
-
 }

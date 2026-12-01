@@ -38,6 +38,9 @@ private:
 
 	void EnemyToPlayer();
 
+	// プレイヤーの横振り攻撃
+	void PlayerAttackCollision();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;

@@ -21,6 +21,13 @@ public:
 	int GetModel() const { return mModel; }
 	bool IsShotThisFrame() const { return mShotThisFrame; }
 
+	// 攻撃を開始したフレームか
+	bool IsAttackThisFrame() const { return mAttackThisFrame; }
+	// 攻撃範囲
+	float GetAttackRange() const { return mAttackRange; }
+	// 扇形の半角
+	float GetAttackHalfAngle() const { return mAttackHalfAngle; }
+
 	void SetRighitHandBoneIndex(int index) { mRighitHandBoneIndex = index; }
 	void SetWeaponMatrix(Matrix4x4 mat) { mWeaponMatrix = mat; }
 
@@ -53,6 +60,16 @@ private:
 
 	float mDodgeCooldown = 0.5f;
 	float mDodgeCooldownTimer = 0.0f;
+
+	// 攻撃
+	bool mPrevAttackButton = false;
+	bool mAttackThisFrame = false;
+
+	// 攻撃距離
+	float mAttackRange = 5.0f;
+
+	// 正面から左右60度ずつ
+	float mAttackHalfAngle = 3.14159265f / 3.0f;
 
 	static constexpr float kFieldHalf = 99.0f; // 壁の内側が ±100、自機の半径ぶん内側
 

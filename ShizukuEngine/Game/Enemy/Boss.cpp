@@ -606,3 +606,26 @@ void Boss::Draw(ShizukuEngine* engine) {
         { 1.0f, 1.0f, 1.0f, 1.0f }
     );
 }
+
+void Boss::TakeDamage(int damage) {
+
+    if (IsDead()) {
+        return;
+    }
+
+    if (damage <= 0) {
+        return;
+    }
+
+    // HPを減らす
+    mHP -= damage;
+
+    if (mHP < 0) {
+        mHP = 0;
+    }
+
+    // 倒されたら召喚要求を消す
+    if (IsDead()) {
+        mSummonRequested = false;
+    }
+}

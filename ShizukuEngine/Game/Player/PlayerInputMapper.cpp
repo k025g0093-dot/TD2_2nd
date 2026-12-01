@@ -15,6 +15,7 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt)const {
 
 	bool fire = false;
 	bool dodge = false;
+	bool attack = false;
 
 	if (input.GetMouseButton(0)) { fire = true; }
 
@@ -27,6 +28,7 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt)const {
 		if (padAim.Length() > 0.0f) { aim = padAim*mPadLookSpeed * dt; }
 		if (input.GetPadButton(XINPUT_GAMEPAD_RIGHT_SHOULDER)) { fire = true; }
 		if (input.GetPadButton(XINPUT_GAMEPAD_B)) { dodge = true; }
+		if (input.GetPadButton(XINPUT_GAMEPAD_A)) { attack = true; }
 	}
 
 	PlayerCommand cmd;
@@ -35,6 +37,7 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt)const {
 	cmd.aim = aim;
 	cmd.isFire = fire;
 	cmd.isDodge = dodge;
+	cmd.isAttack = attack;
 	return cmd;
 
 }

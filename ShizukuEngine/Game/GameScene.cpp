@@ -1,5 +1,6 @@
 #include "GameScene.h"
 
+#include <cmath>
 #include <cstdio>
 #include <Windows.h>
 #include <algorithm>
@@ -93,7 +94,9 @@ void GameScene::Draw() {
 
 	mPlayer.Draw(mEngine);
 
-	mBoss.Draw(mEngine);
+	if (!mBoss.IsDead()) {
+		mBoss.Draw(mEngine);
+	}
 
 	for (Enemy& enemy : mEnemies) {
 		enemy.Draw(mEngine);
@@ -133,7 +136,16 @@ void GameScene::Run(float dt) {
 		mFollowCamera.UpdatePos(mPlayer.GetPosition())
 	);
 
-	mBoss.Update(mPlayer.GetPosition(), dt);
+	// ボスが生きている場合だけ更新
+	if (!mBoss.IsDead()) {
+
+		mBoss.Update(mPlayer.GetPosition(), dt);
+
+		// エリート召喚
+		if (mBoss.ConsumeSummonRequest()) {
+			SpawnEliteEnemy();
+		}
+	}
 
 	// 敵の移動前の位置を保存
 	mEnemyOldPositions.clear();
@@ -160,6 +172,19 @@ void GameScene::Run(float dt) {
 	}
 
 	AllCollision();
+
+	// HPが0になった敵を削除
+	mEnemies.erase(
+		std::remove_if(
+			mEnemies.begin(),
+			mEnemies.end(),
+			[](const Enemy& enemy) {
+
+				return enemy.IsDead();
+			}
+		),
+		mEnemies.end()
+	);
 }
 
 void GameScene::SpawnEnemy() {
@@ -270,6 +295,7 @@ void GameScene::AllCollision() {
 	EnemyToPlayer();
 	BossToPlayerCollision();
 	EnemyToEnemyCollision();
+	PlayerAttackCollision();
 }
 
 void GameScene::EnemyToPlayer() {
@@ -297,6 +323,10 @@ void GameScene::EnemyToPlayer() {
 
 
 void GameScene::BossToPlayerCollision() {
+
+	if (mBoss.IsDead()) {
+		return;
+	}
 
 	std::vector<OBB>playerObb{};
 	playerObb = mEngine->CreateAnimationModelOBBsCollision(
@@ -454,6 +484,100 @@ void GameScene::EnemyToEnemyCollision() {
 		// 回り込めない場合はその場で停止
 		if (!moved) {
 			enemy.SetPosition(oldPosition);
+		}
+	}
+}
+
+void GameScene::PlayerAttackCollision() {
+
+	// Aボタンを押した瞬間だけ判定
+	if (!mPlayer.IsAttackThisFrame()) {
+		return;
+	}
+
+	// プレイヤーの位置
+	Vector3 playerPosition = mPlayer.GetPosition();
+
+	// 攻撃距離
+	float attackRange = mPlayer.GetAttackRange();
+
+	// 攻撃角度
+	float attackHalfAngle = mPlayer.GetAttackHalfAngle();
+
+	// プレイヤーの向き
+	float playerYaw = mPlayer.GetRotationY();
+
+	// 1回の攻撃ダメージ
+	const int attackDamage = 1;
+
+	// 扇形の攻撃範囲に入っているか調べる
+	auto IsInAttackRange = [&](const Vector3& targetPosition) {
+
+		// プレイヤーから対象への方向
+		float dx = targetPosition.x - playerPosition.x;
+		float dz = targetPosition.z - playerPosition.z;
+
+		// 対象までの距離
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		// 攻撃範囲より遠い場合
+		if (distance > attackRange) {
+			return false;
+		}
+
+		// 同じ位置にいる場合
+		if (distance <= 0.001f) {
+			return true;
+		}
+
+		// 対象がいる角度
+		float targetAngle = std::atan2(dx, dz);
+
+		// プレイヤー正面との角度差
+		float angleDiff = targetAngle - playerYaw;
+
+		// -π ～ π に補正
+		angleDiff = std::atan2(
+			std::sin(angleDiff),
+			std::cos(angleDiff)
+		);
+
+		// 扇形の範囲内か判定
+		return std::abs(angleDiff) <= attackHalfAngle;
+
+		};
+
+	// 通常敵・遠距離敵・エリート敵
+	for (Enemy& enemy : mEnemies) {
+
+		// すでに倒れている敵は無視
+		if (enemy.IsDead()) {
+			continue;
+		}
+
+		// 攻撃範囲内ならダメージ
+		if (IsInAttackRange(enemy.GetPosition())) {
+
+			enemy.TakeDamage(attackDamage);
+
+			OutputDebugStringA(
+				"Player Attack Hit Enemy\n"
+			);
+		}
+	}
+
+	// ボスの攻撃判定
+	if (!mBoss.IsDead()) {
+
+		if (IsInAttackRange(mBoss.GetPosition())) {
+
+			mBoss.TakeDamage(attackDamage);
+
+			OutputDebugStringA(
+				"Player Attack Hit Boss\n"
+			);
 		}
 	}
 }
