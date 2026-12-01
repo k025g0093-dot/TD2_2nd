@@ -248,3 +248,24 @@ void Enemy::Draw(ShizukuEngine* engine) {
         );
     }
 }
+
+void Enemy::TakeDamage(int damage) {
+
+    // HPが0なら何もしない
+    if (IsDead()) {
+        return;
+    }
+
+    // 0以下のダメージは受け付けない
+    if (damage <= 0) {
+        return;
+    }
+
+    // HPを減らす
+    mHP -= damage;
+
+    // HPがマイナスにならないようにする
+    if (mHP < 0) {
+        mHP = 0;
+    }
+}

@@ -50,6 +50,14 @@ public:
         return mMaxHP;
     }
 
+    // ダメージを受ける
+    void TakeDamage(int damage);
+
+    // HPが0か確認
+    bool IsDead() const {
+        return mHP <= 0;
+    }
+
 private:
 
     // 通常移動

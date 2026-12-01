@@ -8,6 +8,7 @@ struct PlayerCommand
 	Vector3 aim{};
 	bool isFire = false;
 	bool isDodge = false;
+	bool isAttack = false;
 };
 
 
