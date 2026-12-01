@@ -7,24 +7,33 @@ class Player
 {
 public:
 
-	void Initialize(int model, int animation,const Vector3& position);
+	void Initialize(int model, int animation, int weapon, const Vector3& position);
 
-	void Update(const PlayerCommand& cmd,float yaw, float dt);
+	void Update(const PlayerCommand& cmd, float yaw, float dt);
 
 	void Draw(ShizukuEngine* engine);
 
 	const Vector3& GetPosition() const { return mPosition; }
 	const Vector3& GetScale()const { return mScale; }
+	const Vector3& GetRotation()const { return mRotation; }
+	const Vector3& GetDodgeDirection() const { return mDodgeDirection; }
 	float GetRotationY() const { return mRotationY; }
 	int GetModel() const { return mModel; }
 	bool IsShotThisFrame() const { return mShotThisFrame; }
+
+	void SetRighitHandBoneIndex(int index) { mRighitHandBoneIndex = index; }
+	void SetWeaponMatrix(Matrix4x4 mat) { mWeaponMatrix = mat; }
 
 private:
 
 	int mModel = -1;
 	int mAnimation = -1;
+	int mWaponModel = -1;
+	int mRighitHandBoneIndex = -1;
+
 	Vector3 mPosition{};
 	Vector3 mScale{};
+	Vector3 mRotation{};
 	float mRotationY = 0.0f;
 
 	float mSpeed = 10.0f;
@@ -47,5 +56,11 @@ private:
 
 	static constexpr float kFieldHalf = 99.0f; // 壁の内側が ±100、自機の半径ぶん内側
 
+	Matrix4x4 mWeaponMatrix={
+		1,0,0,0,
+		0,1,0,0,
+		0,0,1,0,
+		0,0,0,1
+	};
 };
 

@@ -3,11 +3,12 @@
 #include <algorithm>
 #include <cmath>
 
-void Player::Initialize(int model, int animation, const Vector3& position) {
+void Player::Initialize(int model, int animation, int weapon, const Vector3& position) {
 
 	mModel = model;
 	mAnimation = animation;
 	mPosition = position;
+	mWaponModel = weapon;
 
 	mIsDodging = false;
 	mPrevDodgeButton = false;
@@ -95,4 +96,12 @@ void Player::Draw(ShizukuEngine* engine) {
 		mScale,
 		{ 1.0f, 1.0f, 1.0f, 1.0f }
 	);
+
+	engine->DrawSocketModel(
+		mWaponModel,
+		mWeaponMatrix,
+		{ 1.0f, 1.0f, 1.0f, 1.0f },-1
+	);
+
+
 }
