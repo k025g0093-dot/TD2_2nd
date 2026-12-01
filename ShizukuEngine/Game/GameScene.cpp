@@ -13,8 +13,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/field/field.obj");
-	player = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
-	dancce= mEngine->LoadAnimation("resources/Flair/Flair.dae", player);
+	player = mEngine->LoadSkinnedModel("resources/Player/Player.fbx");
+	dancce= mEngine->LoadAnimation("resources/Player/Player.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
@@ -28,7 +28,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
 
 	// 敵
-	enemy = mEngine->LoadModel("resources/Flair/Flair.dae");
+	enemy = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
 	enemyAnimation = mEngine->LoadAnimation("resources/Flair/Flair.dae", enemy);
 	enemyAnimation = mEngine->CreateAnimator(enemy);
 
@@ -38,7 +38,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	eliteAnimation = mEngine->CreateAnimator(eliteModel);
 
 	// ボス
-	bossModel = mEngine->LoadModel("resources/Flair/Flair.dae");
+	bossModel = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
 	bossAnimation = mEngine->LoadAnimation("resources/Flair/Flair.dae", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossModel);
 
