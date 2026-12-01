@@ -29,18 +29,18 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
 
 	// 敵
-	enemy = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
-	enemyAnimation = mEngine->LoadAnimation("resources/Flair/Flair.dae", enemy);
+	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
+	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
 	enemyAnimation = mEngine->CreateAnimator(enemy);
 
 	// エリート敵
-	eliteModel = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
-	eliteAnimation = mEngine->LoadAnimation("resources/Flair/Flair.dae", eliteModel);
+	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
+	eliteAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", eliteModel);
 	eliteAnimation = mEngine->CreateAnimator(eliteModel);
 
 	// ボス
-	bossModel = mEngine->LoadSkinnedModel("resources/Flair/Flair.dae");
-	bossAnimation = mEngine->LoadAnimation("resources/Flair/Flair.dae", bossModel);
+	bossModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
+	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossModel);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
