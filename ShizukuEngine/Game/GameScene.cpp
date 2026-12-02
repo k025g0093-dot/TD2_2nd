@@ -14,19 +14,19 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/field/field.obj");
-	player = mEngine->LoadSkinnedModel("resources/Player/Player.fbx");
-	dancce= mEngine->LoadAnimation("resources/Player/Player.fbx", player);
+	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
+	dancce= mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
 	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
-	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "mixamorig_RightHand");
+	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "rightHand");
 
-
-	mFollowCamera.Initialize(mPlayer.GetPosition());
 
 	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
+
+
 
 	// 敵
 	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
@@ -50,11 +50,30 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	mSpawnTimer = 0.0f;
 	mSpawnCount = 0;
+
+	/*カメラの初期化*/
+	mFollowCamera.Initialize(mPlayer.GetPosition());
+	mEngine->GetCamera().SetCameraRot(
+		mFollowCamera.UpdateRotate({ 0,0,0 })
+	);
+	mEngine->GetCamera().SetCameraPos(
+		mFollowCamera.UpdatePos(mPlayer.GetPosition())
+	);
+
 }
 
 void GameScene::Update(float dt) {
 
 	mFade->Update();
+
+	/*武器のソケットを一回更新するためのコード*/
+	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+		mRighitHandBoneIndex, dancce,
+		holdPos, holdRot, holdScale,
+		mPlayer.GetPosition(), {0,mPlayer.GetRotationY(),0}, mPlayer.GetScale()
+	);
+	/*ソケットのマトリックスを入れる*/
+	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
 
 	switch (mPhese)
 	{
@@ -109,6 +128,15 @@ void GameScene::Draw() {
 		{ 1,1,1 },
 		{ 1,1,1,1 }
 	);
+}
+
+GameScene::~GameScene() {
+	delete mFade;
+	mFade = nullptr;
+	mEngine->ReleaseAnimator(dancce);
+	mEngine->ReleaseAnimator(enemyAnimation);
+	mEngine->ReleaseAnimator(eliteAnimation);
+	mEngine->ReleaseAnimator(bossAnimation);
 
 }
 
@@ -124,12 +152,13 @@ void GameScene::Run(float dt) {
 
 	mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
 
+	/*武器のソケットを一回更新するためのコード*/
 	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
 		mRighitHandBoneIndex, dancce,
 		holdPos, holdRot, holdScale,
-		mPlayer.GetPosition(), mPlayer.GetRotation(), mPlayer.GetScale()
+		mPlayer.GetPosition(), { 0, mPlayer.GetRotationY(), 0 }, mPlayer.GetScale()
 	);
-
+	/*ソケットのマトリックスを入れる*/
 	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
 
 	mEngine->GetCamera().SetCameraPos(

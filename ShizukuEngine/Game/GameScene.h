@@ -21,6 +21,8 @@ public:
 
 	bool IsFinished()const { return isFinished; }
 
+	~GameScene();
+
 private:
 	void Run(float dt);
 
@@ -89,7 +91,7 @@ private:
 	
 	Vector3 holdPos = { 0, 0, 0 };
 	Vector3 holdRot = { 0, 0, 0 };
-	Vector3 holdScale = { 0.02f, 0.02f, 0.02f };
+	Vector3 holdScale = { 1.0f, 1.0f, 1.0f };
 
 	Matrix4x4 mPlayerSocketMatrix{};
 

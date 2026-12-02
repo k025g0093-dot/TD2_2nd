@@ -189,16 +189,19 @@ int ShizukuEngine::LoadAnimation(const std::string& animationPath, int skinnedMo
 
 int ShizukuEngine::CreateAnimator(int animation) {
 	if (animation < 0) { return -1; }
+	int freeSlot{};
 	auto animator = std::make_unique<Animator>();
 	animator->Initialize(mAnimations[animation].get());
 	/*アニメーターの空きがあるかつフリースロットに空きがある場合は優先的に入れる*/
 	if (!mFreeAnimatorSlots.empty()) {
 		/*スロットの番号を取得*/
-		int freeSlot = mFreeAnimatorSlots.back();
+		freeSlot = mFreeAnimatorSlots.back();
 		/*スロットからリストを削除*/
 		mFreeAnimatorSlots.pop_back();
 		/*該当のスロットにアニメーターを格納*/
 		mAnimators[freeSlot] = std::move(animator);
+		mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
+		return static_cast<int>(freeSlot);
 	}
 	else {
 		/*空きがない場合は後ろに追加していく*/
@@ -700,7 +703,7 @@ std::vector<OBB> ShizukuEngine::CreateAnimationModelOBBsCollision(
 
 	if (!model) { std::vector<OBB>; }
 	if (boneSlot < 0) { std::vector<OBB>; }
-	if(mAnimators[boneSlot]==nullptr) { std::vector<OBB>; }
+	if (mAnimators[boneSlot] == nullptr) { std::vector<OBB>; }
 
 	/*ワールドマトリックスの作成*/
 	Matrix4x4 worldMat = MakeAffineMatrix(scale, rot, pos);
