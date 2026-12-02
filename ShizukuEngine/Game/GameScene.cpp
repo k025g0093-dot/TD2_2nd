@@ -16,14 +16,20 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	field = mEngine->LoadModel("resources/field/field.obj");
 	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
 	dancce= mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
+	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
+	
+
 	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
+	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
+	mPlayer.SetIdleAnimation(dancce);
+	mPlayer.SetAttackAnimation(playerAttack);
+
+	/*武器などを持たせる時に使うもの*/
 	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "rightHand");
-
-
 	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
 
 

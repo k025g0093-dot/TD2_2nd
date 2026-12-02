@@ -72,6 +72,7 @@ private:
 	int field = 0;
 	int player = 0;
 	int dancce = 0;
+	int playerAttack = 0;
 	int weapon = 0;
 	int mRighitHandBoneIndex = 0;
 

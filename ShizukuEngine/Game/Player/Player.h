@@ -13,6 +13,10 @@ public:
 
 	void Draw(ShizukuEngine* engine);
 
+	void SetAnimation(int animation);
+	void SetAttackAnimation(int animation) { mAttackAnimation = animation; }
+	void SetIdleAnimation(int animation) { mIdleAnimation = animation; }
+
 	const Vector3& GetPosition() const { return mPosition; }
 	const Vector3& GetScale()const { return mScale; }
 	const Vector3& GetRotation()const { return mRotation; }
@@ -35,6 +39,8 @@ private:
 
 	int mModel = -1;
 	int mAnimation = -1;
+	int mIdleAnimation = -1;
+	int mAttackAnimation = -1;
 	int mWaponModel = -1;
 	int mRighitHandBoneIndex = -1;
 

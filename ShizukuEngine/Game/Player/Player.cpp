@@ -111,6 +111,17 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 }
 
 void Player::Draw(ShizukuEngine* engine) {
+
+
+	if (mPrevAttackButton) {
+		engine->ChangeAnimation(mAnimation, mAttackAnimation, false);
+	}
+	
+	if (engine->IsAnimationFinished(mAnimation)) {
+		engine->ChangeAnimation(mAnimation, mIdleAnimation, true);
+		mPrevAttackButton = false;
+	}
+
 	engine->DrawSkinnedModel(
 		mModel,
 		mAnimation,
@@ -126,3 +137,5 @@ void Player::Draw(ShizukuEngine* engine) {
 		{ 1.0f, 1.0f, 1.0f, 1.0f },-1
 	);
 }
+
+
