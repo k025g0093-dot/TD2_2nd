@@ -31,17 +31,17 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	// 敵
 	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
-	enemyAnimation = mEngine->CreateAnimator(enemy);
+	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
 
 	// エリート敵
 	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	eliteAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", eliteModel);
-	eliteAnimation = mEngine->CreateAnimator(eliteModel);
+	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
-	bossAnimation = mEngine->CreateAnimator(bossModel);
+	bossAnimation = mEngine->CreateAnimator(bossAnimation);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
