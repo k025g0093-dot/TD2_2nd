@@ -89,9 +89,6 @@ private:
 	// 攻撃距離
 	float mAttackRange = 5.0f;
 
-	// 攻撃中かどうか
-	bool mIsAttacking = false;
-
 	// 攻撃中の停止時間
 	float mAttackDuration = 1.0f;
 	float mAttackTimer = 0.0f;

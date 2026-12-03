@@ -16,8 +16,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	field = mEngine->LoadModel("resources/field/field.obj");
 	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
 	dancce = mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
-	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
+	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
 
@@ -791,7 +791,7 @@ void GameScene::PlayerAttackCollision() {
 		enemyObb.orientations[0] = { 1,0,0 };
 		enemyObb.orientations[1] = { 0,1,0 };
 		enemyObb.orientations[2] = { 0,0,1 };
-		enemyObb.size = { 2.0f,2.0f,2.0f };
+		enemyObb.size = { 2.0f,2.0f,2.0f }; 
 
 		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
 			enemy.TakeDamage(attackDamage);

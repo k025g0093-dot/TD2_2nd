@@ -178,6 +178,7 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 void Player::Draw(ShizukuEngine* engine) {
 
+
 	// 攻撃開始時
 	if (mAttackThisFrame) {
 
@@ -188,8 +189,7 @@ void Player::Draw(ShizukuEngine* engine) {
 			false
 		);
 
-	if (mPrevAttackButton) {
-		engine->ChangeAnimation(mAnimation, mAttackAnimation, false);
+		mAttackAnimationPlaying = true;
 	}
 
 	// 攻撃が終了したら待機に戻す
@@ -205,6 +205,7 @@ void Player::Draw(ShizukuEngine* engine) {
 		mAttackAnimationPlaying = false;
 	}
 
+
 	engine->DrawSkinnedModel(
 		mModel,
 		mAnimation,
@@ -217,7 +218,7 @@ void Player::Draw(ShizukuEngine* engine) {
 	engine->DrawSocketModel(
 		mWaponModel,
 		mWeaponMatrix,
-		{ 1.0f, 1.0f, 1.0f, 1.0f },-1
+		{ 1.0f, 1.0f, 1.0f, 1.0f }, -1
 	);
 }
 
