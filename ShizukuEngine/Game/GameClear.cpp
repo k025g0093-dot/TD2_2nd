@@ -26,11 +26,7 @@ void GameClear::Update(float dt) {
 		break;
 	case Phese::kMain:
 
-		if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
-			mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
-			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			mPhese=Phese::kFadeOut;
-		}
+		UpdateGameClearUI();
 
 		break;
 	case Phese::kFadeOut:
@@ -60,4 +56,76 @@ void GameClear::Draw() {
 GameClear::~GameClear() {
 	delete mFade;
 	gameClearUI = -1;
+}
+
+void GameClear::UpdateGameClearUI() {
+
+	int nextIndex = mSelectIndex;
+
+	if (mEngine->GetInput().GetKeyDown('W')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_UP)) {
+
+		nextIndex = mSelectIndex - 1;
+		if (nextIndex < 0) {
+			nextIndex = mMaxSelectIndex;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+	if (mEngine->GetInput().GetKeyDown('S')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_DOWN)) {
+
+		nextIndex = mSelectIndex + 1;
+		if (nextIndex > mMaxSelectIndex) {
+			nextIndex = 0;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+
+	if (nextIndex != mSelectIndex) {
+		mSelectIndex = nextIndex;
+		if (mSelectIndex == 0) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 370,100 };
+			mPauseCursorPos.y = 307;
+		}
+		else if (mSelectIndex == 1) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 203,85 };
+			mPauseCursorPos.y = 437;
+		}
+
+	}
+
+	/*ポーズ中に選択したものでどのシーンにとぶか*/
+	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
+		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+		switch (mSelectIndex)
+		{
+		case 0:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isTitle = true;
+			break;
+		case 1:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isTitle = true;
+			break;
+		default:
+			break;
+		}
+	}
+
+	mSelectAlpha -= mAlphaSpeed;
+	if (mSelectAlpha < 0.2f) {
+		mAlphaSpeed *= -1;
+	}
+	else if (mSelectAlpha > 0.8f) {
+		mAlphaSpeed *= -1;
+	}
+
 }

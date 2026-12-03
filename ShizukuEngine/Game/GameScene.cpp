@@ -117,6 +117,7 @@ void GameScene::Update(float dt) {
 
 		if (mEngine->GetInput().GetKeyDown(VK_CONTROL)) {
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isClear = false;
 			mPhese = Phese::kFadeOut;
 		}
 
@@ -1125,10 +1126,12 @@ void GameScene::UpdatePoseMode() {
 			break;
 		case 1:
 			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			isClear = false;
 			break;
 		case 2:
 			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			isTitle = true;
 			break;
 		default:

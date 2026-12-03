@@ -49,7 +49,20 @@ void SceneManager::ChangeScene() {
 				gameClear = new GameClear();
 				gameClear->Initialize(engine);
 			}
-			else if(gameScene->IsClear()){
+			else if (
+				!gameScene->IsClear() &&
+				gameScene->IsTitle()) {
+				scene = Scene::kTitle;
+
+				delete gameScene;
+				gameScene = nullptr;
+
+				title = new TitleScene();
+				title->Initialize(engine);
+
+			}
+			else if (!gameScene->IsClear() &&
+				!gameScene->IsTitle()) {
 				scene = Scene::kGameOver;
 
 				delete gameScene;
@@ -58,15 +71,7 @@ void SceneManager::ChangeScene() {
 				gameOver = new GameOver();
 				gameOver->Initialize(engine);
 			}
-			else if(gameScene->IsTitle()){
-				scene = Scene::kTitle;
 
-				delete gameScene;
-				gameScene = nullptr;
-
-				title = new TitleScene();
-				title->Initialize(engine);
-			}
 		}
 
 		break;
@@ -74,29 +79,51 @@ void SceneManager::ChangeScene() {
 	case Scene::kGameClear:
 
 		if (gameClear->IsFinished()) {
+			if (gameClear->IsTitle()) {
+				scene = Scene::kTitle;
 
-			scene = Scene::kTitle;
+				delete gameClear;
+				gameClear = nullptr;
 
-			delete gameClear;
-			gameClear = nullptr;
+				title = new TitleScene();
+				title->Initialize(engine);
+			}
+			else {
+				scene = Scene::kGame;
 
-			title = new TitleScene();
-			title->Initialize(engine);
+				delete gameClear;
+				gameClear = nullptr;
+
+				gameScene = new GameScene();
+				gameScene->Initialize(engine);
+			}
 		}
 
 		break;
-		
+
 	case Scene::kGameOver:
 
 		if (gameOver->IsFinished()) {
+			if (gameOver->IsTitle()) {
 
-			scene = Scene::kTitle;
+				scene = Scene::kTitle;
 
-			delete gameOver;
-			gameOver = nullptr;
+				delete gameOver;
+				gameOver = nullptr;
 
-			title = new TitleScene();
-			title->Initialize(engine);
+				title = new TitleScene();
+				title->Initialize(engine);
+
+			}
+			else {
+				scene = Scene::kGame;
+
+				delete gameClear;
+				gameClear = nullptr;
+
+				gameScene = new GameScene();
+				gameScene->Initialize(engine);
+			}
 		}
 		break;
 	default:
@@ -125,12 +152,12 @@ void SceneManager::UpdateScene() {
 
 		gameClear->Update(1.0f / 60.0f);
 		break;
-		
+
 	case Scene::kGameOver:
 
 		gameOver->Update(1.0f / 60.0f);
 		break;
-	
+
 	default:
 		break;
 	}

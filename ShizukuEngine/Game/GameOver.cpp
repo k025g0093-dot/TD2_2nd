@@ -3,6 +3,7 @@
 void GameOver::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
+	selectUi = mEngine->LoadTexture("resources/white1x1.png");
 	gameOverUI= mEngine->LoadTexture("resources/GameUI/GameOver.png");
 
 	mFade = new Fade();
@@ -26,11 +27,7 @@ void GameOver::Update(float dt) {
 		break;
 	case Phese::kMain:
 
-		if (mEngine->GetInput().GetKeyDown(VK_SPACE)||
-			mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
-			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			mPhese=Phese::kFadeOut;
-		}
+		UpdateGameOverUI();
 
 		break;
 	case Phese::kFadeOut:
@@ -43,22 +40,101 @@ void GameOver::Update(float dt) {
 	default:
 		break;
 	}
-
-
-
 }
 
 void GameOver::Draw() {
 
 	mFade->Draw();
+
+	mEngine->DrawSprite(
+		mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,
+		{ 0.3f, 0.3f, 0.3f, mSelectAlpha },
+		selectUi
+	);
+
 	mEngine->DrawSprite(
 		{ 0,0 }, 0, 1280, 720,
 		{ 1, 1, 1, 1 },
 		gameOverUI
 	);
+
 }
 
 GameOver::~GameOver() {
 	delete mFade;
-	//gameOverUI = -1;
+	gameOverUI = -1;
 }
+
+void GameOver::UpdateGameOverUI() {
+
+	int nextIndex = mSelectIndex;
+
+	if (mEngine->GetInput().GetKeyDown('W')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_UP)) {
+
+		nextIndex = mSelectIndex - 1;
+		if (nextIndex < 0) {
+			nextIndex = mMaxSelectIndex;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+	if (mEngine->GetInput().GetKeyDown('S')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_DOWN)) {
+
+		nextIndex = mSelectIndex + 1;
+		if (nextIndex > mMaxSelectIndex) {
+			nextIndex = 0;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+
+	if (nextIndex != mSelectIndex) {
+		mSelectIndex = nextIndex;
+		if (mSelectIndex == 0) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 370,100 };
+			mPauseCursorPos.y = 307;
+		}
+		else if (mSelectIndex == 1) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 203,85 };
+			mPauseCursorPos.y = 437;
+		}
+
+	}
+
+	/*ポーズ中に選択したものでどのシーンにとぶか*/
+	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
+		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+		switch (mSelectIndex)
+		{
+		case 0:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+
+			isTitle= false;
+			break;
+		case 1:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isTitle = true;
+			break;
+		default:
+			break;
+		}
+	}
+
+	mSelectAlpha -= mAlphaSpeed;
+	if (mSelectAlpha < 0.2f) {
+		mAlphaSpeed *= -1;
+	}
+	else if (mSelectAlpha > 0.8f) {
+		mAlphaSpeed *= -1;
+	}
+
+}
+

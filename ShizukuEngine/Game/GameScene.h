@@ -59,7 +59,6 @@ private:
 	// 玉のホーミング・当たり判定
 	void UpdateOrbs(float dt);
 
-	void PoseMode();
 	void UpdatePoseMode();
 
 private:
