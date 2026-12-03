@@ -235,7 +235,18 @@ void GameScene::Run(float dt) {
 
 		mSpawnTimer = 0.0f;
 
-		if (mEnemies.size() < kMaxEnemies) {
+		// 生きている敵の数を数える
+		int aliveCount = 0;
+
+		for (const Enemy& enemy : mEnemies) {
+
+			if (!enemy.IsDead()) {
+				aliveCount++;
+			}
+		}
+
+		// 生きている敵が20体未満なら出現
+		if (aliveCount < kMaxEnemies) {
 			SpawnEnemy();
 		}
 	}
@@ -257,18 +268,6 @@ void GameScene::Run(float dt) {
 
 	// 当たり判定
 	AllCollision();
-
-	// HPが0になった敵を削除
-	mEnemies.erase(
-		std::remove_if(
-			mEnemies.begin(),
-			mEnemies.end(),
-			[](const Enemy& enemy) {
-				return enemy.IsDead();
-			}
-		),
-		mEnemies.end()
-	);
 }
 
 void GameScene::SpawnEnemy() {
@@ -634,6 +633,11 @@ void GameScene::EnemyToEnemyCollision() {
 				continue;
 			}
 
+			// 死体とは衝突しない
+			if (mEnemies[j].IsDead()) {
+				continue;
+			}
+
 			OBB enemyObb2{};
 			enemyObb2.center = mEnemies[j].GetPosition();
 			enemyObb2.orientations[0] = { 1,0,0 };
@@ -653,6 +657,11 @@ void GameScene::EnemyToEnemyCollision() {
 	for (size_t i = 0; i < mEnemies.size(); i++) {
 
 		Enemy& enemy = mEnemies[i];
+
+		// 死亡した敵は移動・衝突処理をしない
+		if (enemy.IsDead()) {
+			continue;
+		}
 
 		Vector3 oldPosition = mEnemyOldPositions[i];
 		Vector3 nextPosition = enemy.GetPosition();
