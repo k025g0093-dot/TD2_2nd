@@ -61,6 +61,27 @@ public:
         mPosition = position;
     }
 
+    // 敵の種類を取得
+    Type GetType() const {
+        return mType;
+    }
+
+    // このフレームに近距離攻撃をしたか
+    bool IsMeleeAttackThisFrame() const {
+        return mMeleeAttackThisFrame;
+    }
+
+    // 近距離攻撃の範囲
+    float GetMeleeAttackRange() const {
+        return mMeleeAttackRange;
+    }
+
+    // 遠距離の弾の当たり判定
+    bool CheckBulletHit(
+        const Vector3& playerPosition,
+        float playerRadius
+    );
+
 private:
 
     // 近距離型・エリート型
@@ -100,6 +121,16 @@ private:
 
     float mShotInterval = 2.0f;
     float mShotTimer = 0.0f;
+
+    // 近距離攻撃
+    float mMeleeAttackRange = 2.5f;
+
+    // 攻撃間隔
+    float mMeleeAttackInterval = 1.2f;
+    float mMeleeAttackTimer = 0.0f;
+
+    // 今のフレームで攻撃したか
+    bool mMeleeAttackThisFrame = false;
 
     // 弾の管理
     std::vector<Bullet> mBullets;

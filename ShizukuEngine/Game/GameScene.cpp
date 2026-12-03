@@ -94,6 +94,12 @@ void GameScene::Update(float dt) {
 
 		Run(dt);
 
+		// プレイヤーのHPが0になったら終了
+		if (mPlayer.IsDead()) {
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			mPhese = Phese::kFadeOut;
+		}
+
 		if (mEngine->GetInput().GetKeyDown(VK_CONTROL)) {
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			mPhese = Phese::kFadeOut;
@@ -134,6 +140,46 @@ void GameScene::Draw() {
 		{ 1,1,1 },
 		{ 1,1,1,1 }
 	);
+
+	// 画面左下に表示（1280 × 720想定）
+	const float hpX = 30.0f;
+	const float hpY = 665.0f;
+
+	const float hpWidth = 220.0f;
+	const float hpHeight = 22.0f;
+
+	// HPの割合を計算
+	float hpRate = 0.0f;
+
+	if (mPlayer.GetMaxHP() > 0) {
+
+		hpRate =
+			static_cast<float>(mPlayer.GetHP()) /
+			static_cast<float>(mPlayer.GetMaxHP());
+	}
+
+	hpRate = std::clamp(hpRate, 0.0f, 1.0f);
+
+	// ゲージの背景
+	mEngine->DrawSprite(
+		{ hpX, hpY },
+		0.0f,
+		hpWidth,
+		hpHeight,
+		{ 0.25f, 0.10f, 0.10f, 1.0f }
+	);
+
+	// 現在のHP
+	if (hpRate > 0.0f) {
+
+		mEngine->DrawSprite(
+			{ hpX, hpY },
+			0.0f,
+			hpWidth * hpRate,
+			hpHeight,
+			{ 1.0f, 0.2f, 0.2f, 1.0f }
+		);
+	}
 }
 
 GameScene::~GameScene() {
@@ -182,18 +228,6 @@ void GameScene::Run(float dt) {
 		}
 	}
 
-	// 敵の移動前の位置を保存
-	mEnemyOldPositions.clear();
-
-	for (Enemy& enemy : mEnemies) {
-		mEnemyOldPositions.push_back(enemy.GetPosition());
-	}
-
-	// 敵の更新
-	for (Enemy& enemy : mEnemies) {
-		enemy.Update(mPlayer.GetPosition(), dt);
-	}
-
 	// ザコ敵出現タイマー
 	mSpawnTimer += dt;
 
@@ -206,6 +240,22 @@ void GameScene::Run(float dt) {
 		}
 	}
 
+	// 敵の移動前の位置を保存
+	mEnemyOldPositions.clear();
+
+	for (Enemy& enemy : mEnemies) {
+		mEnemyOldPositions.push_back(enemy.GetPosition());
+	}
+
+	// 敵の更新
+	for (Enemy& enemy : mEnemies) {
+
+		if (!enemy.IsDead()) {
+			enemy.Update(mPlayer.GetPosition(), dt);
+		}
+	}
+
+	// 当たり判定
 	AllCollision();
 
 	// HPが0になった敵を削除
@@ -214,7 +264,6 @@ void GameScene::Run(float dt) {
 			mEnemies.begin(),
 			mEnemies.end(),
 			[](const Enemy& enemy) {
-
 				return enemy.IsDead();
 			}
 		),
@@ -335,51 +384,231 @@ void GameScene::AllCollision() {
 
 void GameScene::EnemyToPlayer() {
 
+	if (mPlayer.IsDead()) {
+		return;
+	}
+
+	std::vector<OBB> playerObb{};
+
+	playerObb = mEngine->CreateAnimationModelOBBsCollision(
+		player,
+		dancce,
+		mPlayer.GetPosition(),
+		{ 0, mPlayer.GetRotationY(), 0 },
+		mPlayer.GetScale()
+	);
+
 	for (Enemy& enemy : mEnemies) {
+
+		if (enemy.IsDead()) {
+			continue;
+		}
 
 		OBB enemyObb{};
 		enemyObb.center = enemy.GetPosition();
+
 		enemyObb.orientations[0] = { 1,0,0 };
-		enemyObb.orientations[1] = { 0,1,1 };
+		enemyObb.orientations[1] = { 0,1,0 };
 		enemyObb.orientations[2] = { 0,0,1 };
-		enemyObb.size = { 1.0f,1.0f,1.0f };
 
-		std::vector<OBB>playerObb{};
-		playerObb = mEngine->CreateAnimationModelOBBsCollision(
-			player, dancce,
-			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
-		);
+		enemyObb.size = { 2.5f,1.0f,2.5f };
 
-		if (mEngine->IsAnimationOBBToOBB(playerObb, enemyObb)) {
-			/*TODO　ここに当たり判定の内容を記述*/
+		// 近距離ザコ・エリート敵
+		if (enemy.GetType() == Enemy::Type::kChase ||
+			enemy.GetType() == Enemy::Type::kElite) {
+
+			if (enemy.IsMeleeAttackThisFrame()) {
+
+				// OBB判定
+				bool obbHit = mEngine->IsAnimationOBBToOBB(
+					playerObb, enemyObb
+				);
+
+				// 距離による判定
+				float dx = mPlayer.GetPosition().x - enemy.GetPosition().x;
+				float dz = mPlayer.GetPosition().z - enemy.GetPosition().z;
+
+				float distance = std::sqrt(
+					dx * dx + dz * dz
+				);
+
+				bool rangeHit = distance <= enemy.GetMeleeAttackRange();
+
+				// どちらかが当たれば命中
+				if (obbHit || rangeHit) {
+
+					mPlayer.TakeDamage(1);
+
+				}
+			}
+		}
+
+		// 遠距離ザコ
+		else if (enemy.GetType() == Enemy::Type::kRanged) {
+
+			if (enemy.CheckBulletHit(mPlayer.GetPosition(), 1.0f)) {
+
+				mPlayer.TakeDamage(1);
+
+			}
 		}
 	}
 }
 
-
 void GameScene::BossToPlayerCollision() {
 
-	if (mBoss.IsDead()) {
+	if (mBoss.IsDead() || mPlayer.IsDead()) {
 		return;
 	}
 
-	std::vector<OBB>playerObb{};
+	std::vector<OBB> playerObb{};
+
 	playerObb = mEngine->CreateAnimationModelOBBsCollision(
-		player, dancce,
-		mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+		player,
+		dancce,
+		mPlayer.GetPosition(),
+		{ 0,mPlayer.GetRotationY(),0 },
+		mPlayer.GetScale()
 	);
 
 	OBB bossObb{};
 	bossObb.center = mBoss.GetPosition();
 	bossObb.orientations[0] = { 1,0,0 };
-	bossObb.orientations[1] = { 0,1,1 };
+	bossObb.orientations[1] = { 0,1,0 };
 	bossObb.orientations[2] = { 0,0,1 };
 	bossObb.size = mBoss.GetScale();
 
-	if (mEngine->IsAnimationOBBToOBB(playerObb, bossObb)) {
-		/*TODO　ここに当たり判定の内容を記述*/
+	// ------------------------------------
+	// ボスの突進攻撃
+	// ------------------------------------
+	if (mBoss.GetState() == Boss::State::kCharge) {
+
+		if (mEngine->IsAnimationOBBToOBB(
+			playerObb, bossObb)) {
+
+			// プレイヤーに1ダメージ
+			if (mPlayer.TakeDamage(1)) {
+
+				OutputDebugStringA(
+					"Boss Charge Hit!\n"
+				);
+			}
+		}
 	}
 
+	// ------------------------------------
+	// 薙ぎ払い攻撃
+	// ------------------------------------
+	if (mBoss.GetState() == Boss::State::kSweep) {
+
+		float dx =
+			mPlayer.GetPosition().x - mBoss.GetPosition().x;
+
+		float dz =
+			mPlayer.GetPosition().z - mBoss.GetPosition().z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		// 薙ぎ払いの範囲
+		const float sweepRange = 10.0f;
+
+		if (distance <= sweepRange) {
+
+			float targetAngle = std::atan2(dx, dz);
+
+			float angleDiff =
+				targetAngle - mBoss.GetRotationY();
+
+			angleDiff = std::atan2(
+				std::sin(angleDiff),
+				std::cos(angleDiff)
+			);
+
+			// 左右60度
+			const float halfAngle =
+				3.14159265f / 3.0f;
+
+			if (std::abs(angleDiff) <= halfAngle) {
+
+				if (mPlayer.TakeDamage(1)) {
+
+					OutputDebugStringA(
+						"Boss Sweep Hit!\n"
+					);
+				}
+			}
+		}
+	}
+
+	// ------------------------------------
+	// 波動攻撃
+	// ------------------------------------
+	if (mBoss.GetState() == Boss::State::kShockwave) {
+
+		Vector3 wavePosition =
+			mBoss.GetShockwavePosition();
+
+		float dx =
+			mPlayer.GetPosition().x - wavePosition.x;
+
+		float dz =
+			mPlayer.GetPosition().z - wavePosition.z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		float radius =
+			mBoss.GetShockwaveRadius();
+
+		// 波動の当たり判定の幅
+		const float hitWidth = 1.5f;
+
+		if (radius > 0.0f &&
+			std::abs(distance - radius) <= hitWidth) {
+
+			if (mPlayer.TakeDamage(1)) {
+
+				OutputDebugStringA(
+					"Boss Shockwave Hit!\n"
+				);
+			}
+		}
+	}
+
+	// ------------------------------------
+	// ジャンプ攻撃
+	// ------------------------------------
+	if (mBoss.IsJumpLandedThisFrame()) {
+
+		Vector3 targetPosition =
+			mBoss.GetJumpTargetPosition();
+
+		float dx =
+			mPlayer.GetPosition().x - targetPosition.x;
+
+		float dz =
+			mPlayer.GetPosition().z - targetPosition.z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		// 着地点から半径5.0
+		const float jumpRange = 5.0f;
+
+		if (distance <= jumpRange) {
+
+			if (mPlayer.TakeDamage(1)) {
+
+				OutputDebugStringA(
+					"Boss Jump Hit!\n"
+				);
+			}
+		}
+	}
 }
 
 void GameScene::EnemyToEnemyCollision() {

@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <algorithm>
+#include <Windows.h>
 
 // 初期化
 void Enemy::Initialize(
@@ -19,6 +20,10 @@ void Enemy::Initialize(
 
     mShotTimer = 0.0f;
     mBullets.clear();
+
+    // 近距離攻撃の初期化
+    mMeleeAttackTimer = 0.0f;
+    mMeleeAttackThisFrame = false;
 
     // 敵の種類で移動速度を変更
     if (mType == Type::kChase) {
@@ -43,6 +48,9 @@ void Enemy::Initialize(
 
 // 更新
 void Enemy::Update(const Vector3& playerPosition, float dt) {
+
+    // 毎フレーム攻撃判定をリセット
+    mMeleeAttackThisFrame = false;
 
     switch (mType) {
 
@@ -76,20 +84,57 @@ void Enemy::UpdateChase(
     float dx = playerPosition.x - mPosition.x;
     float dz = playerPosition.z - mPosition.z;
 
-    float distance = std::sqrt(dx * dx + dz * dz);
+    float distance = std::sqrt(
+        dx * dx + dz * dz
+    );
 
-    if (distance > 1.0f) {
+    // 攻撃タイマー
+    if (mMeleeAttackTimer > 0.0f) {
+        mMeleeAttackTimer -= dt;
+    }
+
+    // プレイヤーの方向を向く
+    if (distance > 0.001f) {
 
         float dirX = dx / distance;
         float dirZ = dz / distance;
 
-        // プレイヤーに近づく
-        mPosition.x += dirX * mSpeed * dt;
-        mPosition.z += dirZ * mSpeed * dt;
-
-        // プレイヤーの方向を向く
         mRotationY = std::atan2(dirX, dirZ);
+
+        // プレイヤーとの距離が1.0より遠ければ近づく
+        const float stopDistance = 1.0f;
+
+        if (distance > stopDistance) {
+
+            float moveDistance = mSpeed * dt;
+
+            moveDistance = std::min(
+                moveDistance,
+                distance - stopDistance
+            );
+
+            mPosition.x += dirX * moveDistance;
+            mPosition.z += dirZ * moveDistance;
+        }
     }
+
+    // 攻撃範囲内なら攻撃
+    if (distance <= mMeleeAttackRange &&
+        mMeleeAttackTimer <= 0.0f) {
+
+        mMeleeAttackThisFrame = true;
+
+        mMeleeAttackTimer = mMeleeAttackInterval;
+    }
+
+    // フィールド外に出ないようにする
+    mPosition.x = std::clamp(
+        mPosition.x, -95.0f, 95.0f
+    );
+
+    mPosition.z = std::clamp(
+        mPosition.z, -95.0f, 95.0f
+    );
 }
 
 // 遠距離型の移動
@@ -249,6 +294,7 @@ void Enemy::Draw(ShizukuEngine* engine) {
     }
 }
 
+// ダメージを受ける
 void Enemy::TakeDamage(int damage) {
 
     // HPが0なら何もしない
@@ -268,4 +314,42 @@ void Enemy::TakeDamage(int damage) {
     if (mHP < 0) {
         mHP = 0;
     }
+}
+
+// プレイヤーの弾に当たったか判定
+bool Enemy::CheckBulletHit(
+    const Vector3& playerPosition,
+    float playerRadius) {
+
+    bool hit = false;
+
+    mBullets.erase(
+        std::remove_if(
+            mBullets.begin(),
+            mBullets.end(),
+            [&](const Bullet& bullet) {
+
+                float dx = bullet.position.x - playerPosition.x;
+
+                float dz = bullet.position.z - playerPosition.z;
+
+                float distance = std::sqrt(
+                    dx * dx + dz * dz
+                );
+
+                const float bulletRadius = 0.5f;
+
+                if (distance <= playerRadius + bulletRadius) {
+
+                    hit = true;
+                    return true;
+                }
+
+                return false;
+            }
+        ),
+        mBullets.end()
+    );
+
+    return hit;
 }

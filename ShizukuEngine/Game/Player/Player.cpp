@@ -22,9 +22,30 @@ void Player::Initialize(int model, int animation, int weapon, const Vector3& pos
 	// 攻撃の初期化
 	mPrevAttackButton = false;
 	mAttackThisFrame = false;
+
+	// HPの初期化
+	mHP = mMaxHP;
+	mInvincibleTimer = 0.0f;
+
 }
 
 void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
+
+	// 無敵時間を更新
+	if (mInvincibleTimer > 0.0f) {
+
+		mInvincibleTimer -= dt;
+
+		if (mInvincibleTimer < 0.0f) {
+			mInvincibleTimer = 0.0f;
+		}
+	}
+
+	// HPが0なら操作しない
+	if (IsDead()) {
+		mAttackThisFrame = false;
+		return;
+	}
 
 	// プレイヤーの向き
 	mRotationY = yaw;
@@ -138,4 +159,35 @@ void Player::Draw(ShizukuEngine* engine) {
 	);
 }
 
+bool Player::TakeDamage(int damage) {
 
+	if (IsDead()) {
+		return false;
+	}
+
+	if (damage <= 0) {
+		return false;
+	}
+
+	// 回避中は無敵
+	if (mIsDodging) {
+		return false;
+	}
+
+	// ダメージ後の無敵時間中
+	if (mInvincibleTimer > 0.0f) {
+		return false;
+	}
+
+	// HPを減らす
+	mHP -= damage;
+
+	if (mHP < 0) {
+		mHP = 0;
+	}
+
+	// 1秒間無敵
+	mInvincibleTimer = mInvincibleTime;
+
+	return true;
+}

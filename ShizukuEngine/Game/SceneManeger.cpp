@@ -2,6 +2,7 @@
 
 #include "TitleScene.h"
 #include "GameScene.h"
+#include "GameClear.h"
 
 // 初期化
 void SceneManager::Initialize(ShizukuEngine* engine) {
@@ -38,10 +39,25 @@ void SceneManager::ChangeScene() {
 
 		if (gameScene->IsFinished()) {
 
-			scene = Scene::kTitle;
+			scene = Scene::kGameClear;
 
 			delete gameScene;
 			gameScene = nullptr;
+
+			gameClear = new GameClear();
+			gameClear->Initialize(engine);
+		}
+
+		break;
+
+	case Scene::kGameClear:
+
+		if (gameClear->IsFinished()) {
+
+			scene = Scene::kTitle;
+
+			delete gameClear;
+			gameClear = nullptr;
 
 			title = new TitleScene();
 			title->Initialize(engine);
@@ -71,6 +87,11 @@ void SceneManager::UpdateScene() {
 
 		break;
 
+	case Scene::kGameClear:
+
+		gameClear->Update(1.0f / 60.0f);
+		break;
+
 	default:
 		break;
 	}
@@ -93,6 +114,11 @@ void SceneManager::DrawScene() {
 
 		break;
 
+	case Scene::kGameClear:
+
+		gameClear->Draw();
+		break;
+
 	default:
 		break;
 	}
@@ -105,4 +131,7 @@ SceneManager::~SceneManager() {
 
 	delete gameScene;
 	gameScene = nullptr;
+
+	delete gameClear;
+	gameClear = nullptr;
 }

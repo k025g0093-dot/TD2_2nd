@@ -39,6 +39,7 @@ void Boss::Initialize(int model, int animation, const Vector3& position) {
     mJumpTargetPosition = mPosition;
     mJumpWaitTimer = 0.0f;
     mJumpTimer = 0.0f;
+    mJumpLandedThisFrame = false;
 
     // エリート召喚
     mSummonWaitTimer = 0.0f;
@@ -88,6 +89,8 @@ void Boss::LookAtPlayer(const Vector3& playerPosition) {
 
 // 更新
 void Boss::Update(const Vector3& playerPosition, float dt) {
+
+    mJumpLandedThisFrame = false;
 
     switch (mState) {
 
@@ -395,14 +398,16 @@ void Boss::Jump(float dt) {
         (mJumpTargetPosition.z - mJumpStartPosition.z) * t;
 
     // 放物線状に上昇・下降
-    float height =
-        4.0f * mJumpHeight * t * (1.0f - t);
+    float height = 4.0f * mJumpHeight * t * (1.0f - t);
 
     mPosition.y = mJumpStartPosition.y + height;
 
     if (mJumpTimer >= mJumpTime) {
 
         mPosition = mJumpTargetPosition;
+
+        // 着地した瞬間
+        mJumpLandedThisFrame = true;
 
         mJumpTimer = 0.0f;
         mRecoveryTimer = 0.0f;
