@@ -16,8 +16,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
 	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
 	dancce = mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
-	int iodole = dancce;
-	dancce = mEngine->CreateAnimator(iodole);
+	dancce = mEngine->CreateAnimator(dancce);
 	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
@@ -26,7 +25,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
 	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
-	mPlayer.SetIdleAnimation(iodole);
+	mPlayer.SetIdleAnimation(player);
 	mPlayer.SetAttackAnimation(playerAttack);
 
 	/*武器などを持たせる時に使うもの*/
@@ -38,20 +37,17 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	// 敵
 	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
-	int enemyIdole = enemyAnimation;
 	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
 
 	// エリート敵
 	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	eliteAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", eliteModel);
-	int eliteIdole = eliteAnimation;
-	eliteAnimation = mEngine->CreateAnimator(eliteIdole);
+	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
-	int bossIdole = bossAnimation;
-	bossAnimation = mEngine->CreateAnimator(bossIdole);
+	bossAnimation = mEngine->CreateAnimator(bossAnimation);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
@@ -217,8 +213,8 @@ void GameScene::Draw() {
 			poseBackground
 		);
 		mEngine->DrawSprite(
-			mPouseCursorPos, 0, 200, 100,
-			{ 0.3f, 0.3f, 0.3f, 0.6f },
+			mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,
+			{ 0.3f, 0.3f, 0.3f, mSelectAlpha },
 			poseSelectUI
 		);
 
@@ -234,6 +230,14 @@ void GameScene::Draw() {
 GameScene::~GameScene() {
 	delete mFade;
 	mFade = nullptr;
+
+	/*スキン付きモデルの破棄*/
+	player = -1;
+	enemy = -1;
+	eliteModel = -1;
+	bossModel = -1;
+
+	/*アニメーターのメモリを消す*/
 	mEngine->ReleaseAnimator(dancce);
 	mEngine->ReleaseAnimator(enemyAnimation);
 	mEngine->ReleaseAnimator(eliteAnimation);
@@ -247,14 +251,14 @@ void GameScene::Run(float dt) {
 
 		PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), dt);
 
-	// LBを押した瞬間だけ回収
-	bool collectPressed = cmd.isCollect && !mPrevCollectButton;
+		// LBを押した瞬間だけ回収
+		bool collectPressed = cmd.isCollect && !mPrevCollectButton;
 
-	mPrevCollectButton = cmd.isCollect;
+		mPrevCollectButton = cmd.isCollect;
 
-	mEngine->GetCamera().SetCameraRot(
-		mFollowCamera.UpdateRotate(cmd.aim)
-	);
+		mEngine->GetCamera().SetCameraRot(
+			mFollowCamera.UpdateRotate(cmd.aim)
+		);
 
 		mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
 
@@ -320,9 +324,12 @@ void GameScene::Run(float dt) {
 			}
 		}
 
-	// 当たり判定
-	AllCollision();
-}
+		// 当たり判定
+		AllCollision();
+	}
+	else {
+		UpdatePoseMode();
+	}
 
 }
 
@@ -1058,4 +1065,83 @@ void GameScene::UpdateOrbs(float dt) {
 			distance = direction.Length();
 		}
 
+	}
+}
 
+
+void GameScene::UpdatePoseMode() {
+
+	int nextIndex = mSelectIndex;
+
+	if (mEngine->GetInput().GetKeyDown('W')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_UP)) {
+
+		nextIndex = mSelectIndex - 1;
+		if (nextIndex < 0) {
+			nextIndex = mMaxSelectIndex;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+	if (mEngine->GetInput().GetKeyDown('S')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_DOWN)) {
+
+		nextIndex = mSelectIndex + 1;
+		if (nextIndex > mMaxSelectIndex) {
+			nextIndex = 0;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+
+	if (nextIndex != mSelectIndex) {
+		mSelectIndex = nextIndex;
+		if (mSelectIndex == 0) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 300,100 };
+			mPauseCursorPos.y = 215;
+		}
+		else if (mSelectIndex == 1) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 250, 100 };
+			mPauseCursorPos.y = 330;
+		}
+		else if (mSelectIndex == 2) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 250, 100 };
+			mPauseCursorPos.y = 430;
+		}
+	}
+
+	/*ポーズ中に選択したものでどのシーンにとぶか*/
+	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
+		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+		switch (mSelectIndex)
+		{
+		case 0:
+			isPoseMode = false;
+			break;
+		case 1:
+			mPhese = Phese::kFadeOut;
+			isClear = false;
+			break;
+		case 2:
+			mPhese = Phese::kFadeOut;
+			isTitle = true;
+			break;
+		default:
+			break;
+		}
+	}
+
+	mSelectAlpha -= mAlphaSpeed;
+	if (mSelectAlpha < 0.2f) {
+		mAlphaSpeed *= -1;
+	}
+	else if (mSelectAlpha > 0.8f) {
+		mAlphaSpeed *= -1;
+	}
+
+}

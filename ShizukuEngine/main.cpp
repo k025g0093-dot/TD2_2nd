@@ -38,10 +38,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			engine->PostDraw();
 
-			if (engine->GetInput().GetKeyDown(VK_ESCAPE)) {
-				sceneManager.~SceneManager();
-				break;
-			}
+			//if (engine->GetInput().GetKeyDown(VK_ESCAPE)) {
+			//	sceneManager.~SceneManager();
+			//	break;
+			//}
 		}
 	}
 

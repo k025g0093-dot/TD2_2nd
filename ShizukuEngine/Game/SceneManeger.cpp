@@ -49,7 +49,7 @@ void SceneManager::ChangeScene() {
 				gameClear = new GameClear();
 				gameClear->Initialize(engine);
 			}
-			else {
+			else if(gameScene->IsClear()){
 				scene = Scene::kGameOver;
 
 				delete gameScene;
@@ -57,6 +57,15 @@ void SceneManager::ChangeScene() {
 
 				gameOver = new GameOver();
 				gameOver->Initialize(engine);
+			}
+			else if(gameScene->IsTitle()){
+				scene = Scene::kTitle;
+
+				delete gameScene;
+				gameScene = nullptr;
+
+				title = new TitleScene();
+				title->Initialize(engine);
 			}
 		}
 

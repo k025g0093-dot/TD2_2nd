@@ -30,6 +30,8 @@ public:
 
 	bool IsClear()const { return isClear; }
 
+	bool IsTitle()const { return isTitle; }
+
 	~GameScene();
 
 private:
@@ -100,7 +102,7 @@ private:
 	int mSpawnCount = 0;
 	static constexpr int kMaxEnemies = 20;
 
-	//素材（モデルど）int型で指定
+	//素材（モデルど）int型で指定(初期値は-1に設定することで変なのを読まなくなります)
 
 	int field = 0;
 	int player = 0;
@@ -127,6 +129,7 @@ private:
 	//ゲームの状態
 	bool isFinished = false;
 	bool isClear = false;
+	bool isTitle = false;
 	bool isPoseMode = false;
 
 	/*ソケット式ワールドマトリックス*/
@@ -137,10 +140,12 @@ private:
 
 	Matrix4x4 mPlayerSocketMatrix{};
 
-	Vector2 mPouseCursorPos = { 200,200 };
+	Vector2 mPauseCursorPos = { 150,215 };
+	Vector2 mPauseCursorScale = { 300,100 };
 	PouseMode pouseMode = PouseMode::kPlay;
 	int mSelectIndex = 0;
 	int mMaxSelectIndex = 3;
-
+	float mSelectAlpha = 0.7f;
+	float mAlphaSpeed = 0.012f;
 };
 
