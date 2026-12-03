@@ -5,6 +5,7 @@
 class ShizukuEngine;
 class TitleScene;
 class GameScene;
+class GameClear;
 
 class SceneManager {
 
@@ -33,6 +34,7 @@ private:
 	ShizukuEngine* engine = nullptr;
 	TitleScene* title = nullptr;
 	GameScene* gameScene = nullptr;
+	GameClear* gameClear = nullptr;
 
 	Scene scene = Scene::kTitle;
 

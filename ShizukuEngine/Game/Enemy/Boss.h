@@ -40,6 +40,36 @@ public:
 
     const Vector3& GetScale() const { return mScale; }
 
+    // 現在の状態
+    State GetState() const {
+        return mState;
+    }
+
+    // ボスの向き
+    float GetRotationY() const {
+        return mRotationY;
+    }
+
+    // 波動の位置
+    const Vector3& GetShockwavePosition() const {
+        return mShockwavePosition;
+    }
+
+    // 波動の半径
+    float GetShockwaveRadius() const {
+        return mShockwaveRadius;
+    }
+
+    // ジャンプの着地点
+    const Vector3& GetJumpTargetPosition() const {
+        return mJumpTargetPosition;
+    }
+
+    // 今のフレームで着地したか
+    bool IsJumpLandedThisFrame() const {
+        return mJumpLandedThisFrame;
+    }
+
     // 現在のHP
     int GetHP() const {
         return mHP;
@@ -171,6 +201,8 @@ private:
 
     float mJumpHeight = 12.0f;
     float mJumpWarningRadius = 5.0f;
+
+    bool mJumpLandedThisFrame = false;
 
     // エリート召喚
     std::mt19937 mRandom{ std::random_device{}() };

@@ -32,6 +32,15 @@ public:
 	// 扇形の半角
 	float GetAttackHalfAngle() const { return mAttackHalfAngle; }
 
+	// 現在のHP
+	int GetHP() const { return mHP; }
+	// 最大HP
+	int GetMaxHP() const { return mMaxHP; }
+	// 死亡判定
+	bool IsDead() const { return mHP <= 0; }
+	// ダメージを受ける
+	bool TakeDamage(int damage);
+
 	void SetRighitHandBoneIndex(int index) { mRighitHandBoneIndex = index; }
 	void SetWeaponMatrix(Matrix4x4 mat) { mWeaponMatrix = mat; }
 
@@ -85,5 +94,13 @@ private:
 		0,0,1,0,
 		0,0,0,1
 	};
+
+	// プレイヤーのHP
+	int mHP = 15;
+	int mMaxHP = 15;
+
+	// ダメージ後の無敵時間
+	float mInvincibleTimer = 0.0f;
+	float mInvincibleTime = 1.0f;
 };
 
