@@ -45,6 +45,11 @@ private:
 	// プレイヤーの横振り攻撃
 	void PlayerAttackCollision();
 
+	// LBで死体を玉に変える
+	void CollectCorpses();
+	// 玉のホーミング・当たり判定
+	void UpdateOrbs(float dt);
+
 	void PoseMode();
 
 private:
@@ -62,6 +67,22 @@ private:
 
 	Boss mBoss;
 	std::vector<Enemy> mEnemies;
+
+	// 死体から作る玉
+	struct SoulOrb {
+		Vector3 position{};
+		// 回収した死体の数
+		int corpseCount = 0;
+		// 玉の半径
+		float radius = 0.5f;
+		// ボスを追尾しているか
+		bool homing = false;
+	};
+
+	std::vector<SoulOrb> mOrbs;
+
+	// LBの前フレームの状態
+	bool mPrevCollectButton = false;
 
 	// 敵の移動前の位置
 	std::vector<Vector3> mEnemyOldPositions;
