@@ -80,8 +80,25 @@ private:
 	bool mPrevAttackButton = false;
 	bool mAttackThisFrame = false;
 
+	// 攻撃中の移動速度倍率
+	float mAttackMoveRate = 0.3f;
+
 	// 攻撃距離
 	float mAttackRange = 5.0f;
+
+	// 攻撃中かどうか
+	bool mIsAttacking = false;
+
+	// 攻撃中の停止時間
+	float mAttackDuration = 1.0f;
+	float mAttackTimer = 0.0f;
+
+	// 攻撃のクールタイム
+	float mAttackCooldown = 0.8f;
+	float mAttackCooldownTimer = 0.0f;
+
+	// 攻撃アニメーション再生中か
+	bool mAttackAnimationPlaying = false;
 
 	// 正面から左右60度ずつ
 	float mAttackHalfAngle = 3.14159265f / 3.0f;

@@ -243,41 +243,49 @@ void Enemy::UpdateBullets(float dt) {
 // 描画
 void Enemy::Draw(ShizukuEngine* engine) {
 
-    // 近距離型
-    if (mType == Type::kChase) {
+    // 敵の色
+    Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-        engine->DrawSkinnedModel(
-            mModel,
-            mAnimation,
-            mPosition,
-            { 0.0f, mRotationY, 0.0f },
-            { 1.0f, 1.0f, 1.0f },
-            { 1.0f, 1.0f, 1.0f, 1.0f }
-        );
+    if (mType == Type::kRanged) {
+        color = { 0.4f, 0.4f, 1.0f, 1.0f };
     }
-    // 遠距離型
-    else if (mType == Type::kRanged) {
-
-        engine->DrawSkinnedModel(
-            mModel,
-            mAnimation,
-            mPosition,
-            { 0.0f, mRotationY, 0.0f },
-            { 1.0f, 1.0f, 1.0f },
-            { 0.4f, 0.4f, 1.0f, 1.0f }
-        );
-    }
-    // エリート型
     else if (mType == Type::kElite) {
+        color = { 0.8f, 0.25f, 1.0f, 1.0f };
+    }
 
-        engine->DrawSkinnedModel(
-            mModel,
-            mAnimation,
-            mPosition,
-            { 0.0f, mRotationY, 0.0f },
-            { 1.0f, 1.0f, 1.0f },
-            { 0.8f, 0.25f, 1.0f, 1.0f }
-        );
+    // 敵の位置
+    Vector3 drawPosition = mPosition;
+
+    // 敵の回転
+    Vector3 drawRotation = {
+        0.0f,
+        mRotationY,
+        0.0f
+    };
+
+    // 死亡した場合
+    if (IsDead()) {
+
+        // X軸を90度回転させて横に倒す
+        drawRotation.x = 3.14159265f / 2.0f;
+
+        // 地面に近づける
+        drawPosition.y = 0.3f;
+    }
+
+    // 敵のモデルを描画
+    engine->DrawSkinnedModel(
+        mModel,
+        mAnimation,
+        drawPosition,
+        drawRotation,
+        { 1.0f, 1.0f, 1.0f },
+        color
+    );
+
+    // 死亡した敵は弾を描画しない
+    if (IsDead()) {
+        return;
     }
 
     // 遠距離型の弾を描画
@@ -310,9 +318,13 @@ void Enemy::TakeDamage(int damage) {
     // HPを減らす
     mHP -= damage;
 
-    // HPがマイナスにならないようにする
-    if (mHP < 0) {
+    if (mHP <= 0) {
+
         mHP = 0;
+        // 攻撃を停止
+        mMeleeAttackThisFrame = false;
+        // 残っている弾を削除
+        mBullets.clear();
     }
 }
 
