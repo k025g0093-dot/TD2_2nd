@@ -3,6 +3,8 @@
 void GameClear::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
+	gameClearUI = mEngine->LoadTexture("resources/GameUI/GameClearUI.png");
+
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
@@ -40,13 +42,21 @@ void GameClear::Update(float dt) {
 	default:
 		break;
 	}
-
-
-
 }
 
 void GameClear::Draw() {
 
 	mFade->Draw();
 
+	mEngine->DrawSprite(
+		{ 0,0 },0,1,1,
+		{ 1,1,1,1 },
+		gameClearUI
+	);
+
+}
+
+GameClear::~GameClear() {
+	delete mFade;
+	gameClearUI = -1;
 }

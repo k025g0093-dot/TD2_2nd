@@ -3,6 +3,8 @@
 void GameOver::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
+	gameOverUI= mEngine->LoadTexture("resources/GameUI/GameOverUI.png");
+
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
@@ -48,5 +50,14 @@ void GameOver::Update(float dt) {
 void GameOver::Draw() {
 
 	mFade->Draw();
+	mEngine->DrawSprite(
+		{ 0,0 }, 0, 1, 1,
+		{ 1,1,1,1 },
+		gameOverUI
+	);
+}
 
+GameOver::~GameOver() {
+	delete mFade;
+	gameOverUI = -1;
 }

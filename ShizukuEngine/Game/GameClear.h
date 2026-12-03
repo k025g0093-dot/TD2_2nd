@@ -14,6 +14,8 @@ public:
 
 	bool IsFinished()const { return isFinished; }
 
+	~GameClear();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;
@@ -23,7 +25,7 @@ private:
 	Fade* mFade = nullptr;
 
 	//素材（モデルど）int型で指定
-
+	int gameClearUI = 0;
 
 
 	//ゲームの状態
