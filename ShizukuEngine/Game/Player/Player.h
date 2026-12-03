@@ -17,6 +17,8 @@ public:
 	void SetAttackAnimation(int animation) { mAttackAnimation = animation; }
 	void SetIdleAnimation(int animation) { mIdleAnimation = animation; }
 
+	bool IsAttaking() const { return mIsAttacking; }
+
 	const Vector3& GetPosition() const { return mPosition; }
 	const Vector3& GetScale()const { return mScale; }
 	const Vector3& GetRotation()const { return mRotation; }
@@ -79,6 +81,7 @@ private:
 	// 攻撃
 	bool mPrevAttackButton = false;
 	bool mAttackThisFrame = false;
+	bool mIsAttacking = false;
 
 	// 攻撃中の移動速度倍率
 	float mAttackMoveRate = 0.3f;

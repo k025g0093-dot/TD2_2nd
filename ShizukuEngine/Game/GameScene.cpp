@@ -15,12 +15,12 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/field/field.obj");
 	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
-	dancce= mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
+	dancce = mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
 	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
-	
+
 
 	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
@@ -57,6 +57,10 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mSpawnTimer = 0.0f;
 	mSpawnCount = 0;
 
+
+	/*ポーズ用のUI画像読み込み*/
+	poseUI = mEngine->LoadTexture("resources/GameUI/GamePoseUI.png");
+
 	/*カメラの初期化*/
 	mFollowCamera.Initialize(mPlayer.GetPosition());
 	mEngine->GetCamera().SetCameraRot(
@@ -76,7 +80,7 @@ void GameScene::Update(float dt) {
 	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
 		mRighitHandBoneIndex, dancce,
 		holdPos, holdRot, holdScale,
-		mPlayer.GetPosition(), {0,mPlayer.GetRotationY(),0}, mPlayer.GetScale()
+		mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 	);
 	/*ソケットのマトリックスを入れる*/
 	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
@@ -197,7 +201,7 @@ void GameScene::Run(float dt) {
 
 
 
-	PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(),dt);
+	PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), dt);
 
 	mEngine->GetCamera().SetCameraRot(
 		mFollowCamera.UpdateRotate(cmd.aim)
@@ -765,93 +769,57 @@ void GameScene::EnemyToEnemyCollision() {
 void GameScene::PlayerAttackCollision() {
 
 	// Aボタンを押した瞬間だけ判定
-	if (!mPlayer.IsAttackThisFrame()) {
+	if (!mPlayer.IsAttaking()) {
 		return;
 	}
-
-	// プレイヤーの位置
-	Vector3 playerPosition = mPlayer.GetPosition();
-
-	// 攻撃距離
-	float attackRange = mPlayer.GetAttackRange();
-
-	// 攻撃角度
-	float attackHalfAngle = mPlayer.GetAttackHalfAngle();
-
-	// プレイヤーの向き
-	float playerYaw = mPlayer.GetRotationY();
 
 	// 1回の攻撃ダメージ
 	const int attackDamage = 1;
 
-	// 扇形の攻撃範囲に入っているか調べる
-	auto IsInAttackRange = [&](const Vector3& targetPosition) {
-
-		// プレイヤーから対象への方向
-		float dx = targetPosition.x - playerPosition.x;
-		float dz = targetPosition.z - playerPosition.z;
-
-		// 対象までの距離
-		float distance = std::sqrt(
-			dx * dx + dz * dz
-		);
-
-		// 攻撃範囲より遠い場合
-		if (distance > attackRange) {
-			return false;
-		}
-
-		// 同じ位置にいる場合
-		if (distance <= 0.001f) {
-			return true;
-		}
-
-		// 対象がいる角度
-		float targetAngle = std::atan2(dx, dz);
-
-		// プレイヤー正面との角度差
-		float angleDiff = targetAngle - playerYaw;
-
-		// -π ～ π に補正
-		angleDiff = std::atan2(
-			std::sin(angleDiff),
-			std::cos(angleDiff)
-		);
-
-		// 扇形の範囲内か判定
-		return std::abs(angleDiff) <= attackHalfAngle;
-
-		};
-
-	// 通常敵・遠距離敵・エリート敵
+	OBB weaponObb{};
+	weaponObb = mEngine->CreatModelOBBCollision(weapon, mPlayerSocketMatrix);
 	for (Enemy& enemy : mEnemies) {
-
 		// すでに倒れている敵は無視
 		if (enemy.IsDead()) {
 			continue;
 		}
 
-		// 攻撃範囲内ならダメージ
-		if (IsInAttackRange(enemy.GetPosition())) {
+		OBB enemyObb{};
+		enemyObb.center.x = enemy.GetPosition().x;
+		enemyObb.center.y = enemy.GetPosition().y + 0.5f;
+		enemyObb.center.z = enemy.GetPosition().z;
+		enemyObb.orientations[0] = { 1,0,0 };
+		enemyObb.orientations[1] = { 0,1,0 };
+		enemyObb.orientations[2] = { 0,0,1 };
+		enemyObb.size = { 2.0f,2.0f,2.0f };
 
+		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
 			enemy.TakeDamage(attackDamage);
 
 			OutputDebugStringA(
 				"Player Attack Hit Enemy\n"
 			);
+			break;
 		}
 	}
 
-	// ボスの攻撃判定
-	if (!mBoss.IsDead()) {
-
-		if (IsInAttackRange(mBoss.GetPosition())) {
-
-			mBoss.TakeDamage(attackDamage);
-
-			OutputDebugStringA(
-				"Player Attack Hit Boss\n"
-			);
-		}
+	OBB bossObb{};
+	bossObb.center.x = mBoss.GetPosition().x;
+	bossObb.center.y = mBoss.GetPosition().y + 0.5f;
+	bossObb.center.z = mBoss.GetPosition().z;
+	bossObb.orientations[0] = { 1,0,0 };
+	bossObb.orientations[1] = { 0,1,0 };
+	bossObb.orientations[2] = { 0,0,1 };
+	bossObb.size = mBoss.GetScale() * 2.0f;
+	if (mBoss.IsDead()) {
+		return;
+	}
+	if (mEngine->IsOBBToOBB(weaponObb, bossObb)) {
+		mBoss.TakeDamage(attackDamage);
+		OutputDebugStringA(
+			"Player Attack Hit Boss\n"
+		);
 	}
 }
+
+

@@ -132,6 +132,9 @@ private:
     // 今のフレームで攻撃したか
     bool mMeleeAttackThisFrame = false;
 
+    //無敵時間
+    float InvincibilityTimer = 0.0f;
+
     // 弾の管理
     std::vector<Bullet> mBullets;
 

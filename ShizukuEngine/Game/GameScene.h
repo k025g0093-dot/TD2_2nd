@@ -45,6 +45,8 @@ private:
 	// プレイヤーの横振り攻撃
 	void PlayerAttackCollision();
 
+	void PoseMode();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;
@@ -86,6 +88,8 @@ private:
 
 	int bossModel = 0;
 	int bossAnimation = 0;
+
+	int poseUI = 0;
 
 	//ゲームの状態
 	bool isFinished = false;

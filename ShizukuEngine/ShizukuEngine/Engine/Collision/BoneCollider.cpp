@@ -35,8 +35,8 @@ OBB CreateOBBForBone(
 	}
 
 	OBB obb;
-	obb.center = (positionMin + positionMax) * 0.5f;
-	obb.size = (positionMax - positionMin) * 0.5f;
+	obb.center = (positionMin + positionMax);
+	obb.size = (positionMax - positionMin);
 	obb.orientations[0] = { 1.0f,0.0f,0.0f };
 	obb.orientations[1] = { 0.0f,1.0f,0.0f };
 	obb.orientations[2] = { 0.0f,0.0f,1.0f };

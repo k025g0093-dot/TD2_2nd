@@ -61,7 +61,9 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 	// Aボタンを押した瞬間を取得
 	bool attackPressed = cmd.isAttack && !mPrevAttackButton;
-
+	if (attackPressed) {
+		mIsAttacking = true;
+	}
 	mPrevAttackButton = cmd.isAttack;
 
 	// 毎フレーム初期化
@@ -186,7 +188,8 @@ void Player::Draw(ShizukuEngine* engine) {
 			false
 		);
 
-		mAttackAnimationPlaying = true;
+	if (mPrevAttackButton) {
+		engine->ChangeAnimation(mAnimation, mAttackAnimation, false);
 	}
 
 	// 攻撃が終了したら待機に戻す

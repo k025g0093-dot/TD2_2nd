@@ -208,6 +208,8 @@ private:
     std::mt19937 mRandom{ std::random_device{}() };
 
     bool mSummonRequested = false;
+    float mInvincibilityTimer = 0.0f;
+
 
     float mSummonWaitTime = 1.0f;
     float mSummonWaitTimer = 0.0f;

@@ -52,6 +52,10 @@ void Enemy::Update(const Vector3& playerPosition, float dt) {
     // 毎フレーム攻撃判定をリセット
     mMeleeAttackThisFrame = false;
 
+    if (InvincibilityTimer > 0.0f) {
+        InvincibilityTimer -= dt;
+    }
+
     switch (mType) {
 
         // 近距離型
@@ -305,18 +309,21 @@ void Enemy::Draw(ShizukuEngine* engine) {
 // ダメージを受ける
 void Enemy::TakeDamage(int damage) {
 
-    // HPが0なら何もしない
-    if (IsDead()) {
-        return;
-    }
+    if (InvincibilityTimer <= 0.0f) {
 
-    // 0以下のダメージは受け付けない
-    if (damage <= 0) {
-        return;
-    }
+        // HPが0なら何もしない
+        if (IsDead()) {
+            return;
+        }
 
-    // HPを減らす
-    mHP -= damage;
+        // 0以下のダメージは受け付けない
+        if (damage <= 0) {
+            return;
+        }
+
+        // HPを減らす
+        mHP -= damage;
+        InvincibilityTimer = 0.5f;
 
     if (mHP <= 0) {
 
