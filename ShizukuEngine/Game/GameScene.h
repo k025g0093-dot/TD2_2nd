@@ -15,6 +15,13 @@ class GameScene : public IScene
 
 public:
 
+	enum class PouseMode { 
+
+		kPlay,
+		kRetry,
+		kTitle,
+	};
+
 	void Initialize(ShizukuEngine* engine)override;
 	void Update(float dt)override;
 	void Draw()override;
@@ -51,6 +58,7 @@ private:
 	void UpdateOrbs(float dt);
 
 	void PoseMode();
+	void UpdatePoseMode();
 
 private:
 
@@ -110,11 +118,16 @@ private:
 	int bossModel = 0;
 	int bossAnimation = 0;
 
+	/*ポーズ中の背景で使用するもの*/
 	int poseUI = 0;
+	int poseBackground = 0;
+	int poseSelectUI = 0;
+
 
 	//ゲームの状態
 	bool isFinished = false;
 	bool isClear = false;
+	bool isPoseMode = false;
 
 	/*ソケット式ワールドマトリックス*/
 	
@@ -123,6 +136,11 @@ private:
 	Vector3 holdScale = { 1.0f, 1.0f, 1.0f };
 
 	Matrix4x4 mPlayerSocketMatrix{};
+
+	Vector2 mPouseCursorPos = { 200,200 };
+	PouseMode pouseMode = PouseMode::kPlay;
+	int mSelectIndex = 0;
+	int mMaxSelectIndex = 3;
 
 };
 

@@ -66,6 +66,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 
 	/*ポーズ用のUI画像読み込み*/
+	poseBackground = mEngine->LoadTexture("resources/white1x1.png");
+	poseSelectUI = mEngine->LoadTexture("resources/white1x1.png");
 	poseUI = mEngine->LoadTexture("resources/GameUI/GamePoseUI.png");
 
 	/*カメラの初期化*/
@@ -91,6 +93,11 @@ void GameScene::Update(float dt) {
 	);
 	/*ソケットのマトリックスを入れる*/
 	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
+	if (mEngine->GetInput().GetKeyDown(VK_ESCAPE) ||
+		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_START)
+		) {
+		isPoseMode = !isPoseMode;
+	}
 
 	switch (mPhese)
 	{
@@ -202,6 +209,26 @@ void GameScene::Draw() {
 			{ 1.0f, 0.2f, 0.2f, 1.0f }
 		);
 	}
+
+	if (isPoseMode) {
+		mEngine->DrawSprite(
+			{ 0,0 }, 0, 600, 720,
+			{ 1.0f, 1.0f, 1.0f, 0.6f },
+			poseBackground
+		);
+		mEngine->DrawSprite(
+			mPouseCursorPos, 0, 200, 100,
+			{ 0.3f, 0.3f, 0.3f, 0.6f },
+			poseSelectUI
+		);
+
+		mEngine->DrawSprite(
+			{ 0,0 }, 0, 1280, 720,
+			{ 1.0f, 1.0f, 1.0f, 1.0f },
+			poseUI
+		);
+	}
+
 }
 
 GameScene::~GameScene() {
@@ -216,9 +243,9 @@ GameScene::~GameScene() {
 
 void GameScene::Run(float dt) {
 
+	if (!isPoseMode) {
 
-
-	PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), dt);
+		PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), dt);
 
 	// LBを押した瞬間だけ回収
 	bool collectPressed = cmd.isCollect && !mPrevCollectButton;
@@ -229,80 +256,74 @@ void GameScene::Run(float dt) {
 		mFollowCamera.UpdateRotate(cmd.aim)
 	);
 
-	mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
+		mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
 
-	/*武器のソケットを一回更新するためのコード*/
-	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-		mRighitHandBoneIndex, dancce,
-		holdPos, holdRot, holdScale,
-		mPlayer.GetPosition(), { 0, mPlayer.GetRotationY(), 0 }, mPlayer.GetScale()
-	);
-	/*ソケットのマトリックスを入れる*/
-	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
+		/*武器のソケットを一回更新するためのコード*/
+		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+			mRighitHandBoneIndex, dancce,
+			holdPos, holdRot, holdScale,
+			mPlayer.GetPosition(), { 0, mPlayer.GetRotationY(), 0 }, mPlayer.GetScale()
+		);
+		/*ソケットのマトリックスを入れる*/
+		mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
 
-	mEngine->GetCamera().SetCameraPos(
-		mFollowCamera.UpdatePos(mPlayer.GetPosition())
-	);
+		mEngine->GetCamera().SetCameraPos(
+			mFollowCamera.UpdatePos(mPlayer.GetPosition())
+		);
 
-	// ボスが生きている場合だけ更新
-	if (!mBoss.IsDead()) {
+		// ボスが生きている場合だけ更新
+		if (!mBoss.IsDead()) {
 
-		mBoss.Update(mPlayer.GetPosition(), dt);
+			mBoss.Update(mPlayer.GetPosition(), dt);
 
-		// エリート召喚
-		if (mBoss.ConsumeSummonRequest()) {
-			SpawnEliteEnemy();
-		}
-	}
-
-	// ザコ敵出現タイマー
-	mSpawnTimer += dt;
-
-	if (mSpawnTimer >= mSpawnInterval) {
-
-		mSpawnTimer = 0.0f;
-
-		// 生きている敵の数を数える
-		int aliveCount = 0;
-
-		for (const Enemy& enemy : mEnemies) {
-
-			if (!enemy.IsDead()) {
-				aliveCount++;
+			// エリート召喚
+			if (mBoss.ConsumeSummonRequest()) {
+				SpawnEliteEnemy();
 			}
 		}
 
-		// 生きている敵が20体未満なら出現
-		if (aliveCount < kMaxEnemies) {
-			SpawnEnemy();
+		// ザコ敵出現タイマー
+		mSpawnTimer += dt;
+
+		if (mSpawnTimer >= mSpawnInterval) {
+
+			mSpawnTimer = 0.0f;
+
+			// 生きている敵の数を数える
+			int aliveCount = 0;
+
+			for (const Enemy& enemy : mEnemies) {
+
+				if (!enemy.IsDead()) {
+					aliveCount++;
+				}
+			}
+
+			// 生きている敵が20体未満なら出現
+			if (aliveCount < kMaxEnemies) {
+				SpawnEnemy();
+			}
 		}
-	}
 
-	// 敵の移動前の位置を保存
-	mEnemyOldPositions.clear();
+		// 敵の移動前の位置を保存
+		mEnemyOldPositions.clear();
 
-	for (Enemy& enemy : mEnemies) {
-		mEnemyOldPositions.push_back(enemy.GetPosition());
-	}
-
-	// 敵の更新
-	for (Enemy& enemy : mEnemies) {
-
-		if (!enemy.IsDead()) {
-			enemy.Update(mPlayer.GetPosition(), dt);
+		for (Enemy& enemy : mEnemies) {
+			mEnemyOldPositions.push_back(enemy.GetPosition());
 		}
-	}
+
+		// 敵の更新
+		for (Enemy& enemy : mEnemies) {
+
+			if (!enemy.IsDead()) {
+				enemy.Update(mPlayer.GetPosition(), dt);
+			}
+		}
 
 	// 当たり判定
 	AllCollision();
+}
 
-	// すでに存在する玉を更新
-	UpdateOrbs(dt);
-
-	// LBを押した瞬間で回収
-	if (collectPressed && !mPlayer.IsDead()) {
-		CollectCorpses();
-	}
 }
 
 void GameScene::SpawnEnemy() {
@@ -821,7 +842,7 @@ void GameScene::PlayerAttackCollision() {
 		enemyObb.orientations[0] = { 1,0,0 };
 		enemyObb.orientations[1] = { 0,1,0 };
 		enemyObb.orientations[2] = { 0,0,1 };
-		enemyObb.size = { 2.0f,2.0f,2.0f }; 
+		enemyObb.size = { 2.0f,2.0f,2.0f };
 
 		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
 			enemy.TakeDamage(attackDamage);
@@ -1037,29 +1058,4 @@ void GameScene::UpdateOrbs(float dt) {
 			distance = direction.Length();
 		}
 
-		// ボスに命中
-		if (distance <= hitRange) {
 
-			// 死体1体につき1ダメージ
-			const int damagePerCorpse = 1;
-			// 最大ダメージ
-			const int maxDamage = 30;
-
-			// ダメージ計算
-			int damage = std::min(
-				orb.corpseCount * damagePerCorpse,
-				maxDamage
-			);
-
-			// ボスにダメージ
-			mBoss.TakeDamage(damage);
-
-			// 命中した玉を削除
-			it = mOrbs.erase(it);
-		}
-		else {
-
-			++it;
-		}
-	}
-}
