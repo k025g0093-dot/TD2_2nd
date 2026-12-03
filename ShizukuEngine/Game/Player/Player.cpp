@@ -22,6 +22,10 @@ void Player::Initialize(int model, int animation, int weapon, const Vector3& pos
 	// 攻撃の初期化
 	mPrevAttackButton = false;
 	mAttackThisFrame = false;
+	mIsAttacking = false;
+	mAttackTimer = 0.0f;
+	mAttackCooldownTimer = 0.0f;
+	mAttackAnimationPlaying = false;
 
 	// HPの初期化
 	mHP = mMaxHP;
@@ -63,19 +67,49 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 	// 毎フレーム初期化
 	mAttackThisFrame = false;
 
-	// 回避中でなければ攻撃
-	if (attackPressed && !mIsDodging) {
-
-		// このフレームに攻撃判定を発生
-		mAttackThisFrame = true;
-	}
-
 	// Bボタンを押した瞬間
 	bool dodgePressed = cmd.isDodge && !mPrevDodgeButton;
 	mPrevDodgeButton = cmd.isDodge;
 
+	// 攻撃クールタイム更新
+	if (mAttackCooldownTimer > 0.0f) {
+
+		mAttackCooldownTimer -= dt;
+
+		if (mAttackCooldownTimer < 0.0f) {
+			mAttackCooldownTimer = 0.0f;
+		}
+	}
+
+	// 攻撃中
+	if (mIsAttacking) {
+
+		mAttackTimer -= dt;
+
+		if (mAttackTimer <= 0.0f) {
+
+			mAttackTimer = 0.0f;
+			mIsAttacking = false;
+		}
+	}
+
+	// 攻撃開始
+	if (attackPressed &&
+		!mIsDodging &&
+		mAttackCooldownTimer <= 0.0f) {
+
+		// 攻撃中にする
+		mIsAttacking = true;
+		// 攻撃時間
+		mAttackTimer = mAttackDuration;
+		// クールタイム開始
+		mAttackCooldownTimer = mAttackCooldown;
+		// 攻撃した瞬間だけ当たり判定
+		mAttackThisFrame = true;
+	}
+
 	// 回避開始
-	if (dodgePressed && !mIsDodging && mDodgeCooldownTimer <= 0.0f) {
+	if (dodgePressed && !mIsDodging && !mIsAttacking && mDodgeCooldownTimer <= 0.0f) {
 
 		mIsDodging = true;
 		mDodgeTimer = mDodgeDuration;
@@ -123,7 +157,16 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 		worldMove.y = mPosition.y;
 		worldMove.z = (std::cos(yaw)) * cmd.move.z - (std::sin(yaw)) * cmd.move.x;
 
-		mPosition += worldMove * (mSpeed * dt);
+		// 通常時は100%
+		float moveRate = 1.0f;
+
+		// 攻撃中だけ移動速度を下げる
+		if (mIsAttacking) {
+			moveRate = mAttackMoveRate;
+		}
+
+		// 倍率をかけて移動
+		mPosition += worldMove * (mSpeed * moveRate * dt);
 	}
 
 	mPosition.x = std::clamp(mPosition.x, -kFieldHalf, kFieldHalf);
@@ -133,14 +176,30 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 void Player::Draw(ShizukuEngine* engine) {
 
+	// 攻撃開始時
+	if (mAttackThisFrame) {
 
-	if (mPrevAttackButton) {
-		engine->ChangeAnimation(mAnimation, mAttackAnimation, false);
+		// 攻撃アニメーションを1回再生
+		engine->ChangeAnimation(
+			mAnimation,
+			mAttackAnimation,
+			false
+		);
+
+		mAttackAnimationPlaying = true;
 	}
-	
-	if (engine->IsAnimationFinished(mAnimation)) {
-		engine->ChangeAnimation(mAnimation, mIdleAnimation, true);
-		mPrevAttackButton = false;
+
+	// 攻撃が終了したら待機に戻す
+	if (!mIsAttacking &&
+		mAttackAnimationPlaying) {
+
+		engine->ChangeAnimation(
+			mAnimation,
+			mIdleAnimation,
+			true
+		);
+
+		mAttackAnimationPlaying = false;
 	}
 
 	engine->DrawSkinnedModel(
