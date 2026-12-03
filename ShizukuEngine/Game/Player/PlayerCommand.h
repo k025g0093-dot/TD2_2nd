@@ -9,6 +9,7 @@ struct PlayerCommand
 	bool isFire = false;
 	bool isDodge = false;
 	bool isAttack = false;
+	bool isCollect = false;
 };
 
 

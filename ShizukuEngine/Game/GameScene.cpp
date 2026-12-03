@@ -54,6 +54,9 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	// ザコ敵の初期化
 	mEnemies.clear();
 
+	mOrbs.clear();
+	mPrevCollectButton = false;
+
 	mSpawnTimer = 0.0f;
 	mSpawnCount = 0;
 
@@ -138,6 +141,16 @@ void GameScene::Draw() {
 		enemy.Draw(mEngine);
 	}
 
+	for (const SoulOrb& orb : mOrbs) {
+
+		mEngine->DrawSphere(
+			orb.position,
+			{ 0.0f, 0.0f, 0.0f },
+			{ orb.radius, orb.radius, orb.radius },
+			{ 0.6f, 0.2f, 1.0f, 1.0f }
+		);
+	}
+
 	mEngine->DrawModel(
 		field,
 		{ 0,0,0 },
@@ -202,6 +215,11 @@ void GameScene::Run(float dt) {
 
 
 	PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), dt);
+
+	// LBを押した瞬間だけ回収
+	bool collectPressed = cmd.isCollect && !mPrevCollectButton;
+
+	mPrevCollectButton = cmd.isCollect;
 
 	mEngine->GetCamera().SetCameraRot(
 		mFollowCamera.UpdateRotate(cmd.aim)
@@ -273,6 +291,14 @@ void GameScene::Run(float dt) {
 
 	// 当たり判定
 	AllCollision();
+
+	// すでに存在する玉を更新
+	UpdateOrbs(dt);
+
+	// LBを押した瞬間で回収
+	if (collectPressed && !mPlayer.IsDead()) {
+		CollectCorpses();
+	}
 }
 
 void GameScene::SpawnEnemy() {
@@ -796,9 +822,6 @@ void GameScene::PlayerAttackCollision() {
 		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
 			enemy.TakeDamage(attackDamage);
 
-			OutputDebugStringA(
-				"Player Attack Hit Enemy\n"
-			);
 			break;
 		}
 	}
@@ -816,10 +839,223 @@ void GameScene::PlayerAttackCollision() {
 	}
 	if (mEngine->IsOBBToOBB(weaponObb, bossObb)) {
 		mBoss.TakeDamage(attackDamage);
-		OutputDebugStringA(
-			"Player Attack Hit Boss\n"
-		);
 	}
 }
 
+void GameScene::CollectCorpses() {
 
+	// 回収範囲
+	const float collectRange = 10.0f;
+
+	// プレイヤーの位置
+	const Vector3 playerPos = mPlayer.GetPosition();
+
+	Vector3 center{};
+	int corpseCount = 0;
+
+	// 半径10以内の死体を探す
+	for (const Enemy& enemy : mEnemies) {
+
+		// 生きている敵は回収しない
+		if (!enemy.IsDead()) {
+			continue;
+		}
+
+		const Vector3 pos = enemy.GetPosition();
+
+		float dx = pos.x - playerPos.x;
+		float dz = pos.z - playerPos.z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		if (distance <= collectRange) {
+
+			// 死体の位置を合計
+			center.x += pos.x;
+			center.z += pos.z;
+
+			corpseCount++;
+		}
+	}
+
+	// 死体がなければ何もしない
+	if (corpseCount == 0) {
+		return;
+	}
+
+	// 玉の出現位置を決定
+	center.x /= static_cast<float>(corpseCount);
+	center.z /= static_cast<float>(corpseCount);
+
+	// 地面から浮かせる
+	center.y = 1.5f;
+
+	// 玉を生成
+	SoulOrb orb{};
+
+	orb.position = center;
+
+	// 回収した死体の数を保存
+	orb.corpseCount = corpseCount;
+
+	// 玉の基本半径
+	const float baseRadius = 0.1f;
+	// 死体1体ごとの増加量
+	const float radiusPerCorpse = 0.1f;
+	// 玉の最大半径
+	const float maxRadius = 2.0f;
+
+	// 死体の数に応じて大きくする
+	orb.radius = std::min(
+		baseRadius +
+		radiusPerCorpse * static_cast<float>(corpseCount),
+		maxRadius
+	);
+
+	// 生成時はその場に浮く
+	orb.homing = false;
+
+	mOrbs.push_back(orb);
+
+	// 回収した死体を削除
+	mEnemies.erase(
+		std::remove_if(
+			mEnemies.begin(),
+			mEnemies.end(),
+			[&](const Enemy& enemy) {
+
+				// 生きている敵は削除しない
+				if (!enemy.IsDead()) {
+					return false;
+				}
+
+				const Vector3 pos = enemy.GetPosition();
+
+				float dx = pos.x - playerPos.x;
+				float dz = pos.z - playerPos.z;
+
+				float distance = std::sqrt(
+					dx * dx + dz * dz
+				);
+
+				// 半径10以内の死体だけ削除
+				return distance <= collectRange;
+			}
+		),
+		mEnemies.end()
+	);
+}
+
+void GameScene::UpdateOrbs(float dt) {
+
+	// 玉のホーミング速度
+	const float homingSpeed = 20.0f;
+
+	// 接触判定の半径
+	const float playerRadius = 1.0f;
+	const float bossRadius = 2.0f;
+
+	const Vector3 playerPos = mPlayer.GetPosition();
+
+	// 玉を1個ずつ更新
+	for (auto it = mOrbs.begin();
+		it != mOrbs.end();) {
+
+		SoulOrb& orb = *it;
+
+		// 浮遊中の玉
+		if (!orb.homing &&
+			!mPlayer.IsDead() &&
+			!mBoss.IsDead()) {
+
+			float dx = playerPos.x - orb.position.x;
+			float dz = playerPos.z - orb.position.z;
+
+			float touchRange = orb.radius + playerRadius;
+
+			// プレイヤーが触れたら追尾開始
+			if (dx * dx + dz * dz <= touchRange * touchRange) {
+				orb.homing = true;
+			}
+		}
+
+		// まだ追尾していなければその場に浮く
+		if (!orb.homing) {
+
+			++it;
+			continue;
+		}
+
+		// ボスが死亡している場合
+		if (mBoss.IsDead()) {
+
+			it = mOrbs.erase(it);
+			continue;
+		}
+
+		// ボスの位置を取得
+		Vector3 target = mBoss.GetPosition();
+
+		// ボスの中心を狙う
+		target.y += 1.5f;
+
+		Vector3 direction{
+			target.x - orb.position.x,
+			target.y - orb.position.y,
+			target.z - orb.position.z
+		};
+
+		float distance = direction.Length();
+
+		float hitRange = orb.radius + bossRadius;
+
+		// ボスへホーミング
+		if (distance > hitRange && distance > 0.001f) {
+
+			float moveDistance =
+				std::min(
+					homingSpeed * dt,
+					distance
+				);
+
+			// ボスの方向へ移動
+			orb.position += direction * (moveDistance / distance);
+
+			// 移動後の距離を再計算
+			direction = {
+				target.x - orb.position.x,
+				target.y - orb.position.y,
+				target.z - orb.position.z
+			};
+
+			distance = direction.Length();
+		}
+
+		// ボスに命中
+		if (distance <= hitRange) {
+
+			// 死体1体につき1ダメージ
+			const int damagePerCorpse = 1;
+			// 最大ダメージ
+			const int maxDamage = 30;
+
+			// ダメージ計算
+			int damage = std::min(
+				orb.corpseCount * damagePerCorpse,
+				maxDamage
+			);
+
+			// ボスにダメージ
+			mBoss.TakeDamage(damage);
+
+			// 命中した玉を削除
+			it = mOrbs.erase(it);
+		}
+		else {
+
+			++it;
+		}
+	}
+}
