@@ -218,7 +218,7 @@ private:
     float mRecoveryTime = 1.0f;
     float mRecoveryTimer = 0.0f;
 
-    static constexpr float kFieldHalf = 95.0f;
+    static constexpr float kFieldHalf = 30.0f;
 
     // HP
     int mHP = 0;
