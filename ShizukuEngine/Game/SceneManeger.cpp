@@ -3,6 +3,7 @@
 #include "TitleScene.h"
 #include "GameScene.h"
 #include "GameClear.h"
+#include"GameOver.h"
 
 // 初期化
 void SceneManager::Initialize(ShizukuEngine* engine) {
@@ -39,13 +40,24 @@ void SceneManager::ChangeScene() {
 
 		if (gameScene->IsFinished()) {
 
-			scene = Scene::kGameClear;
+			if (gameScene->IsClear()) {
+				scene = Scene::kGameClear;
 
-			delete gameScene;
-			gameScene = nullptr;
+				delete gameScene;
+				gameScene = nullptr;
 
-			gameClear = new GameClear();
-			gameClear->Initialize(engine);
+				gameClear = new GameClear();
+				gameClear->Initialize(engine);
+			}
+			else {
+				scene = Scene::kGameOver;
+
+				delete gameScene;
+				gameScene = nullptr;
+
+				gameOver = new GameOver();
+				gameOver->Initialize(engine);
+			}
 		}
 
 		break;
@@ -64,7 +76,20 @@ void SceneManager::ChangeScene() {
 		}
 
 		break;
+		
+	case Scene::kGameOver:
 
+		if (gameOver->IsFinished()) {
+
+			scene = Scene::kTitle;
+
+			delete gameOver;
+			gameOver = nullptr;
+
+			title = new TitleScene();
+			title->Initialize(engine);
+		}
+		break;
 	default:
 		break;
 	}
@@ -91,7 +116,12 @@ void SceneManager::UpdateScene() {
 
 		gameClear->Update(1.0f / 60.0f);
 		break;
+		
+	case Scene::kGameOver:
 
+		gameOver->Update(1.0f / 60.0f);
+		break;
+	
 	default:
 		break;
 	}
@@ -118,6 +148,10 @@ void SceneManager::DrawScene() {
 
 		gameClear->Draw();
 		break;
+	case Scene::kGameOver:
+
+		gameOver->Draw();
+		break;
 
 	default:
 		break;
@@ -134,4 +168,8 @@ SceneManager::~SceneManager() {
 
 	delete gameClear;
 	gameClear = nullptr;
+
+	delete gameOver;
+	gameOver = nullptr;
+
 }

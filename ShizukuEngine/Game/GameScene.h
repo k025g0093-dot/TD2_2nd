@@ -21,6 +21,8 @@ public:
 
 	bool IsFinished()const { return isFinished; }
 
+	bool IsClear()const { return isClear; }
+
 	~GameScene();
 
 private:
@@ -87,6 +89,7 @@ private:
 
 	//ゲームの状態
 	bool isFinished = false;
+	bool isClear = false;
 
 	/*ソケット式ワールドマトリックス*/
 	

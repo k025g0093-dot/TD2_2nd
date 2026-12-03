@@ -3,7 +3,7 @@
 void GameClear::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
-	gameClearUI = mEngine->LoadTexture("resources/GameUI/GameClearUI.png");
+	gameClearUI = mEngine->LoadTexture("resources/GameUI/GameClear.png");
 
 	mFade = new Fade();
 	mFade->Initialize(mEngine);

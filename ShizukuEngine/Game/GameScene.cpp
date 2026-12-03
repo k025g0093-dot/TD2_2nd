@@ -96,6 +96,7 @@ void GameScene::Update(float dt) {
 
 		// プレイヤーのHPが0になったら終了
 		if (mPlayer.IsDead()) {
+			isClear = false;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			mPhese = Phese::kFadeOut;
 		}
