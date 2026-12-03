@@ -13,10 +13,11 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
 	//モデル読み込み
-	field = mEngine->LoadModel("resources/field/field.obj");
+	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
 	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
 	dancce = mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
-	dancce = mEngine->CreateAnimator(dancce);
+	int iodole = dancce;
+	dancce = mEngine->CreateAnimator(iodole);
 	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
@@ -25,7 +26,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
 	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
-	mPlayer.SetIdleAnimation(dancce);
+	mPlayer.SetIdleAnimation(iodole);
 	mPlayer.SetAttackAnimation(playerAttack);
 
 	/*武器などを持たせる時に使うもの*/
@@ -37,17 +38,20 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	// 敵
 	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
+	int enemyIdole = enemyAnimation;
 	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
 
 	// エリート敵
 	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	eliteAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", eliteModel);
-	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
+	int eliteIdole = eliteAnimation;
+	eliteAnimation = mEngine->CreateAnimator(eliteIdole);
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
-	bossAnimation = mEngine->CreateAnimator(bossAnimation);
+	int bossIdole = bossAnimation;
+	bossAnimation = mEngine->CreateAnimator(bossIdole);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
@@ -283,19 +287,19 @@ void GameScene::SpawnEnemy() {
 	switch (mSpawnCount % 4) {
 
 	case 0:
-		spawnPosition = { 50.0f, 0.0f, 50.0f };
+		spawnPosition = { 30.0f, 0.0f, 30.0f };
 		break;
 
 	case 1:
-		spawnPosition = { -50.0f, 0.0f, 50.0f };
+		spawnPosition = { -30.0f, 0.0f, 30.0f };
 		break;
 
 	case 2:
-		spawnPosition = { 50.0f, 0.0f, -50.0f };
+		spawnPosition = { 30.0f, 0.0f, -30.0f };
 		break;
 
 	case 3:
-		spawnPosition = { -50.0f, 0.0f, -50.0f };
+		spawnPosition = { -30.0f, 0.0f, -30.0f };
 		break;
 	}
 
@@ -356,11 +360,11 @@ void GameScene::SpawnEliteEnemy() {
 
 		// フィールド外に出ないようにする
 		spawnPosition.x = std::clamp(
-			spawnPosition.x, -95.0f, 95.0f
+			spawnPosition.x, -30.0f, 30.0f
 		);
 
 		spawnPosition.z = std::clamp(
-			spawnPosition.z, -95.0f, 95.0f
+			spawnPosition.z, -30.0f, 30.0f
 		);
 
 		spawnPosition.y = 0.0f;

@@ -103,7 +103,7 @@ private:
 	// 正面から左右60度ずつ
 	float mAttackHalfAngle = 3.14159265f / 3.0f;
 
-	static constexpr float kFieldHalf = 99.0f; // 壁の内側が ±100、自機の半径ぶん内側
+	static constexpr float kFieldHalf = 30.0f; // 壁の内側が ±100、自機の半径ぶん内側
 
 	Matrix4x4 mWeaponMatrix={
 		1,0,0,0,
