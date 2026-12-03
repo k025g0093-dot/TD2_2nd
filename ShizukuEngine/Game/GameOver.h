@@ -14,6 +14,8 @@ public:
 
 	bool IsFinished()const { return isFinished; }
 
+	~GameOver();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;
@@ -24,7 +26,7 @@ private:
 
 	//素材（モデルど）int型で指定
 
-
+	int gameOverUI = 0;
 
 	//ゲームの状態
 	bool isFinished = false;
