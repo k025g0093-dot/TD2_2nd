@@ -426,7 +426,7 @@ bool IsOBBToOBBCollision(const OBB& obb1, const OBB& obb2) {
 			continue;
 		}
 
-		// 💡 軸を正規化（長さを1にする）しておく
+		//軸を正規化（長さを1にする）しておく
 		Vector3 axis = Normalize(axes[i]);
 
 		float L1 =
