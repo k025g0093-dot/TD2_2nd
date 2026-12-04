@@ -3,6 +3,7 @@
 void GameClear::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
+	selectUI = mEngine->LoadTexture("resources/white1x1.png");
 	gameClearUI = mEngine->LoadTexture("resources/GameUI/GameClear.png");
 
 	mFade = new Fade();
@@ -46,7 +47,13 @@ void GameClear::Draw() {
 	mFade->Draw();
 
 	mEngine->DrawSprite(
-		{ 0,0 },0,1,1,
+		mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,
+		{ 0.3f, 0.3f, 0.3f, mSelectAlpha },
+		selectUI
+	);
+
+	mEngine->DrawSprite(
+		{ 0,0 },0,1280,720,
 		{ 1,1,1,1 },
 		gameClearUI
 	);

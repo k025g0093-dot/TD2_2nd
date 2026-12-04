@@ -117,7 +117,7 @@ void GameScene::Update(float dt) {
 
 		if (mEngine->GetInput().GetKeyDown(VK_CONTROL)) {
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			isClear = false;
+			isClear = true;
 			mPhese = Phese::kFadeOut;
 		}
 
