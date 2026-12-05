@@ -39,8 +39,13 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 	if (mInvincibleTimer > 0.0f) {
 
 		mInvincibleTimer -= dt;
+		mAlpha -= mDamageEffects;
+		if (mAlpha < 0.6f||mAlpha>1.0f) {
+			mDamageEffects *= -1; 
+		}
 
 		if (mInvincibleTimer < 0.0f) {
+			mAlpha = 1.0f;
 			mInvincibleTimer = 0.0f;
 		}
 	}
@@ -114,6 +119,7 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 	if (dodgePressed && !mIsDodging && !mIsAttacking && mDodgeCooldownTimer <= 0.0f) {
 
 		mIsDodging = true;
+		mAlpha = 0.5f;
 		mDodgeTimer = mDodgeDuration;
 		mDodgeCooldownTimer = mDodgeCooldown;
 
@@ -147,8 +153,11 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 		mDodgeTimer -= dt;
 
+		mAlpha += mAvoidanceFlashingSpeed;
+
 		if (mDodgeTimer <= 0.0f) {
 			mIsDodging = false;
+			mAlpha = 1.0f;
 			mDodgeTimer = 0.0f;
 		}
 	}
@@ -212,7 +221,7 @@ void Player::Draw(ShizukuEngine* engine) {
 		mPosition,
 		{ 0.0f, mRotationY, 0.0f },
 		mScale,
-		{ 1.0f, 1.0f, 1.0f, 1.0f }
+		{ 1.0f, 1.0f, 1.0f, mAlpha }
 	);
 
 	engine->DrawSocketModel(

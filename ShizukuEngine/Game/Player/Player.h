@@ -103,6 +103,15 @@ private:
 	// 正面から左右60度ずつ
 	float mAttackHalfAngle = 3.14159265f / 3.0f;
 
+	//回避中に点滅させるための速度関係
+	float mAvoidanceFlashingSpeed = 0.032f;
+	
+	//攻撃を食らったときに点滅するように
+	float mDamageEffects = 0.12f;
+
+	//α値の設定
+	float mAlpha = 0.5f;
+
 	static constexpr float kFieldHalf = 30.0f; // 壁の内側が ±100、自機の半径ぶん内側
 
 	Matrix4x4 mWeaponMatrix={
