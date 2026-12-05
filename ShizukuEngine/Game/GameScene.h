@@ -64,6 +64,8 @@ private:
 	/*武器の持ち方調整用GUI（Drawの中で呼ぶ）*/
 	void DrawHoldGUI();
 
+	void DrawAnimationLog();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;

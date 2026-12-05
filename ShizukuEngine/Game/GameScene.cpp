@@ -167,7 +167,7 @@ void GameScene::Draw() {
 
 	/*武器の持ち方調整用GUI*/
 	DrawHoldGUI();
-
+	DrawAnimationLog();
 	for (const SoulOrb& orb : mOrbs) {
 
 		mEngine->DrawSphere(
@@ -1230,6 +1230,17 @@ void GameScene::DrawHoldGUI() {
 		ImGui::DragFloat3("位置##Attack", &mAttackHoldPos.x, 0.01f);
 		ImGui::DragFloat3("回転##Attack", &mAttackHoldRot.x, 0.01f);
 		ImGui::DragFloat3("スケール##Attack", &mAttackHoldScale.x, 0.01f, 0.01f, 10.0f);
+	}
+	ImGui::End();
+#endif
+}
+
+
+void GameScene::DrawAnimationLog() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("アニメーションのメモリログ")) {
+		ImGui::Text("プレイヤーのメモリ：%d", dancce);
+		ImGui::Text("ボスのメモリ：%d", bossAnimation);
 	}
 	ImGui::End();
 #endif

@@ -199,13 +199,14 @@ int ShizukuEngine::CreateAnimator(int animation) {
 		mFreeAnimatorSlots.pop_back();
 		/*該当のスロットにアニメーターを格納*/
 		mAnimators[freeSlot] = std::move(animator);
+		return freeSlot;
 	}
 	else {
 		/*空きがない場合は後ろに追加していく*/
 		mAnimators.push_back(std::move(animator));
+		mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
+		return static_cast<int>(mAnimators.size()) - 1;
 	}
-	mRenderRequests.EnsureSkinnedCapacity(static_cast<int>(mAnimators.size()));
-	return static_cast<int>(mAnimators.size()) - 1;
 }
 
 void ShizukuEngine::ChangeAnimation(int animators, int animation, bool isRoped) {
