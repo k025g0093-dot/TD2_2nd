@@ -14,6 +14,13 @@ public:
         kElite    // エリート型
     };
 
+    // 死体の腐敗状態
+    enum class CorpseState {
+        kFresh,       // 腐っていない
+        kDecaying,    // 腐りかけ
+        kRotten       // 腐っている
+    };
+
     // 弾
     struct Bullet {
         Vector3 position{};
@@ -55,6 +62,22 @@ public:
     bool IsDead() const {
         return mHP <= 0;
     }
+
+    // 死体の腐敗状態を取得
+    CorpseState GetCorpseState() const {
+        return mCorpseState;
+    }
+
+    // 死後の経過時間を取得
+    float GetCorpseAge() const {
+        return mCorpseAge;
+    }
+
+    // 死体の時間と腐敗状態を更新
+    void UpdateCorpse(float dt);
+
+    // 玉に変換するときの威力
+    int GetCorpsePower() const;
 
     // 敵の位置を変更
     void SetPosition(const Vector3& position) {
@@ -141,4 +164,16 @@ private:
     // HP
     int mHP = 0;
     int mMaxHP = 0;
+
+    // 死体の状態
+    CorpseState mCorpseState = CorpseState::kFresh;
+
+    // 死亡してからの経過時間
+    float mCorpseAge = 0.0f;
+
+    // 腐り始める時間
+    float mDecayingTime = 5.0f;
+
+    // 完全に腐る時間
+    float mRottenTime = 10.0f;
 };

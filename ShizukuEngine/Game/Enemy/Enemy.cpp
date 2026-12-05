@@ -44,6 +44,10 @@ void Enemy::Initialize(
 
 	// 現在のHPを最大HPに設定
 	mHP = mMaxHP;
+
+	// 死体の状態を初期化
+	mCorpseAge = 0.0f;
+	mCorpseState = CorpseState::kFresh;
 }
 
 // 更新
@@ -275,6 +279,25 @@ void Enemy::Draw(ShizukuEngine* engine) {
 
 		// 地面に近づける
 		drawPosition.y = 0.3f;
+
+		// 腐敗状態によって色を変更
+		switch (mCorpseState) {
+		case CorpseState::kFresh:
+			break;
+
+		case CorpseState::kDecaying:
+			// 腐りかけ：黄土色
+			color = { 0.65f, 0.55f, 0.25f, 1.0f };
+			break;
+
+		case CorpseState::kRotten:
+			// 腐っている：暗い緑色
+			color = { 0.25f, 0.40f, 0.20f, 1.0f };
+			break;
+
+		default:
+			break;
+		}
 	}
 
 	// 敵のモデルを描画
@@ -328,6 +351,9 @@ void Enemy::TakeDamage(int damage) {
 		if (mHP <= 0) {
 
 			mHP = 0;
+			// 死亡した瞬間から腐敗時間を計測
+			mCorpseAge = 0.0f;
+			mCorpseState = CorpseState::kFresh;
 			// 攻撃を停止
 			mMeleeAttackThisFrame = false;
 			// 残っている弾を削除
@@ -371,4 +397,74 @@ bool Enemy::CheckBulletHit(
 	);
 
 	return hit;
+}
+
+void Enemy::UpdateCorpse(float dt) {
+
+	// 生きている敵は更新しない
+	if (!IsDead()) {
+		return;
+	}
+
+	// 死亡してからの経過時間を増やす
+	mCorpseAge += dt;
+
+	// 10秒以上
+	if (mCorpseAge >= mRottenTime) {
+
+		mCorpseState = CorpseState::kRotten;
+	}
+	// 5秒以上
+	else if (mCorpseAge >= mDecayingTime) {
+
+		mCorpseState = CorpseState::kDecaying;
+	}
+	// 5秒未満
+	else {
+
+		mCorpseState = CorpseState::kFresh;
+	}
+}
+
+int Enemy::GetCorpsePower() const {
+
+	// 生きている敵は威力0
+	if (!IsDead()) {
+		return 0;
+	}
+
+	int power = 0;
+
+	// 腐敗状態で威力を変更
+	switch (mCorpseState) {
+
+	case CorpseState::kFresh:
+
+		// 腐っていない
+		power = 3;
+		break;
+
+	case CorpseState::kDecaying:
+
+		// 腐りかけ
+		power = 2;
+		break;
+
+	case CorpseState::kRotten:
+
+		// 腐っている
+		power = 1;
+		break;
+
+	default:
+		break;
+	}
+
+	// エリートは威力2倍
+	if (mType == Type::kElite) {
+
+		power *= 2;
+	}
+
+	return power;
 }

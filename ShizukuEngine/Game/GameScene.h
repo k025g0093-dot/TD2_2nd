@@ -85,6 +85,8 @@ private:
 		Vector3 position{};
 		// 回収した死体の数
 		int corpseCount = 0;
+		// 死体の状態と種類から計算した威力
+		int power = 0;
 		// 玉の半径
 		float radius = 0.5f;
 		// ボスを追尾しているか
