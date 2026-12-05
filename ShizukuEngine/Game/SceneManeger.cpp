@@ -4,6 +4,7 @@
 #include "GameScene.h"
 #include "GameClear.h"
 #include"GameOver.h"
+#include"Tutorial.h"
 
 // 初期化
 void SceneManager::Initialize(ShizukuEngine* engine) {
@@ -23,18 +24,64 @@ void SceneManager::ChangeScene() {
 
 	case Scene::kTitle:
 
-		if (title->IsFinished()) {
+		/*チュートリアルが正常に終了していた場合ゲームシーンに飛べるように*/
+		if (title->IsPlayGame()) {
+			if (title->IsTutorialEndFlag()) {
+				if (title->IsFinished()) {
 
-			scene = Scene::kGame;
+					scene = Scene::kGame;
 
-			delete title;
-			title = nullptr;
+					delete title;
+					title = nullptr;
 
-			gameScene = new GameScene();
-			gameScene->Initialize(engine);
+					gameScene = new GameScene();
+					gameScene->Initialize(engine);
+				}
+			}
+		}
+		else {
+			if (title->IsFinished()) {
+
+				scene = Scene::kGame;
+
+				delete title;
+				title = nullptr;
+
+				tutorial = new Tutorial();
+				tutorial->Initialize(engine);
+			}
+		}
+		break;
+
+	case Scene::kTutorial:
+
+		if (tutorial->IsFinished()) {
+			if (tutorial->IsTutorialEnd()) {
+
+				std::ofstream  inputFile("resources//tutorialData.csv");
+				inputFile << "true\n";
+				inputFile.close();
+
+				scene = Scene::kGame;
+
+				delete tutorial;
+				tutorial = nullptr;
+
+				gameScene = new GameScene;
+				gameScene->Initialize(engine);
+			}
+			else if (!tutorial->IsTutorialEnd() &&
+				gameScene->IsTitle()) {
+				scene = Scene::kTitle;
+
+				delete tutorial;
+				tutorial = nullptr;
+
+				title = new TitleScene();
+				title->Initialize(engine);
+			}
 		}
 
-		break;
 
 	case Scene::kGame:
 
@@ -63,13 +110,13 @@ void SceneManager::ChangeScene() {
 			}
 			else if (!gameScene->IsClear() &&
 				!gameScene->IsTitle()) {
-				scene = Scene::kGameOver;
+				scene = Scene::kGame;
 
 				delete gameScene;
 				gameScene = nullptr;
 
-				gameOver = new GameOver();
-				gameOver->Initialize(engine);
+				gameScene = new GameScene();
+				gameScene->Initialize(engine);
 			}
 
 		}

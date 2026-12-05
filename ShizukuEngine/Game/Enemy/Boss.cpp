@@ -49,6 +49,10 @@ void Boss::Initialize(int model, int animation, const Vector3& position) {
 
 	// HPを初期化
 	mHP = mMaxHP;
+	if (isTutorial) {
+		mTutorialHp = mTutorialMaxHp;
+	}
+
 }
 
 // GameSceneに召喚要求を渡す
@@ -89,6 +93,10 @@ void Boss::LookAtPlayer(const Vector3& playerPosition) {
 
 // 更新
 void Boss::Update(const Vector3& playerPosition, float dt) {
+
+	if (isTutorial) {
+		return;
+	}
 
 	mJumpLandedThisFrame = false;
 
@@ -617,8 +625,8 @@ void Boss::Draw(ShizukuEngine* engine) {
 }
 
 void Boss::TakeDamage(int damage) {
-	if (mInvincibilityTimer <= 0.0f) {
 
+	if(isTutorial){
 		if (IsDead()) {
 			return;
 		}
@@ -631,13 +639,35 @@ void Boss::TakeDamage(int damage) {
 		mHP -= damage;
 		mInvincibilityTimer = 0.5f;
 
-		if (mHP < 0) {
+		if (mHP <= 0) {
 			mHP = 0;
+			
 		}
 
-		// 倒されたら召喚要求を消す
-		if (IsDead()) {
-			mSummonRequested = false;
+	}
+	else {
+		if (mInvincibilityTimer <= 0.0f) {
+
+			if (IsDead()) {
+				return;
+			}
+
+			if (damage <= 0) {
+				return;
+			}
+
+			// HPを減らす
+			mHP -= damage;
+			mInvincibilityTimer = 0.5f;
+
+			if (mHP < 0) {
+				mHP = 0;
+			}
+
+			// 倒されたら召喚要求を消す
+			if (IsDead()) {
+				mSummonRequested = false;
+			}
 		}
 	}
 
