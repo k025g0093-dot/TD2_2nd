@@ -17,8 +17,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
-	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
-	dancce = mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
+	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerKuro.fbx");
+	dancce = mEngine->LoadAnimation("resources/PlayerKuro/PlayerKuro.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
 	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
