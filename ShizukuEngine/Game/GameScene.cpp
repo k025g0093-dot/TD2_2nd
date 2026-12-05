@@ -4,6 +4,9 @@
 #include <cstdio>
 #include <Windows.h>
 #include <algorithm>
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
 
 void GameScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
@@ -32,7 +35,11 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "rightHand");
 	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
 
-
+	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+		mRighitHandBoneIndex, dancce,
+		mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
+		mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+	);
 
 	// 敵
 	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
@@ -82,11 +89,20 @@ void GameScene::Update(float dt) {
 	mFade->Update();
 
 	/*武器のソケットを一回更新するためのコード*/
-	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-		mRighitHandBoneIndex, dancce,
-		holdPos, holdRot, holdScale,
-		mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
-	);
+	if (!mPlayer.IsAttaking()) {
+		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+			mRighitHandBoneIndex, dancce,
+			mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
+			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+		);
+	}
+	else {
+		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+			mRighitHandBoneIndex, dancce,
+			mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
+			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+		);
+	}
 	/*ソケットのマトリックスを入れる*/
 	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
 	if (mEngine->GetInput().GetKeyDown(VK_ESCAPE) ||
@@ -148,6 +164,9 @@ void GameScene::Draw() {
 	for (Enemy& enemy : mEnemies) {
 		enemy.Draw(mEngine);
 	}
+
+	/*武器の持ち方調整用GUI*/
+	DrawHoldGUI();
 
 	for (const SoulOrb& orb : mOrbs) {
 
@@ -263,12 +282,22 @@ void GameScene::Run(float dt) {
 
 		mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
 
-		/*武器のソケットを一回更新するためのコード*/
-		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-			mRighitHandBoneIndex, dancce,
-			holdPos, holdRot, holdScale,
-			mPlayer.GetPosition(), { 0, mPlayer.GetRotationY(), 0 }, mPlayer.GetScale()
-		);
+		/*ソケットの更新処理*/
+		if (!mPlayer.IsAttaking()) {
+			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+				mRighitHandBoneIndex, dancce,
+				mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
+				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+			);
+		}
+		else {
+			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+				mRighitHandBoneIndex, dancce,
+				mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
+				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+			);
+		}
+
 		/*ソケットのマトリックスを入れる*/
 		mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
 
@@ -837,6 +866,9 @@ void GameScene::PlayerAttackCollision() {
 
 	OBB weaponObb{};
 	weaponObb = mEngine->CreatModelOBBCollision(weapon, mPlayerSocketMatrix);
+	weaponObb.size.x = weaponObb.size.x * 2;
+	weaponObb.size.y = weaponObb.size.y * 2;
+	weaponObb.size.z = weaponObb.size.z * 2;
 	for (Enemy& enemy : mEnemies) {
 		// すでに倒れている敵は無視
 		if (enemy.IsDead()) {
@@ -1147,4 +1179,26 @@ void GameScene::UpdatePoseMode() {
 		mAlphaSpeed *= -1;
 	}
 
+}
+
+
+void GameScene::DrawHoldGUI() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("武器の持ち方")) {
+
+		ImGui::Text("今使っている値：%s", mPlayer.IsAttaking() ? "攻撃" : "アイドル");
+		ImGui::TextDisabled("回転はラジアン");
+
+		ImGui::SeparatorText("アイドル");
+		ImGui::DragFloat3("位置##Idol", &mIdolHoldPos.x, 0.01f);
+		ImGui::DragFloat3("回転##Idol", &mIdolHoldRot.x, 0.01f);
+		ImGui::DragFloat3("スケール##Idol", &mIdolHoldScale.x, 0.01f, 0.01f, 10.0f);
+
+		ImGui::SeparatorText("攻撃");
+		ImGui::DragFloat3("位置##Attack", &mAttackHoldPos.x, 0.01f);
+		ImGui::DragFloat3("回転##Attack", &mAttackHoldRot.x, 0.01f);
+		ImGui::DragFloat3("スケール##Attack", &mAttackHoldScale.x, 0.01f, 0.01f, 10.0f);
+	}
+	ImGui::End();
+#endif
 }

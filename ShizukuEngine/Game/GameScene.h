@@ -61,6 +61,9 @@ private:
 
 	void UpdatePoseMode();
 
+	/*武器の持ち方調整用GUI（Drawの中で呼ぶ）*/
+	void DrawHoldGUI();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;
@@ -133,9 +136,13 @@ private:
 
 	/*ソケット式ワールドマトリックス*/
 	
-	Vector3 holdPos = { 0, 0, 0 };
-	Vector3 holdRot = { 0, 0, 0 };
-	Vector3 holdScale = { 1.0f, 1.0f, 1.0f };
+	Vector3 mIdolHoldPos = { 0, 0.18f, 0.21f };
+	Vector3 mIdolHoldRot = { -1.6f, 0, 0 };
+	Vector3 mIdolHoldScale = { 1.0f, 1.0f, 1.0f };
+
+	Vector3 mAttackHoldPos = { 0, 0, 0 };
+	Vector3 mAttackHoldRot = { 0, 0, 0 };
+	Vector3 mAttackHoldScale = { 1.0f, 1.0f, 1.0f };
 
 	Matrix4x4 mPlayerSocketMatrix{};
 
