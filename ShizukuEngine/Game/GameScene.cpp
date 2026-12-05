@@ -11,14 +11,10 @@
 void GameScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
-	mFade = new Fade();
-	mFade->Initialize(mEngine);
-	mFade->Start(Fade::Status::FadeIn, 1.0f);
-
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
-	player = mEngine->LoadSkinnedModel("resources/PlayerMaru/PlayerMaru.fbx");
-	dancce = mEngine->LoadAnimation("resources/PlayerMaru/PlayerMaru.fbx", player);
+	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerKuro.fbx");
+	dancce = mEngine->LoadAnimation("resources/PlayerKuro/PlayerKuro.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
 	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
@@ -82,6 +78,11 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 		mFollowCamera.UpdatePos(mPlayer.GetPosition())
 	);
 
+	mFade = new Fade();
+	mFade->Initialize(mEngine);
+
+	mFade->Start(Fade::Status::FadeIn, 1.0f);
+
 }
 
 void GameScene::Update(float dt) {
@@ -131,11 +132,13 @@ void GameScene::Update(float dt) {
 			mPhese = Phese::kFadeOut;
 		}
 
+#ifdef DEBUG
 		if (mEngine->GetInput().GetKeyDown(VK_CONTROL)) {
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			isClear = true;
 			mPhese = Phese::kFadeOut;
 		}
+#endif // DEBUG
 
 		break;
 	case Phese::kFadeOut:

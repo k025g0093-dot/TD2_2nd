@@ -7,6 +7,7 @@ class TitleScene;
 class GameScene;
 class GameClear;
 class GameOver;
+class Tutorial;
 
 class SceneManager {
 
@@ -15,6 +16,7 @@ public:
 	enum class Scene {
 		kUnknown = 0,
 		kTitle,
+		kTutorial,
 		kGame,
 		kGameClear,
 		kGameOver
@@ -37,6 +39,7 @@ private:
 	GameScene* gameScene = nullptr;
 	GameClear* gameClear = nullptr;
 	GameOver* gameOver = nullptr;
+	Tutorial* tutorial = nullptr;
 
 	Scene scene = Scene::kTitle;
 

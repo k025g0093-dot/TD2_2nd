@@ -88,6 +88,10 @@ public:
         return mHP <= 0;
     }
 
+    bool IsTutorialEnd()const {
+        return mTutorialHp < 0;
+    }
+
 private:
 
     // 通常移動
@@ -223,4 +227,13 @@ private:
     // HP
     int mHP = 0;
     int mMaxHP = 100;
+
+    /*チュートリアル中のボスのステータス*/
+
+    bool isTutorial = false;
+
+    int mTutorialMaxHp = 1;
+    int mTutorialHp =0;
+
+
 };

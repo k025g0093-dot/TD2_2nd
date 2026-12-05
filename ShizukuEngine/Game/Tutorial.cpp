@@ -1,0 +1,1241 @@
+#include "Tutorial.h"
+
+#include <cmath>
+#include <cstdio>
+#include <Windows.h>
+#include <algorithm>
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
+
+void Tutorial::Initialize(ShizukuEngine* engine) {
+	mEngine = engine;
+
+	//モデル読み込み
+	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
+	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerKuro.fbx");
+	dancce = mEngine->LoadAnimation("resources/PlayerKuro/PlayerKuro.fbx", player);
+	dancce = mEngine->CreateAnimator(dancce);
+	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
+	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
+
+
+
+	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
+
+	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
+	mPlayer.SetIdleAnimation(player);
+	mPlayer.SetAttackAnimation(playerAttack);
+
+	/*武器などを持たせる時に使うもの*/
+	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "rightHand");
+	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
+
+	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+		mRighitHandBoneIndex, dancce,
+		mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
+		mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+	);
+
+	// 敵
+	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
+	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
+	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
+
+	// エリート敵
+	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
+	eliteAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", eliteModel);
+	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
+
+	// ボス
+	bossModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
+	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
+	bossAnimation = mEngine->CreateAnimator(bossAnimation);
+
+	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
+
+	// ザコ敵の初期化
+	mEnemies.clear();
+
+	mOrbs.clear();
+	mPrevCollectButton = false;
+
+	mSpawnTimer = 0.0f;
+	mSpawnCount = 0;
+
+
+	/*ポーズ用のUI画像読み込み*/
+	poseBackground = mEngine->LoadTexture("resources/white1x1.png");
+	poseSelectUI = mEngine->LoadTexture("resources/white1x1.png");
+	poseUI = mEngine->LoadTexture("resources/GameUI/GamePoseUI.png");
+
+	/*カメラの初期化*/
+	mFollowCamera.Initialize(mPlayer.GetPosition());
+	mEngine->GetCamera().SetCameraRot(
+		mFollowCamera.UpdateRotate({ 0,0,0 })
+	);
+	mEngine->GetCamera().SetCameraPos(
+		mFollowCamera.UpdatePos(mPlayer.GetPosition())
+	);
+
+	mFade = new Fade();
+	mFade->Initialize(mEngine);
+
+	mFade->Start(Fade::Status::FadeIn, 1.0f);
+
+}
+
+void Tutorial::Update(float dt) {
+
+	mFade->Update();
+
+	/*武器のソケットを一回更新するためのコード*/
+	if (!mPlayer.IsAttaking()) {
+		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+			mRighitHandBoneIndex, dancce,
+			mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
+			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+		);
+	}
+	else {
+		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+			mRighitHandBoneIndex, dancce,
+			mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
+			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+		);
+	}
+	/*ソケットのマトリックスを入れる*/
+	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
+	if (mEngine->GetInput().GetKeyDown(VK_ESCAPE) ||
+		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_START)
+		) {
+		isPoseMode = !isPoseMode;
+	}
+
+	switch (mPhese)
+	{
+	case Phese::kFadeIn:
+
+		if (mFade->IsFinished()) {
+			mPhese = Phese::kMain;
+		}
+
+		break;
+	case Phese::kMain:
+
+		Run(dt);
+
+		if (mBoss.IsTutorialEnd()) {
+			isTutorialEnd = true;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			mPhese = Phese::kFadeOut;
+		}
+
+		break;
+	case Phese::kFadeOut:
+
+		if (mFade->IsFinished()) {
+			isFinished = true;
+		}
+
+		break;
+	default:
+		break;
+	}
+
+}
+
+void Tutorial::Draw() {
+
+	mFade->Draw();
+
+	mPlayer.Draw(mEngine);
+
+	if (!mBoss.IsDead()) {
+		mBoss.Draw(mEngine);
+	}
+
+	for (Enemy& enemy : mEnemies) {
+		enemy.Draw(mEngine);
+	}
+
+	/*武器の持ち方調整用GUI*/
+	DrawHoldGUI();
+	DrawAnimationLog();
+	for (const SoulOrb& orb : mOrbs) {
+
+		mEngine->DrawSphere(
+			orb.position,
+			{ 0.0f, 0.0f, 0.0f },
+			{ orb.radius, orb.radius, orb.radius },
+			{ 0.6f, 0.2f, 1.0f, 1.0f }
+		);
+	}
+
+	mEngine->DrawModel(
+		field,
+		{ 0,0,0 },
+		{ 0,0,0 },
+		{ 1,1,1 },
+		{ 1,1,1,1 }
+	);
+
+	// 画面左下に表示（1280 × 720想定）
+	const float hpX = 30.0f;
+	const float hpY = 665.0f;
+
+	const float hpWidth = 220.0f;
+	const float hpHeight = 22.0f;
+
+	// HPの割合を計算
+	float hpRate = 0.0f;
+
+	if (mPlayer.GetMaxHP() > 0) {
+
+		hpRate =
+			static_cast<float>(mPlayer.GetHP()) /
+			static_cast<float>(mPlayer.GetMaxHP());
+	}
+
+	hpRate = std::clamp(hpRate, 0.0f, 1.0f);
+
+	// ゲージの背景
+	mEngine->DrawSprite(
+		{ hpX, hpY },
+		0.0f,
+		hpWidth,
+		hpHeight,
+		{ 0.25f, 0.10f, 0.10f, 1.0f }
+	);
+
+	// 現在のHP
+	if (hpRate > 0.0f) {
+
+		mEngine->DrawSprite(
+			{ hpX, hpY },
+			0.0f,
+			hpWidth * hpRate,
+			hpHeight,
+			{ 1.0f, 0.2f, 0.2f, 1.0f }
+		);
+	}
+
+	if (isPoseMode) {
+		mEngine->DrawSprite(
+			{ 0,0 }, 0, 600, 720,
+			{ 1.0f, 1.0f, 1.0f, 0.6f },
+			poseBackground
+		);
+		mEngine->DrawSprite(
+			mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,
+			{ 0.3f, 0.3f, 0.3f, mSelectAlpha },
+			poseSelectUI
+		);
+
+		mEngine->DrawSprite(
+			{ 0,0 }, 0, 1280, 720,
+			{ 1.0f, 1.0f, 1.0f, 1.0f },
+			poseUI
+		);
+	}
+
+}
+
+Tutorial::~Tutorial() {
+	delete mFade;
+	mFade = nullptr;
+
+	/*スキン付きモデルの破棄*/
+	player = -1;
+	enemy = -1;
+	eliteModel = -1;
+	bossModel = -1;
+
+	/*アニメーターのメモリを消す*/
+	mEngine->ReleaseAnimator(dancce);
+	mEngine->ReleaseAnimator(enemyAnimation);
+	mEngine->ReleaseAnimator(eliteAnimation);
+	mEngine->ReleaseAnimator(bossAnimation);
+
+}
+
+void Tutorial::Run(float dt) {
+
+	if (!isPoseMode) {
+
+		PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), dt);
+
+		// LBを押した瞬間だけ回収
+		bool collectPressed = cmd.isCollect && !mPrevCollectButton;
+
+		mPrevCollectButton = cmd.isCollect;
+
+		mEngine->GetCamera().SetCameraRot(
+			mFollowCamera.UpdateRotate(cmd.aim)
+		);
+
+		mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
+
+		/*ソケットの更新処理*/
+		if (!mPlayer.IsAttaking()) {
+			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+				mRighitHandBoneIndex, dancce,
+				mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
+				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+			);
+		}
+		else {
+			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+				mRighitHandBoneIndex, dancce,
+				mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
+				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+			);
+		}
+
+		/*ソケットのマトリックスを入れる*/
+		mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
+
+		mEngine->GetCamera().SetCameraPos(
+			mFollowCamera.UpdatePos(mPlayer.GetPosition())
+		);
+
+		// ボスが生きている場合だけ更新
+		if (!mBoss.IsDead()) {
+
+			mBoss.Update(mPlayer.GetPosition(), dt);
+
+			// エリート召喚
+			if (mBoss.ConsumeSummonRequest()) {
+				SpawnEliteEnemy();
+			}
+		}
+
+		// ザコ敵出現タイマー
+		mSpawnTimer += dt;
+
+		if (mSpawnTimer >= mSpawnInterval) {
+
+			mSpawnTimer = 0.0f;
+
+			// 生きている敵の数を数える
+			int aliveCount = 0;
+
+			for (const Enemy& enemy : mEnemies) {
+
+				if (!enemy.IsDead()) {
+					aliveCount++;
+				}
+			}
+
+			// 生きている敵が20体未満なら出現
+			if (aliveCount < kMaxEnemies) {
+				SpawnEnemy();
+			}
+		}
+
+		// 敵の移動前の位置を保存
+		mEnemyOldPositions.clear();
+
+		for (Enemy& enemy : mEnemies) {
+			mEnemyOldPositions.push_back(enemy.GetPosition());
+		}
+
+		// 敵の更新
+		for (Enemy& enemy : mEnemies) {
+
+			if (!enemy.IsDead()) {
+
+				// 生きている敵は通常更新
+				enemy.Update(mPlayer.GetPosition(), dt);
+			}
+			else {
+
+				// 死体は腐敗時間を更新
+				enemy.UpdateCorpse(dt);
+			}
+		}
+
+		// 当たり判定
+		AllCollision();
+
+		// 玉を更新
+		UpdateOrbs(dt);
+
+		// LBを押したら半径10以内の死体を回収
+		if (collectPressed && !mPlayer.IsDead()) {
+			CollectCorpses();
+		}
+	}
+	else {
+		UpdatePoseMode();
+	}
+
+}
+
+void Tutorial::SpawnEnemy() {
+
+	Vector3 spawnPosition{};
+
+	// フィールドの四隅付近から順番に出現
+	switch (mSpawnCount % 4) {
+
+	case 0:
+		spawnPosition = { 30.0f, 0.0f, 30.0f };
+		break;
+
+	case 1:
+		spawnPosition = { -30.0f, 0.0f, 30.0f };
+		break;
+
+	case 2:
+		spawnPosition = { 30.0f, 0.0f, -30.0f };
+		break;
+
+	case 3:
+		spawnPosition = { -30.0f, 0.0f, -30.0f };
+		break;
+	}
+
+	// 敵の種類
+	Enemy::Type type = Enemy::Type::kChase;
+
+	// 5体に1体を遠距離型にする
+	if (mSpawnCount % 5 == 1) {
+		type = Enemy::Type::kRanged;
+	}
+
+	// ザコ敵生成
+	Enemy newEnemy;
+
+	newEnemy.Initialize(
+		enemy,
+		enemyAnimation,
+		spawnPosition,
+		type
+	);
+
+	mEnemies.push_back(newEnemy);
+
+	mSpawnCount++;
+}
+
+void Tutorial::SpawnEliteEnemy() {
+
+	// ボスの周囲に4体召喚する
+	const int summonCount = 4;
+
+	// ボスからの出現距離
+	const float spawnDistance = 6.0f;
+
+	for (int i = 0; i < summonCount; i++) {
+
+		Vector3 spawnPosition = mBoss.GetPosition();
+
+		// ボスの周囲4方向に出現
+		switch (i) {
+
+		case 0:
+			spawnPosition.x += spawnDistance;
+			break;
+
+		case 1:
+			spawnPosition.x -= spawnDistance;
+			break;
+
+		case 2:
+			spawnPosition.z += spawnDistance;
+			break;
+
+		case 3:
+			spawnPosition.z -= spawnDistance;
+			break;
+		}
+
+		// フィールド外に出ないようにする
+		spawnPosition.x = std::clamp(
+			spawnPosition.x, -30.0f, 30.0f
+		);
+
+		spawnPosition.z = std::clamp(
+			spawnPosition.z, -30.0f, 30.0f
+		);
+
+		spawnPosition.y = 0.0f;
+
+		// エリート敵生成
+		Enemy elite;
+
+		elite.Initialize(
+			eliteModel,
+			eliteAnimation,
+			spawnPosition,
+			Enemy::Type::kElite
+		);
+
+		mEnemies.push_back(elite);
+	}
+}
+
+void Tutorial::AllCollision() {
+	EnemyToPlayer();
+	BossToPlayerCollision();
+	EnemyToEnemyCollision();
+	PlayerAttackCollision();
+}
+
+void Tutorial::EnemyToPlayer() {
+
+	if (mPlayer.IsDead()) {
+		return;
+	}
+
+	std::vector<OBB> playerObb{};
+
+	playerObb = mEngine->CreateAnimationModelOBBsCollision(
+		player,
+		dancce,
+		mPlayer.GetPosition(),
+		{ 0, mPlayer.GetRotationY(), 0 },
+		mPlayer.GetScale()
+	);
+
+	for (Enemy& enemy : mEnemies) {
+
+		if (enemy.IsDead()) {
+			continue;
+		}
+
+		OBB enemyObb{};
+		enemyObb.center = enemy.GetPosition();
+
+		enemyObb.orientations[0] = { 1,0,0 };
+		enemyObb.orientations[1] = { 0,1,0 };
+		enemyObb.orientations[2] = { 0,0,1 };
+
+		enemyObb.size = { 2.5f,1.0f,2.5f };
+
+		// 近距離ザコ・エリート敵
+		if (enemy.GetType() == Enemy::Type::kChase ||
+			enemy.GetType() == Enemy::Type::kElite) {
+
+			if (enemy.IsMeleeAttackThisFrame()) {
+
+				// OBB判定
+				bool obbHit = mEngine->IsAnimationOBBToOBB(
+					playerObb, enemyObb
+				);
+
+				// 距離による判定
+				float dx = mPlayer.GetPosition().x - enemy.GetPosition().x;
+				float dz = mPlayer.GetPosition().z - enemy.GetPosition().z;
+
+				float distance = std::sqrt(
+					dx * dx + dz * dz
+				);
+
+				bool rangeHit = distance <= enemy.GetMeleeAttackRange();
+
+				// どちらかが当たれば命中
+				if (obbHit || rangeHit) {
+
+					mPlayer.TakeDamage(1);
+
+				}
+			}
+		}
+
+		// 遠距離ザコ
+		else if (enemy.GetType() == Enemy::Type::kRanged) {
+
+			if (enemy.CheckBulletHit(mPlayer.GetPosition(), 1.0f)) {
+
+				mPlayer.TakeDamage(1);
+
+			}
+		}
+	}
+}
+
+void Tutorial::BossToPlayerCollision() {
+
+	if (mBoss.IsDead() || mPlayer.IsDead()) {
+		return;
+	}
+
+	std::vector<OBB> playerObb{};
+
+	playerObb = mEngine->CreateAnimationModelOBBsCollision(
+		player,
+		dancce,
+		mPlayer.GetPosition(),
+		{ 0,mPlayer.GetRotationY(),0 },
+		mPlayer.GetScale()
+	);
+
+	OBB bossObb{};
+	bossObb.center = mBoss.GetPosition();
+	bossObb.orientations[0] = { 1,0,0 };
+	bossObb.orientations[1] = { 0,1,0 };
+	bossObb.orientations[2] = { 0,0,1 };
+	bossObb.size = mBoss.GetScale();
+
+	// ------------------------------------
+	// ボスの突進攻撃
+	// ------------------------------------
+	if (mBoss.GetState() == Boss::State::kCharge) {
+
+		if (mEngine->IsAnimationOBBToOBB(
+			playerObb, bossObb)) {
+
+			// プレイヤーに1ダメージ
+			if (mPlayer.TakeDamage(1)) {
+
+				OutputDebugStringA(
+					"Boss Charge Hit!\n"
+				);
+			}
+		}
+	}
+
+	// ------------------------------------
+	// 薙ぎ払い攻撃
+	// ------------------------------------
+	if (mBoss.GetState() == Boss::State::kSweep) {
+
+		float dx =
+			mPlayer.GetPosition().x - mBoss.GetPosition().x;
+
+		float dz =
+			mPlayer.GetPosition().z - mBoss.GetPosition().z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		// 薙ぎ払いの範囲
+		const float sweepRange = 10.0f;
+
+		if (distance <= sweepRange) {
+
+			float targetAngle = std::atan2(dx, dz);
+
+			float angleDiff =
+				targetAngle - mBoss.GetRotationY();
+
+			angleDiff = std::atan2(
+				std::sin(angleDiff),
+				std::cos(angleDiff)
+			);
+
+			// 左右60度
+			const float halfAngle =
+				3.14159265f / 3.0f;
+
+			if (std::abs(angleDiff) <= halfAngle) {
+
+				if (mPlayer.TakeDamage(1)) {
+
+					OutputDebugStringA(
+						"Boss Sweep Hit!\n"
+					);
+				}
+			}
+		}
+	}
+
+	// ------------------------------------
+	// 波動攻撃
+	// ------------------------------------
+	if (mBoss.GetState() == Boss::State::kShockwave) {
+
+		Vector3 wavePosition =
+			mBoss.GetShockwavePosition();
+
+		float dx =
+			mPlayer.GetPosition().x - wavePosition.x;
+
+		float dz =
+			mPlayer.GetPosition().z - wavePosition.z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		float radius =
+			mBoss.GetShockwaveRadius();
+
+		// 波動の当たり判定の幅
+		const float hitWidth = 1.5f;
+
+		if (radius > 0.0f &&
+			std::abs(distance - radius) <= hitWidth) {
+
+			mPlayer.TakeDamage(1);
+		}
+	}
+
+	// ------------------------------------
+	// ジャンプ攻撃
+	// ------------------------------------
+	if (mBoss.IsJumpLandedThisFrame()) {
+
+		Vector3 targetPosition =
+			mBoss.GetJumpTargetPosition();
+
+		float dx =
+			mPlayer.GetPosition().x - targetPosition.x;
+
+		float dz =
+			mPlayer.GetPosition().z - targetPosition.z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		// 着地点から半径5.0
+		const float jumpRange = 5.0f;
+
+		if (distance <= jumpRange) {
+
+			mPlayer.TakeDamage(1);
+		}
+	}
+}
+
+void Tutorial::EnemyToEnemyCollision() {
+
+	// 移動前の位置が保存されていなければ処理しない
+	if (mEnemyOldPositions.size() != mEnemies.size()) {
+		return;
+	}
+
+	// 移動先が他の敵と重なるかを調べる
+	auto IsBlocked = [&](size_t index, const Vector3& position) {
+
+		OBB enemyObb1{};
+		enemyObb1.center = position;
+		enemyObb1.orientations[0] = { 1,0,0 };
+		enemyObb1.orientations[1] = { 0,1,0 };
+		enemyObb1.orientations[2] = { 0,0,1 };
+		enemyObb1.size = { 1.0f,1.0f,1.0f };
+
+		for (size_t j = 0; j < mEnemies.size(); j++) {
+
+			if (index == j) {
+				continue;
+			}
+
+			// 死体とは衝突しない
+			if (mEnemies[j].IsDead()) {
+				continue;
+			}
+
+			OBB enemyObb2{};
+			enemyObb2.center = mEnemies[j].GetPosition();
+			enemyObb2.orientations[0] = { 1,0,0 };
+			enemyObb2.orientations[1] = { 0,1,0 };
+			enemyObb2.orientations[2] = { 0,0,1 };
+			enemyObb2.size = { 1.0f,1.0f,1.0f };
+
+			if (mEngine->IsOBBToOBB(enemyObb1, enemyObb2)) {
+				return true;
+			}
+		}
+
+		return false;
+		};
+
+	// 敵を1体ずつ確認
+	for (size_t i = 0; i < mEnemies.size(); i++) {
+
+		Enemy& enemy = mEnemies[i];
+
+		// 死亡した敵は移動・衝突処理をしない
+		if (enemy.IsDead()) {
+			continue;
+		}
+
+		Vector3 oldPosition = mEnemyOldPositions[i];
+		Vector3 nextPosition = enemy.GetPosition();
+
+		// 今回のフレームで進もうとした距離
+		float dx = nextPosition.x - oldPosition.x;
+		float dz = nextPosition.z - oldPosition.z;
+
+		float distance = std::sqrt(dx * dx + dz * dz);
+
+		// 移動していない敵は処理しない
+		if (distance <= 0.0001f) {
+			continue;
+		}
+
+		// 重ならなければ普通に移動
+		if (!IsBlocked(i, nextPosition)) {
+			continue;
+		}
+
+		// いったん移動前の位置に戻す
+		enemy.SetPosition(oldPosition);
+
+		// 進もうとした方向を正規化
+		float dirX = dx / distance;
+		float dirZ = dz / distance;
+
+		// 回り込み用の角度
+		const float kPi = 3.14159265f;
+
+		const float angles[] = {
+			45.0f,
+			90.0f,
+			135.0f
+		};
+
+		bool moved = false;
+
+		// 左右の回り込みを試す
+		for (float angleDegree : angles) {
+
+			float angle = angleDegree * kPi / 180.0f;
+
+			for (int side = 0; side < 2; side++) {
+
+				// 敵ごとに優先方向を固定して、
+				// 左右の切り替わりを減らす
+				float sign = (i % 2 == 0) ? 1.0f : -1.0f;
+
+				if (side == 1) {
+					sign = -sign;
+				}
+
+				float a = angle * sign;
+
+				// 移動方向を回転
+				float moveX =
+					dirX * std::cos(a) -
+					dirZ * std::sin(a);
+
+				float moveZ =
+					dirX * std::sin(a) +
+					dirZ * std::cos(a);
+
+				Vector3 candidate = oldPosition;
+
+				candidate.x += moveX * distance;
+				candidate.z += moveZ * distance;
+
+				// フィールドから出ないようにする
+				candidate.x = std::clamp(
+					candidate.x, -95.0f, 95.0f
+				);
+
+				candidate.z = std::clamp(
+					candidate.z, -95.0f, 95.0f
+				);
+
+				// 回り込んだ先が空いていれば移動
+				if (!IsBlocked(i, candidate)) {
+
+					enemy.SetPosition(candidate);
+					moved = true;
+					break;
+				}
+			}
+
+			if (moved) {
+				break;
+			}
+		}
+
+		// 回り込めない場合はその場で停止
+		if (!moved) {
+			enemy.SetPosition(oldPosition);
+		}
+	}
+}
+
+void Tutorial::PlayerAttackCollision() {
+
+	// Aボタンを押した瞬間だけ判定
+	if (!mPlayer.IsAttaking()) {
+		return;
+	}
+
+	// 1回の攻撃ダメージ
+	const int attackDamage = 1;
+
+	OBB weaponObb{};
+	weaponObb = mEngine->CreatModelOBBCollision(weapon, mPlayerSocketMatrix);
+	weaponObb.size.x = weaponObb.size.x * 2;
+	weaponObb.size.y = weaponObb.size.y * 2;
+	weaponObb.size.z = weaponObb.size.z * 2;
+	for (Enemy& enemy : mEnemies) {
+		// すでに倒れている敵は無視
+		if (enemy.IsDead()) {
+			continue;
+		}
+
+		OBB enemyObb{};
+		enemyObb.center.x = enemy.GetPosition().x;
+		enemyObb.center.y = enemy.GetPosition().y + 0.5f;
+		enemyObb.center.z = enemy.GetPosition().z;
+		enemyObb.orientations[0] = { 1,0,0 };
+		enemyObb.orientations[1] = { 0,1,0 };
+		enemyObb.orientations[2] = { 0,0,1 };
+		enemyObb.size = { 2.0f,2.0f,2.0f };
+
+		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
+			enemy.TakeDamage(attackDamage);
+
+			break;
+		}
+	}
+
+	OBB bossObb{};
+	bossObb.center.x = mBoss.GetPosition().x;
+	bossObb.center.y = mBoss.GetPosition().y + 0.5f;
+	bossObb.center.z = mBoss.GetPosition().z;
+	bossObb.orientations[0] = { 1,0,0 };
+	bossObb.orientations[1] = { 0,1,0 };
+	bossObb.orientations[2] = { 0,0,1 };
+	bossObb.size = mBoss.GetScale() * 2.0f;
+	if (mBoss.IsDead()) {
+		return;
+	}
+	if (mEngine->IsOBBToOBB(weaponObb, bossObb)) {
+		mBoss.TakeDamage(attackDamage);
+	}
+}
+
+void Tutorial::CollectCorpses() {
+
+	// 回収範囲
+	const float collectRange = 10.0f;
+
+	// 玉の最大ダメージ
+	const int maxDamage = 30;
+
+	// 玉の大きさ
+	const float baseRadius = 0.1f;
+	const float radiusPerPower = 0.05f;
+	const float maxRadius = 1.0f;
+
+	// プレイヤーの位置
+	const Vector3 playerPos = mPlayer.GetPosition();
+
+	Vector3 center{};
+
+	// 回収した死体の数
+	int corpseCount = 0;
+
+	// 合計威力
+	int totalPower = 0;
+
+	// 半径10以内の死体を探す
+	for (const Enemy& enemy : mEnemies) {
+
+		// 生きている敵は対象外
+		if (!enemy.IsDead()) {
+			continue;
+		}
+
+		const Vector3 pos = enemy.GetPosition();
+
+		float dx = pos.x - playerPos.x;
+		float dz = pos.z - playerPos.z;
+
+		float distance = std::sqrt(
+			dx * dx + dz * dz
+		);
+
+		if (distance <= collectRange) {
+
+			// 死体の位置を加算
+			center.x += pos.x;
+			center.z += pos.z;
+
+			corpseCount++;
+
+			// 腐敗状態と敵の種類から威力を加算
+			totalPower += enemy.GetCorpsePower();
+		}
+	}
+
+	// 回収できる死体がなければ何もしない
+	if (corpseCount == 0) {
+		return;
+	}
+
+	// 玉の出現位置
+	center.x /= static_cast<float>(corpseCount);
+	center.z /= static_cast<float>(corpseCount);
+
+	// 地面から浮かせる
+	center.y = 1.5f;
+
+	// 玉の生成
+	SoulOrb orb{};
+
+	orb.position = center;
+
+	// 死体の数
+	orb.corpseCount = corpseCount;
+
+	// 最大ダメージで制限した威力
+	orb.power = std::min(
+		totalPower,
+		maxDamage
+	);
+
+	// 威力に応じて大きさを計算
+	orb.radius = std::min(
+		baseRadius +
+		radiusPerPower * static_cast<float>(orb.power),
+		maxRadius
+	);
+
+	// 最初は浮遊状態
+	orb.homing = false;
+
+	// 玉を追加
+	mOrbs.push_back(orb);
+
+	// 回収した死体を削除
+	mEnemies.erase(
+		std::remove_if(
+			mEnemies.begin(),
+			mEnemies.end(),
+			[&](const Enemy& enemy) {
+
+				// 生きている敵は削除しない
+				if (!enemy.IsDead()) {
+					return false;
+				}
+
+				const Vector3 pos = enemy.GetPosition();
+
+				float dx = pos.x - playerPos.x;
+				float dz = pos.z - playerPos.z;
+
+				float distance = std::sqrt(
+					dx * dx + dz * dz
+				);
+
+				// 半径10以内の死体だけ削除
+				return distance <= collectRange;
+			}
+		),
+		mEnemies.end()
+	);
+}
+
+void Tutorial::UpdateOrbs(float dt) {
+
+	// 玉のホーミング速度
+	const float homingSpeed = 20.0f;
+
+	// 接触判定の半径
+	const float playerRadius = 1.0f;
+	const float bossRadius = 2.0f;
+
+	const Vector3 playerPos = mPlayer.GetPosition();
+
+	// 玉を1個ずつ更新
+	for (auto it = mOrbs.begin();
+		it != mOrbs.end();) {
+
+		SoulOrb& orb = *it;
+
+		// 浮遊中の玉
+		if (!orb.homing &&
+			!mPlayer.IsDead() &&
+			!mBoss.IsDead()) {
+
+			float dx = playerPos.x - orb.position.x;
+			float dz = playerPos.z - orb.position.z;
+
+			float touchRange = orb.radius + playerRadius;
+
+			// プレイヤーが玉に触れたら追尾開始
+			if (dx * dx + dz * dz <= touchRange * touchRange) {
+
+				orb.homing = true;
+			}
+		}
+
+		// 触れていない玉はその場に浮く
+		if (!orb.homing) {
+
+			++it;
+			continue;
+		}
+
+		// ボスが死亡したら追尾中の玉を消す
+		if (mBoss.IsDead()) {
+
+			it = mOrbs.erase(it);
+			continue;
+		}
+
+		// ボスの位置を取得
+		Vector3 target = mBoss.GetPosition();
+
+		// ボスの中心付近を狙う
+		target.y += 1.5f;
+
+		Vector3 direction{
+			target.x - orb.position.x,
+			target.y - orb.position.y,
+			target.z - orb.position.z
+		};
+
+		float distance = direction.Length();
+
+		float hitRange = orb.radius + bossRadius;
+
+		// ボスへホーミング
+		if (distance > hitRange && distance > 0.001f) {
+
+			float moveDistance = std::min(
+				homingSpeed * dt,
+				distance
+			);
+
+			orb.position += direction * (moveDistance / distance);
+
+			// 移動後の距離を再計算
+			direction = {
+				target.x - orb.position.x,
+				target.y - orb.position.y,
+				target.z - orb.position.z
+			};
+
+			distance = direction.Length();
+		}
+
+		// ボスへの命中判定
+		if (distance <= hitRange) {
+
+			// 回収時に決めた玉の威力を使用
+			mBoss.TakeDamage(orb.power);
+
+			// 命中した玉を削除
+			it = mOrbs.erase(it);
+		}
+		else {
+
+			++it;
+		}
+	}
+}
+
+void Tutorial::UpdatePoseMode() {
+
+	int nextIndex = mSelectIndex;
+
+	if (mEngine->GetInput().GetKeyDown('W')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_UP)) {
+
+		nextIndex = mSelectIndex - 1;
+		if (nextIndex < 0) {
+			nextIndex = mMaxSelectIndex;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+	if (mEngine->GetInput().GetKeyDown('S')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_DOWN)) {
+
+		nextIndex = mSelectIndex + 1;
+		if (nextIndex > mMaxSelectIndex) {
+			nextIndex = 0;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+
+	if (nextIndex != mSelectIndex) {
+		mSelectIndex = nextIndex;
+		if (mSelectIndex == 0) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 300,100 };
+			mPauseCursorPos.y = 215;
+		}
+		else if (mSelectIndex == 1) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 250, 100 };
+			mPauseCursorPos.y = 330;
+		}
+		else if (mSelectIndex == 2) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorScale = { 250, 100 };
+			mPauseCursorPos.y = 430;
+		}
+	}
+
+	/*ポーズ中に選択したものでどのシーンにとぶか*/
+	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
+		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+		switch (mSelectIndex)
+		{
+		case 0:
+			isPoseMode = false;
+			break;
+		case 1:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isTutorialEnd = false;
+			break;
+		case 2:
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isTitle = true;
+			break;
+		default:
+			break;
+		}
+	}
+
+	mSelectAlpha -= mAlphaSpeed;
+	if (mSelectAlpha < 0.2f) {
+		mAlphaSpeed *= -1;
+	}
+	else if (mSelectAlpha > 0.8f) {
+		mAlphaSpeed *= -1;
+	}
+
+}
+
+
+void Tutorial::DrawHoldGUI() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("武器の持ち方")) {
+
+		ImGui::Text("今使っている値：%s", mPlayer.IsAttaking() ? "攻撃" : "アイドル");
+		ImGui::TextDisabled("回転はラジアン");
+
+		ImGui::SeparatorText("アイドル");
+		ImGui::DragFloat3("位置##Idol", &mIdolHoldPos.x, 0.01f);
+		ImGui::DragFloat3("回転##Idol", &mIdolHoldRot.x, 0.01f);
+		ImGui::DragFloat3("スケール##Idol", &mIdolHoldScale.x, 0.01f, 0.01f, 10.0f);
+
+		ImGui::SeparatorText("攻撃");
+		ImGui::DragFloat3("位置##Attack", &mAttackHoldPos.x, 0.01f);
+		ImGui::DragFloat3("回転##Attack", &mAttackHoldRot.x, 0.01f);
+		ImGui::DragFloat3("スケール##Attack", &mAttackHoldScale.x, 0.01f, 0.01f, 10.0f);
+	}
+	ImGui::End();
+#endif
+}
+
+
+void Tutorial::DrawAnimationLog() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("アニメーションのメモリログ")) {
+		ImGui::Text("プレイヤーのメモリ：%d", dancce);
+		ImGui::Text("ボスのメモリ：%d", bossAnimation);
+	}
+	ImGui::End();
+#endif
+}
