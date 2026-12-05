@@ -89,7 +89,7 @@ public:
     }
 
     bool IsTutorialEnd()const {
-        return mTutorialHp <= 0;
+        return mTutorialHp < 0;
     }
 
 private:

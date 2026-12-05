@@ -42,7 +42,7 @@ void SceneManager::ChangeScene() {
 		else {
 			if (title->IsFinished()) {
 
-				scene = Scene::kGame;
+				scene = Scene::kTutorial;
 
 				delete title;
 				title = nullptr;
@@ -71,7 +71,7 @@ void SceneManager::ChangeScene() {
 				gameScene->Initialize(engine);
 			}
 			else if (!tutorial->IsTutorialEnd() &&
-				gameScene->IsTitle()) {
+				tutorial->IsTitle()) {
 				scene = Scene::kTitle;
 
 				delete tutorial;
@@ -82,6 +82,7 @@ void SceneManager::ChangeScene() {
 			}
 		}
 
+		break;
 
 	case Scene::kGame:
 
@@ -189,6 +190,12 @@ void SceneManager::UpdateScene() {
 
 		break;
 
+	case Scene::kTutorial:
+
+		tutorial->Update(1.0f / 60.0f);
+
+		break;
+
 	case Scene::kGame:
 
 		gameScene->Update(1.0f / 60.0f);
@@ -218,6 +225,12 @@ void SceneManager::DrawScene() {
 	case Scene::kTitle:
 
 		title->Draw();
+
+		break;
+
+	case Scene::kTutorial:
+
+		tutorial->Draw();
 
 		break;
 
@@ -254,5 +267,8 @@ SceneManager::~SceneManager() {
 
 	delete gameOver;
 	gameOver = nullptr;
+
+	delete tutorial;
+	tutorial = nullptr;
 
 }
