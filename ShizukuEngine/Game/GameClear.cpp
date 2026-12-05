@@ -115,7 +115,7 @@ void GameClear::UpdateGameClearUI() {
 		case 0:
 			mPhese = Phese::kFadeOut;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			isTitle = true;
+			isTitle = false;
 			break;
 		case 1:
 			mPhese = Phese::kFadeOut;
