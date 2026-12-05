@@ -108,26 +108,26 @@ private:
 
 	//素材（モデルど）int型で指定(初期値は-1に設定することで変なのを読まなくなります)
 
-	int field = 0;
-	int player = 0;
-	int dancce = 0;
-	int playerAttack = 0;
-	int weapon = 0;
-	int mRighitHandBoneIndex = 0;
+	int field = -1;
+	int player = -1;
+	int dancce = -1;
+	int playerAttack = -1;
+	int weapon = -1;
+	int mRighitHandBoneIndex = -1;
 
-	int enemy = 0;
-	int enemyAnimation = 0;
+	int enemy = -1;
+	int enemyAnimation = -1;
 
-	int eliteModel = 0;
-	int eliteAnimation = 0;
+	int eliteModel = -1;
+	int eliteAnimation = -1;
 
-	int bossModel = 0;
-	int bossAnimation = 0;
+	int bossModel = -1;
+	int bossAnimation = -1;
 
 	/*ポーズ中の背景で使用するもの*/
-	int poseUI = 0;
-	int poseBackground = 0;
-	int poseSelectUI = 0;
+	int poseUI = -1;
+	int poseBackground = -1;
+	int poseSelectUI = -1;
 
 
 	//ゲームの状態
