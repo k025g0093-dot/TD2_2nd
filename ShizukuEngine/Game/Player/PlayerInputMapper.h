@@ -6,6 +6,6 @@ class PlayerInputMapper
 public:
 	PlayerCommand Make(const Input& input,float dt)const;
 private:
-	float mPadLookSpeed = 2.0f;
+	float mPadLookSpeed = 1.0f;
 };
 

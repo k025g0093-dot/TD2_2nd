@@ -43,7 +43,7 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 		if (mAlpha < 0.6f||mAlpha>1.0f) {
 			mDamageEffects *= -1; 
 		}
-
+		
 		if (mInvincibleTimer < 0.0f) {
 			mAlpha = 1.0f;
 			mInvincibleTimer = 0.0f;

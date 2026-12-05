@@ -19,7 +19,7 @@ public:
 private:
 	FollowCameraParams mOffset;
 	FollowCameraParams mNow;
-	float kInterpolationRate = 0.02f;
+	float kInterpolationRate = 0.7f;
 
 	float mYaw=0.0f;
 	float mPitch=0.3f;

@@ -110,7 +110,7 @@ private:
 	float mDamageEffects = 0.12f;
 
 	//α値の設定
-	float mAlpha = 0.5f;
+	float mAlpha = 1.0f;
 
 	static constexpr float kFieldHalf = 30.0f; // 壁の内側が ±100、自機の半径ぶん内側
 
