@@ -57,8 +57,9 @@ public:
 	SoundData SoundLoad(const char* filename);
 
 	void SoundUnLoad(SoundData* soundData);
+	/**/
 	void SoundPlayer(
-		const SoundData& soundData);
+		const SoundData& soundData, bool loop = false);
 	ComPtr<IXAudio2>xAudio2;
 
 private:

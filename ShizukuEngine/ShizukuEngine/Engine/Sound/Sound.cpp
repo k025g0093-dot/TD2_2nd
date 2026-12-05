@@ -158,7 +158,7 @@ SoundData Sound::SoundLoadMP3(const char* filename)
 
 void Sound::SoundPlayer(
 
-    const SoundData& soundData)
+    const SoundData& soundData, bool loop)
 {
 
     HRESULT result;
@@ -172,6 +172,10 @@ void Sound::SoundPlayer(
     buf.pAudioData = soundData.pBuffer;
     buf.AudioBytes = soundData.bufferSize;
     buf.Flags = XAUDIO2_END_OF_STREAM;
+
+    if (loop) {
+        buf.LoopCount = XAUDIO2_LOOP_INFINITE;
+    }
 
     result = pSourceVoice->SubmitSourceBuffer(&buf);
     result = pSourceVoice->Start();
