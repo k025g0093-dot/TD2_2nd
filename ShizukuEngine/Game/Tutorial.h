@@ -15,11 +15,20 @@ class Tutorial : public IScene
 
 public:
 
-	enum class PouseMode { 
+	enum class PouseMode {
 
 		kPlay,
 		kRetry,
 		kTitle,
+	};
+
+	enum class TutorialState {
+		kMove,
+		kCamereaMovement,
+		kAvoidance,
+		kAttackEnemy,
+		kCreatObres,
+		kAttackBoss
 	};
 
 	void Initialize(ShizukuEngine* engine)override;
@@ -66,6 +75,11 @@ private:
 
 	void DrawAnimationLog();
 
+	/*チュートリアル中のUIの子更新と全体の更新*/
+	void UpdateTutorial();
+
+	void DrawTutorialUI();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;
@@ -108,6 +122,8 @@ private:
 	int mSpawnCount = 0;
 	static constexpr int kMaxEnemies = 20;
 
+	float mDt = 0.0f;
+
 	//素材（モデルど）int型で指定(初期値は-1に設定することで変なのを読まなくなります)
 
 	int field = -1;
@@ -130,6 +146,9 @@ private:
 	int poseUI = -1;
 	int poseBackground = -1;
 	int poseSelectUI = -1;
+
+	/*チュートリアルで使用するゲージUI*/
+	int tutorialGaugeUI = -1;
 
 
 	//ゲームの状態
@@ -157,5 +176,19 @@ private:
 	int mMaxSelectIndex = 3;
 	float mSelectAlpha = 0.7f;
 	float mAlphaSpeed = 0.012f;
+
+
+	/*チュートリアル中に表示されるゲージUI*/
+
+	float mGaugeWidth = 0.0f;
+	float mGaugeMax = 100.0f;
+	float mGaugeDistance = 0.0f;
+	TutorialState tutorialState = TutorialState::kMove;
+
+	int mDodgingCount = 0;
+	int mKillEnemyCount = 0;
+
+	Vector2 mGaugePos = {300,200};
+
 };
 

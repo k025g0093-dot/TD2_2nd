@@ -95,6 +95,7 @@ void Boss::LookAtPlayer(const Vector3& playerPosition) {
 void Boss::Update(const Vector3& playerPosition, float dt) {
 
 	if (isTutorial) {
+		TutorialMove(playerPosition, dt);
 		return;
 	}
 
@@ -672,3 +673,21 @@ void Boss::TakeDamage(int damage) {
 	}
 
 }
+
+
+void Boss::TutorialMove(const Vector3& playerPosition, float dt) {
+	float dx = playerPosition.x - mPosition.x;
+	float dz = playerPosition.z - mPosition.z;
+
+	float distance = GetDistance(playerPosition);
+
+	if (distance > 0.001f) {
+
+		float dirX = dx / distance;
+		float dirZ = dz / distance;
+
+		// プレイヤーの方向を向く
+		mRotationY = std::atan2(dirX, dirZ);
+	}
+}
+
