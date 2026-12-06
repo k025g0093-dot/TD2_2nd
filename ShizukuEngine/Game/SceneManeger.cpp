@@ -97,6 +97,15 @@ void SceneManager::ChangeScene() {
 				gameClear = new GameClear();
 				gameClear->Initialize(engine);
 			}
+			else if (!gameScene->IsClear()) {
+				scene = Scene::kGameOver;
+
+				delete gameScene;
+				gameScene = nullptr;
+
+				gameOver = new GameOver();
+				gameOver->Initialize(engine);
+			}
 			else if (
 				!gameScene->IsClear() &&
 				gameScene->IsTitle()) {
@@ -110,7 +119,8 @@ void SceneManager::ChangeScene() {
 
 			}
 			else if (!gameScene->IsClear() &&
-				!gameScene->IsTitle()) {
+				!gameScene->IsTitle()&&
+				gameScene->IsPoseMode()) {
 				scene = Scene::kGame;
 
 				delete gameScene;
@@ -119,7 +129,6 @@ void SceneManager::ChangeScene() {
 				gameScene = new GameScene();
 				gameScene->Initialize(engine);
 			}
-
 		}
 
 		break;

@@ -133,7 +133,7 @@ private:
 
 	int field = -1;
 	int player = -1;
-	int dancce = -1;
+	int playerIdol = -1;
 	int playerAttack = -1;
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
@@ -155,10 +155,6 @@ private:
 	/*チュートリアルで使用するゲージUI*/
 	int tutorialGaugeUI = -1;
 
-	/*チュートリアルの説明パネル（TutorialStateの順番と同じ並び）*/
-	static constexpr int kTutorialStateCount = 8;
-	int tutorialStateUI[kTutorialStateCount] = { -1,-1,-1,-1,-1,-1,-1,-1 };
-
 
 	//ゲームの状態
 	bool isFinished = false;
@@ -168,8 +164,8 @@ private:
 
 	/*ソケット式ワールドマトリックス*/
 	
-	Vector3 mIdolHoldPos = { 0, 0.18f, 0.21f };
-	Vector3 mIdolHoldRot = { -1.6f, 0, 0 };
+	Vector3 mIdolHoldPos = { -0.110, 0.10f, 0.03f };
+	Vector3 mIdolHoldRot = { -0.120f, -1.570f, -1.540 };
 	Vector3 mIdolHoldScale = { 1.0f, 1.0f, 1.0f };
 
 	Vector3 mAttackHoldPos = { 0, 0, 0 };
