@@ -190,28 +190,32 @@ void Player::Draw(ShizukuEngine* engine) {
 
 	// 攻撃開始時
 	if (mAttackThisFrame) {
-
 		// 攻撃アニメーションを1回再生
 		engine->ChangeAnimation(
 			mAnimation,
 			mAttackAnimation,
 			false
 		);
-
 		mAttackAnimationPlaying = true;
 	}
 
 	// 攻撃が終了したら待機に戻す
 	if (!mIsAttacking &&
 		mAttackAnimationPlaying) {
-
 		engine->ChangeAnimation(
 			mAnimation,
 			mIdleAnimation,
 			true
 		);
-
 		mAttackAnimationPlaying = false;
+	}
+
+	if (mPrevDodgeButton) {
+		engine->ChangeAnimation(
+			mAnimation,
+			mDodgeAnimation,
+			false
+		);
 	}
 
 

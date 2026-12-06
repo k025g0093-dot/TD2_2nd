@@ -14,8 +14,10 @@ public:
 	void Draw(ShizukuEngine* engine);
 
 	void SetAnimation(int animation);
+
 	void SetAttackAnimation(int animation) { mAttackAnimation = animation; }
 	void SetIdleAnimation(int animation) { mIdleAnimation = animation; }
+	void SetDodgeAnimation(int animation) { mDodgeAnimation = animation; }
 
 	bool IsAttaking() const { return mIsAttacking; }
 
@@ -54,6 +56,7 @@ private:
 	int mAnimation = -1;
 	int mIdleAnimation = -1;
 	int mAttackAnimation = -1;
+	int mDodgeAnimation = -1;
 	int mWaponModel = -1;
 	int mRighitHandBoneIndex = -1;
 

@@ -25,7 +25,7 @@ void SceneManager::ChangeScene() {
 	case Scene::kTitle:
 
 		/*チュートリアルが正常に終了していた場合ゲームシーンに飛べるように*/
-		if (title->IsPlayGame()) {
+		if (!title->IsTutorial()) {
 			if (title->IsTutorialEndFlag()) {
 				if (title->IsFinished()) {
 
@@ -96,17 +96,7 @@ void SceneManager::ChangeScene() {
 
 				gameClear = new GameClear();
 				gameClear->Initialize(engine);
-			}
-			else if (!gameScene->IsClear()) {
-				scene = Scene::kGameOver;
-
-				delete gameScene;
-				gameScene = nullptr;
-
-				gameOver = new GameOver();
-				gameOver->Initialize(engine);
-			}
-			else if (
+			}else if (
 				!gameScene->IsClear() &&
 				gameScene->IsTitle()) {
 				scene = Scene::kTitle;
