@@ -102,6 +102,7 @@ void Boss::LookAtPlayer(const Vector3& playerPosition) {
 void Boss::Update(const Vector3& playerPosition, float dt) {
 
 	if (isTutorial) {
+		TutorialMove(playerPosition, dt);
 		return;
 	}
 
@@ -767,6 +768,12 @@ void Boss::MoveToCorpse(float dt) {
 		mState = State::kEatCorpse;
 		return;
 	}
+
+void Boss::TutorialMove(const Vector3& playerPosition, float dt) {
+	float dx = playerPosition.x - mPosition.x;
+	float dz = playerPosition.z - mPosition.z;
+
+	float distance = GetDistance(playerPosition);
 
 	if (distance > 0.001f) {
 

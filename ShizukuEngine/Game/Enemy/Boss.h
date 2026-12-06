@@ -111,6 +111,10 @@ public:
         return mTutorialHp < 0;
     }
 
+    void SetFlagIsTutorial(bool flag) {
+        isTutorial = flag;
+    }
+
 private:
 
     // 通常移動
@@ -158,6 +162,9 @@ private:
 
     // ジャンプ予告
     void DrawJumpWarning(ShizukuEngine* engine);
+
+    /*チュートリアル中の動き*/
+    void TutorialMove(const Vector3& playerPosition, float dt);
 
 private:
 

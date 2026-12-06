@@ -52,6 +52,9 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossAnimation);
 
+	/*チュートリアルのフラグをボス側にセット*/
+	mBoss.SetFlagIsTutorial(true);
+
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
 	// ザコ敵の初期化
@@ -63,6 +66,9 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	mSpawnTimer = 0.0f;
 	mSpawnCount = 0;
 
+
+	/*チュートリアルで使用するUIの画像読み込み*/
+	tutorialGaugeUI = mEngine->LoadTexture("resources/white1x1.png");
 
 	/*ポーズ用のUI画像読み込み*/
 	poseBackground = mEngine->LoadTexture("resources/white1x1.png");
@@ -239,6 +245,9 @@ void Tutorial::Draw() {
 		);
 	}
 
+	/*チュートリアルのUI描画*/
+	DrawTutorialUI();
+
 }
 
 Tutorial::~Tutorial() {
@@ -263,6 +272,8 @@ void Tutorial::Run(float dt) {
 
 	if (!isPoseMode) {
 
+		UpdateTutorial();
+		mDt = dt;
 		PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), dt);
 
 		// LBを押した瞬間だけ回収
@@ -349,7 +360,6 @@ void Tutorial::Run(float dt) {
 				enemy.Update(mPlayer.GetPosition(), dt);
 			}
 			else {
-
 				// 死体は腐敗時間を更新
 				enemy.UpdateCorpse(dt);
 			}
@@ -538,7 +548,7 @@ void Tutorial::EnemyToPlayer() {
 				// どちらかが当たれば命中
 				if (obbHit || rangeHit) {
 
-					mPlayer.TakeDamage(1);
+					mPlayer.TakeDamage(0);
 
 				}
 			}
@@ -886,23 +896,9 @@ void Tutorial::PlayerAttackCollision() {
 		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
 			enemy.TakeDamage(attackDamage);
 
+
 			break;
 		}
-	}
-
-	OBB bossObb{};
-	bossObb.center.x = mBoss.GetPosition().x;
-	bossObb.center.y = mBoss.GetPosition().y + 0.5f;
-	bossObb.center.z = mBoss.GetPosition().z;
-	bossObb.orientations[0] = { 1,0,0 };
-	bossObb.orientations[1] = { 0,1,0 };
-	bossObb.orientations[2] = { 0,0,1 };
-	bossObb.size = mBoss.GetScale() * 2.0f;
-	if (mBoss.IsDead()) {
-		return;
-	}
-	if (mEngine->IsOBBToOBB(weaponObb, bossObb)) {
-		mBoss.TakeDamage(attackDamage);
 	}
 }
 
@@ -1238,4 +1234,100 @@ void Tutorial::DrawAnimationLog() {
 	}
 	ImGui::End();
 #endif
+}
+
+
+void Tutorial::UpdateTutorial() {
+
+	PlayerCommand cmd = mInputMapper.Make(mEngine->GetInput(), mDt);
+
+	switch (tutorialState)
+	{
+	case Tutorial::TutorialState::kMove:
+	{
+		/*移動操作のUI表示*/
+		Vector2 dist{};
+		dist.x = cmd.move.x;
+		dist.y = cmd.move.z;
+		mGaugeDistance = std::sqrt(dist.x * dist.x + dist.y * dist.y);
+		mGaugeWidth += mGaugeDistance * 0.5f;
+		if (mGaugeWidth >= mGaugeMax) {
+			/*TODO成功時の音声再生*/
+
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kCamereaMovement;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+		}
+
+	}
+	break;
+	case Tutorial::TutorialState::kCamereaMovement:
+
+	{
+		/*カメラ操作のUI表示*/
+		Vector2 dist{};
+		dist.x = cmd.aim.y;
+		dist.y = cmd.aim.z;
+		mGaugeDistance = std::sqrt(dist.x * dist.x + dist.y * dist.y);
+		mGaugeWidth += mGaugeDistance * 10.0f;
+		if (mGaugeWidth >= mGaugeMax) {
+			/*TODO成功時の音声再生*/
+
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kAvoidance;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+		}
+	}
+
+	break;
+	case Tutorial::TutorialState::kAvoidance:
+
+	{
+		/*回避のゲージUI表示*/
+		if (cmd.isDodge) {
+			mDodgingCount++;
+			mGaugeWidth += 40;
+		}
+		if (mDodgingCount >= 3) {
+			/*TODO成功時の音声再生*/
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kAttackEnemy;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+		}
+	}
+
+	break;
+	case Tutorial::TutorialState::kAttackEnemy:
+		break;
+	case Tutorial::TutorialState::kCreatObres:
+		break;
+	case Tutorial::TutorialState::kAttackBoss:
+		break;
+	default:
+		break;
+	}
+
+
+
+}
+
+
+void Tutorial::DrawTutorialUI() {
+
+	mEngine->DrawSprite(
+		{ mGaugePos }, 0,
+		mGaugeMax * 7, 30,
+		{ 0.3f, 0.3f, 0.3f, 1.0f },
+		poseBackground
+	);
+	mEngine->DrawSprite(
+		{ mGaugePos }, 0,
+		mGaugeWidth * 7, 30,
+		{ 1.0f, 1.0f, 1.0f, 1.0f },
+		poseBackground
+	);
+
 }

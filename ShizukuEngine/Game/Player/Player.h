@@ -19,6 +19,8 @@ public:
 
 	bool IsAttaking() const { return mIsAttacking; }
 
+	bool IsDodging() const { return mIsDodging; }
+
 	const Vector3& GetPosition() const { return mPosition; }
 	const Vector3& GetScale()const { return mScale; }
 	const Vector3& GetRotation()const { return mRotation; }
@@ -105,7 +107,7 @@ private:
 
 	//回避中に点滅させるための速度関係
 	float mAvoidanceFlashingSpeed = 0.032f;
-	
+
 	//攻撃を食らったときに点滅するように
 	float mDamageEffects = 0.12f;
 
@@ -114,7 +116,7 @@ private:
 
 	static constexpr float kFieldHalf = 30.0f; // 壁の内側が ±100、自機の半径ぶん内側
 
-	Matrix4x4 mWeaponMatrix={
+	Matrix4x4 mWeaponMatrix = {
 		1,0,0,0,
 		0,1,0,0,
 		0,0,1,0,
