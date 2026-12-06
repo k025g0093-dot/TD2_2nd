@@ -12,7 +12,7 @@ ShizukuEngine* engine = nullptr;
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
-	engine = new ShizukuEngine(kClineWidth, kClineHeight, L"ShizukuEngine");
+	engine = new ShizukuEngine(kClineWidth, kClineHeight, L"2229_墓守のカラス");
 
 	// シーンマネージャー
 	SceneManager sceneManager;

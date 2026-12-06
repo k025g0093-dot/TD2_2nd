@@ -17,26 +17,26 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
 	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
 	
-	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerKuro.fbx");
-	dancce = mEngine->LoadAnimation("resources/PlayerKuro/PlayerKuro.fbx", player);
-	dancce = mEngine->CreateAnimator(dancce);
-	playerAttack = mEngine->LoadAnimation("resources/PlayerMaru/PlayerAttackMotion.fbx", player);
+	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerIdle.fbx");
+	playerIdol = mEngine->LoadAnimation("resources/PlayerKuro/PlayerIdle.fbx", player);
+	playerIdol = mEngine->CreateAnimator(playerIdol);
+	playerAttack = mEngine->LoadAnimation("resources/PlayerKuro/PlayerAttack.fbx", player);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
 
 
-	mPlayer.Initialize(player, dancce, weapon, Vector3{ 0.0f,0.0f,0.0f });
+	mPlayer.Initialize(player, playerIdol, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
 	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
 	mPlayer.SetIdleAnimation(player);
 	mPlayer.SetAttackAnimation(playerAttack);
 
 	/*武器などを持たせる時に使うもの*/
-	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "rightHand");
+	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "mixamorig:RightHand");
 	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
 
 	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-		mRighitHandBoneIndex, dancce,
+		mRighitHandBoneIndex, playerIdol,
 		mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
 		mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 	);
@@ -102,14 +102,14 @@ void Tutorial::Update(float dt) {
 	/*武器のソケットを一回更新するためのコード*/
 	if (!mPlayer.IsAttaking()) {
 		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-			mRighitHandBoneIndex, dancce,
+			mRighitHandBoneIndex, playerIdol,
 			mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
 			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 		);
 	}
 	else {
 		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-			mRighitHandBoneIndex, dancce,
+			mRighitHandBoneIndex, playerIdol,
 			mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
 			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 		);
@@ -274,7 +274,7 @@ Tutorial::~Tutorial() {
 	bossModel = -1;
 
 	/*アニメーターのメモリを消す*/
-	mEngine->ReleaseAnimator(dancce);
+	mEngine->ReleaseAnimator(playerIdol);
 	mEngine->ReleaseAnimator(enemyAnimation);
 	mEngine->ReleaseAnimator(eliteAnimation);
 	mEngine->ReleaseAnimator(bossAnimation);
@@ -305,14 +305,14 @@ void Tutorial::Run(float dt) {
 		/*ソケットの更新処理*/
 		if (!mPlayer.IsAttaking()) {
 			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-				mRighitHandBoneIndex, dancce,
+				mRighitHandBoneIndex, playerIdol,
 				mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
 				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 			);
 		}
 		else {
 			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-				mRighitHandBoneIndex, dancce,
+				mRighitHandBoneIndex, playerIdol,
 				mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
 				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 			);
@@ -524,7 +524,7 @@ void Tutorial::EnemyToPlayer() {
 
 	playerObb = mEngine->CreateAnimationModelOBBsCollision(
 		player,
-		dancce,
+		playerIdol,
 		mPlayer.GetPosition(),
 		{ 0, mPlayer.GetRotationY(), 0 },
 		mPlayer.GetScale()
@@ -597,7 +597,7 @@ void Tutorial::BossToPlayerCollision() {
 
 	playerObb = mEngine->CreateAnimationModelOBBsCollision(
 		player,
-		dancce,
+		playerIdol,
 		mPlayer.GetPosition(),
 		{ 0,mPlayer.GetRotationY(),0 },
 		mPlayer.GetScale()
@@ -1254,7 +1254,7 @@ void Tutorial::DrawHoldGUI() {
 void Tutorial::DrawAnimationLog() {
 #ifdef USE_IMGUI
 	if (ImGui::Begin("アニメーションのメモリログ")) {
-		ImGui::Text("プレイヤーのメモリ：%d", dancce);
+		ImGui::Text("プレイヤーのメモリ：%d", playerIdol);
 		ImGui::Text("ボスのメモリ：%d", bossAnimation);
 	}
 	ImGui::End();
