@@ -24,7 +24,11 @@ public:
         // エリート召喚
         kSummonWait,
         // 硬直
-        kRecovery
+        kRecovery,
+        // 死体へ移動
+        kMoveToCorpse,
+        // 死体を食べる
+        kEatCorpse
     };
 
 public:
@@ -35,6 +39,21 @@ public:
 
     // GameSceneに召喚要求を渡す
     bool ConsumeSummonRequest();
+
+    // 死体を探せるか
+    bool CanSeekCorpse() const;
+    // 死体を狙っているか
+    bool HasCorpseTarget() const;
+    // 狙っている死体の位置を取得
+    const Vector3& GetCorpseTargetPosition() const;
+    // 死体を狙い始める
+    void SetCorpseTarget(const Vector3& position);
+    // 死体が消えた場合に中断
+    void CancelCorpseTarget();
+    // 食事完了の通知
+    bool ConsumeEatFinished();
+    // HP回復
+    void Heal(int amount);
 
     const Vector3& GetPosition() const { return mPosition; }
 
@@ -118,6 +137,12 @@ private:
 
     // 硬直
     void Recovery(float dt);
+
+    // 死体へ移動する
+    void MoveToCorpse(float dt);
+
+    // 死体を食べる
+    void EatCorpse(float dt);
 
     // プレイヤーとの距離
     float GetDistance(const Vector3& playerPosition) const;
@@ -227,6 +252,24 @@ private:
     // HP
     int mHP = 0;
     int mMaxHP = 100;
+
+    // 死体を狙っているか
+    bool mHasCorpseTarget = false;
+    // 狙っている死体の位置
+    Vector3 mCorpseTargetPosition{};
+    // 死体へ向かう速度
+    float mCorpseMoveSpeed = 5.0f;
+    // 食事を始める距離
+    float mCorpseEatRange = 2.0f;
+    // 食事時間
+    float mCorpseEatDuration = 2.0f;
+    // 食事タイマー
+    float mCorpseEatTimer = 0.0f;
+    // 食事完了通知
+    bool mCorpseEatFinished = false;
+    // 食事後のクールタイム
+    float mCorpseHuntCooldown = 5.0f;
+    float mCorpseHuntCooldownTimer = 0.0f;
 
     /*チュートリアル中のボスのステータス*/
 

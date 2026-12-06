@@ -79,6 +79,9 @@ public:
     // 玉に変換するときの威力
     int GetCorpsePower() const;
 
+    // 死体の臭いの探知範囲
+    float GetCorpseSmellRange() const;
+
     // 敵の位置を変更
     void SetPosition(const Vector3& position) {
         mPosition = position;
