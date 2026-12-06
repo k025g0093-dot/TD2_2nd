@@ -198,7 +198,7 @@ public:
 	//--------------------------------------------------------------
 	//モデルの描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です
 	//--------------------------------------------------------------
-	void DrawModel(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, int textureIndex = -1);
+	void DrawModel(int modelIndex, const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector4 color = { 1.0f,1.0f,1.0f,1.0f }, bool LightUse = true,int textureIndex = -1);
 
 	//--------------------------------------------------------------
 	//ソケット式モデル描画関数（引数は、モデル番号、位置、回転、スケール、色、テクスチャです）テクスチャ、色は宣言をしなくても平気です

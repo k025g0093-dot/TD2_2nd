@@ -550,6 +550,7 @@ void ShizukuEngine::DrawModel
 	const Vector3& rot,
 	const Vector3& scale,
 	const Vector4 color,
+	bool LightUse ,
 	int textureIndex
 ) {
 	//番号からモデルを借りる（読み込み失敗の-1や範囲外ならnullptrが返る）
@@ -568,6 +569,7 @@ void ShizukuEngine::DrawModel
 	else {
 		req.textureIndex = textureIndex;//テクスチャのインデックスを渡す
 	}
+	model->SetEnableLighting(LightUse);
 	mRenderRequests.DrawRequestsSubmission(req);
 }
 #pragma endregion

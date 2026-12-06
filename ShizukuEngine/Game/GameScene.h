@@ -113,6 +113,8 @@ private:
 
 	//素材（モデルど）int型で指定(初期値は-1に設定することで変なのを読まなくなります)
 
+	int mSkyDomeDarkModel = -1;
+
 	int field = -1;
 	int player = -1;
 	int dancce = -1;

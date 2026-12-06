@@ -12,7 +12,11 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
 	//モデル読み込み
+
+
 	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
+	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
+	
 	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerKuro.fbx");
 	dancce = mEngine->LoadAnimation("resources/PlayerKuro/PlayerKuro.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
@@ -69,16 +73,6 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 
 	/*チュートリアルで使用するUIの画像読み込み*/
 	tutorialGaugeUI = mEngine->LoadTexture("resources/white1x1.png");
-
-	/*説明パネル（TutorialStateの並びと同じ順番で入れる）*/
-	tutorialStateUI[static_cast<int>(TutorialState::kMove)] = mEngine->LoadTexture("resources/GameUI/TutorialMove.png");
-	tutorialStateUI[static_cast<int>(TutorialState::kCamereaMovement)] = mEngine->LoadTexture("resources/GameUI/TutorialCamera.png");
-	tutorialStateUI[static_cast<int>(TutorialState::kAvoidance)] = mEngine->LoadTexture("resources/GameUI/TutorialAvoidance.png");
-	tutorialStateUI[static_cast<int>(TutorialState::kAttackEnemy)] = mEngine->LoadTexture("resources/GameUI/TutorialAttackEnemy.png");
-	tutorialStateUI[static_cast<int>(TutorialState::kAttackEliteEnemy)] = mEngine->LoadTexture("resources/GameUI/TutorialAttackElite.png");
-	tutorialStateUI[static_cast<int>(TutorialState::kCreatObres)] = mEngine->LoadTexture("resources/GameUI/TutorialCreateOrb.png");
-	tutorialStateUI[static_cast<int>(TutorialState::kAttackBoss)] = mEngine->LoadTexture("resources/GameUI/TutorialAttackBoss.png");
-	tutorialStateUI[static_cast<int>(TutorialState::kClear)] = mEngine->LoadTexture("resources/GameUI/TutorialClear.png");
 
 	/*ポーズ用のUI画像読み込み*/
 	poseBackground = mEngine->LoadTexture("resources/white1x1.png");
@@ -164,6 +158,15 @@ void Tutorial::Update(float dt) {
 void Tutorial::Draw() {
 
 	mFade->Draw();
+
+	mEngine->DrawModel(
+		mSkyDomeDarkModel,
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 1,1,1 },
+		{ 1.0f, 1.0f, 1.0f, 1.0f },
+		false
+	);
 
 	mPlayer.Draw(mEngine);
 
@@ -1450,15 +1453,6 @@ void Tutorial::UpdateTutorial() {
 
 void Tutorial::DrawTutorialUI() {
 
-	/*今のステートの説明パネル*/
-	int stateIndex = static_cast<int>(tutorialState);
-	if (stateIndex >= 0 && stateIndex < kTutorialStateCount) {
-		mEngine->DrawSprite(
-			{ 0,0 }, 0, 1280, 720,
-			{ 1.0f, 1.0f, 1.0f, 1.0f },
-			tutorialStateUI[stateIndex]
-		);
-	}
 
 	mEngine->DrawSprite(
 		{ mGaugePos }, 0,

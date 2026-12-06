@@ -13,6 +13,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
+	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
+
 	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerKuro.fbx");
 	dancce = mEngine->LoadAnimation("resources/PlayerKuro/PlayerKuro.fbx", player);
 	dancce = mEngine->CreateAnimator(dancce);
@@ -157,6 +159,15 @@ void GameScene::Update(float dt) {
 void GameScene::Draw() {
 
 	mFade->Draw();
+
+	mEngine->DrawModel(
+		mSkyDomeDarkModel,
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 1,1,1 },
+		{ 1.0f, 1.0f, 1.0f, 1.0f },
+		false
+	);
 
 	mPlayer.Draw(mEngine);
 
