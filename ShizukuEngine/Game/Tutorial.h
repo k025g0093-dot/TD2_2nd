@@ -132,9 +132,13 @@ private:
 	int mSkyDomeDarkModel = -1;
 
 	int field = -1;
+	
+	/*プレイヤーのモデル関係*/
 	int player = -1;
 	int playerIdol = -1;
 	int playerAttack = -1;
+	int playerDodge = -1;
+
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
 

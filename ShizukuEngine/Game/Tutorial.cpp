@@ -20,7 +20,10 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerIdle.fbx");
 	playerIdol = mEngine->LoadAnimation("resources/PlayerKuro/PlayerIdle.fbx", player);
 	playerIdol = mEngine->CreateAnimator(playerIdol);
+	/*攻撃モーション*/
 	playerAttack = mEngine->LoadAnimation("resources/PlayerKuro/PlayerAttack.fbx", player);
+	/*回避のアニメーション*/
+	playerDodge=mEngine->LoadAnimation("resources/PlayerKuro/PlayerDoged.fbx", player);
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
 
@@ -30,6 +33,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
 	mPlayer.SetIdleAnimation(player);
 	mPlayer.SetAttackAnimation(playerAttack);
+
 
 	/*武器などを持たせる時に使うもの*/
 	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "mixamorig:RightHand");
