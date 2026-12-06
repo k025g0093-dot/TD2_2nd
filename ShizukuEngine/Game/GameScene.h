@@ -59,6 +59,9 @@ private:
 	// 玉のホーミング・当たり判定
 	void UpdateOrbs(float dt);
 
+	// ボスの死体探知・食事の更新
+	void UpdateBossCorpseBehavior(float dt);
+
 	void UpdatePoseMode();
 
 	/*武器の持ち方調整用GUI（Drawの中で呼ぶ）*/

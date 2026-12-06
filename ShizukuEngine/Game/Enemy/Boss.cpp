@@ -53,6 +53,13 @@ void Boss::Initialize(int model, int animation, const Vector3& position) {
 		mTutorialHp = mTutorialMaxHp;
 	}
 
+	// 死体探索・食事の初期化
+	mHasCorpseTarget = false;
+	mCorpseTargetPosition = {};
+	mCorpseEatTimer = 0.0f;
+	mCorpseEatFinished = false;
+	mCorpseHuntCooldownTimer = 0.0f;
+
 }
 
 // GameSceneに召喚要求を渡す
@@ -100,6 +107,16 @@ void Boss::Update(const Vector3& playerPosition, float dt) {
 	}
 
 	mJumpLandedThisFrame = false;
+
+	// 食事後のクールタイム
+	if (mCorpseHuntCooldownTimer > 0.0f) {
+
+		mCorpseHuntCooldownTimer -= dt;
+
+		if (mCorpseHuntCooldownTimer < 0.0f) {
+			mCorpseHuntCooldownTimer = 0.0f;
+		}
+	}
 
 	if (mInvincibilityTimer > 0.0f) {
 		mInvincibilityTimer -= dt;
@@ -149,6 +166,13 @@ void Boss::Update(const Vector3& playerPosition, float dt) {
 
 	case State::kRecovery:
 		Recovery(dt);
+		break;
+	case State::kMoveToCorpse:
+		MoveToCorpse(dt);
+		break;
+
+	case State::kEatCorpse:
+		EatCorpse(dt);
 		break;
 	}
 
@@ -674,6 +698,76 @@ void Boss::TakeDamage(int damage) {
 
 }
 
+bool Boss::CanSeekCorpse() const {
+
+	return !isTutorial &&
+		!IsDead() &&
+		mState == State::kMove &&
+		mCorpseHuntCooldownTimer <= 0.0f;
+}
+
+bool Boss::HasCorpseTarget() const {
+
+	return mHasCorpseTarget;
+}
+
+const Vector3& Boss::GetCorpseTargetPosition() const {
+
+	return mCorpseTargetPosition;
+}
+
+void Boss::SetCorpseTarget(const Vector3& position) {
+
+	if (!CanSeekCorpse()) {
+		return;
+	}
+
+	mCorpseTargetPosition = position;
+	mHasCorpseTarget = true;
+
+	mCorpseEatTimer = 0.0f;
+	mCorpseEatFinished = false;
+
+	mState = State::kMoveToCorpse;
+}
+
+void Boss::CancelCorpseTarget() {
+
+	if (!mHasCorpseTarget) {
+		return;
+	}
+
+	mHasCorpseTarget = false;
+	mCorpseEatTimer = 0.0f;
+	mCorpseEatFinished = false;
+
+	if (mState == State::kMoveToCorpse ||
+		mState == State::kEatCorpse) {
+
+		mAttackTimer = 0.0f;
+		mState = State::kMove;
+	}
+}
+
+void Boss::MoveToCorpse(float dt) {
+
+	if (!mHasCorpseTarget) {
+		mState = State::kMove;
+		return;
+	}
+
+	float dx = mCorpseTargetPosition.x - mPosition.x;
+	float dz = mCorpseTargetPosition.z - mPosition.z;
+
+	float distance = std::sqrt(dx * dx + dz * dz);
+
+	// 死体に近づいたら食事開始
+	if (distance <= mCorpseEatRange) {
+
+		mCorpseEatTimer = 0.0f;
+		mState = State::kEatCorpse;
+		return;
+	}
 
 void Boss::TutorialMove(const Vector3& playerPosition, float dt) {
 	float dx = playerPosition.x - mPosition.x;
@@ -686,8 +780,61 @@ void Boss::TutorialMove(const Vector3& playerPosition, float dt) {
 		float dirX = dx / distance;
 		float dirZ = dz / distance;
 
-		// プレイヤーの方向を向く
 		mRotationY = std::atan2(dirX, dirZ);
+
+		float moveDistance = std::min(
+			mCorpseMoveSpeed * dt,
+			distance - mCorpseEatRange
+		);
+
+		mPosition.x += dirX * moveDistance;
+		mPosition.z += dirZ * moveDistance;
 	}
 }
 
+void Boss::EatCorpse(float dt) {
+
+	if (!mHasCorpseTarget) {
+		mState = State::kMove;
+		return;
+	}
+
+	mCorpseEatTimer += dt;
+
+	// 2秒経過するまで待機
+	if (mCorpseEatTimer < mCorpseEatDuration) {
+		return;
+	}
+
+	// 食事完了
+	mCorpseEatTimer = 0.0f;
+	mCorpseEatFinished = true;
+
+	mCorpseHuntCooldownTimer = mCorpseHuntCooldown;
+
+	mHasCorpseTarget = false;
+
+	mRecoveryTimer = 0.0f;
+	mState = State::kRecovery;
+}
+
+bool Boss::ConsumeEatFinished() {
+
+	bool finished = mCorpseEatFinished;
+
+	mCorpseEatFinished = false;
+
+	return finished;
+}
+
+void Boss::Heal(int amount) {
+
+	if (IsDead() || amount <= 0) {
+		return;
+	}
+
+	mHP = std::min(
+		mHP + amount,
+		mMaxHP
+	);
+}

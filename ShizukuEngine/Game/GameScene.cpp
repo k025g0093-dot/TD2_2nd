@@ -229,6 +229,53 @@ void GameScene::Draw() {
 		);
 	}
 
+	// ボスのHPバー
+	// HPバーの位置
+	const float bossHpX = 800.0f;
+	const float bossHpY = 100.0f;
+
+	// HPバーの大きさ
+	const float bossHpWidth = 320.0f;
+	const float bossHpHeight = 25.0f;
+
+	// ボスのHP割合
+	float bossHpRate = 0.0f;
+
+	if (mBoss.GetMaxHP() > 0) {
+
+		bossHpRate =
+			static_cast<float>(mBoss.GetHP()) /
+			static_cast<float>(mBoss.GetMaxHP());
+	}
+
+	// 0.0～1.0の範囲に制限
+	bossHpRate = std::clamp(
+		bossHpRate,
+		0.0f,
+		1.0f
+	);
+
+	// HPバーの背景
+	mEngine->DrawSprite(
+		{ bossHpX, bossHpY },
+		0.0f,
+		bossHpWidth,
+		bossHpHeight,
+		{ 0.2f, 0.2f, 0.2f, 1.0f }
+	);
+
+	// HPバー本体
+	if (bossHpRate > 0.0f) {
+
+		mEngine->DrawSprite(
+			{ bossHpX, bossHpY },
+			0.0f,
+			bossHpWidth * bossHpRate,
+			bossHpHeight,
+			{ 0.8f, 0.1f, 0.1f, 1.0f }
+		);
+	}
+
 	if (isPoseMode) {
 		mEngine->DrawSprite(
 			{ 0,0 }, 0, 600, 720,
@@ -308,16 +355,8 @@ void GameScene::Run(float dt) {
 			mFollowCamera.UpdatePos(mPlayer.GetPosition())
 		);
 
-		// ボスが生きている場合だけ更新
-		if (!mBoss.IsDead()) {
-
-			mBoss.Update(mPlayer.GetPosition(), dt);
-
-			// エリート召喚
-			if (mBoss.ConsumeSummonRequest()) {
-				SpawnEliteEnemy();
-			}
-		}
+		// ボスの死体探知・食事・通常行動
+		UpdateBossCorpseBehavior(dt);
 
 		// ザコ敵出現タイマー
 		mSpawnTimer += dt;
@@ -1134,6 +1173,124 @@ void GameScene::UpdateOrbs(float dt) {
 
 			++it;
 		}
+	}
+}
+
+void GameScene::UpdateBossCorpseBehavior(float dt) {
+
+	if (mBoss.IsDead()) {
+		return;
+	}
+
+	// 狙っていた死体が残っているか確認
+	if (mBoss.HasCorpseTarget()) {
+
+		const Vector3 target = mBoss.GetCorpseTargetPosition();
+
+		bool exists = false;
+
+		for (const Enemy& enemy : mEnemies) {
+
+			if (!enemy.IsDead()) {
+				continue;
+			}
+
+			const Vector3 pos = enemy.GetPosition();
+
+			float dx = pos.x - target.x;
+			float dz = pos.z - target.z;
+
+			if (dx * dx + dz * dz < 0.0001f) {
+				exists = true;
+				break;
+			}
+		}
+
+		// 死体が回収されていたら中断
+		if (!exists) {
+			mBoss.CancelCorpseTarget();
+		}
+	}
+
+	// 臭いを頼りに新しい死体を探す
+	if (mBoss.CanSeekCorpse()) {
+
+		const Vector3 bossPos = mBoss.GetPosition();
+
+		const Enemy* nearest = nullptr;
+		float nearestDistanceSq = 999999.0f;
+
+		for (const Enemy& enemy : mEnemies) {
+
+			if (!enemy.IsDead()) {
+				continue;
+			}
+
+			const Vector3 corpsePos = enemy.GetPosition();
+
+			float dx = corpsePos.x - bossPos.x;
+			float dz = corpsePos.z - bossPos.z;
+
+			float distanceSq = dx * dx + dz * dz;
+
+			// 腐敗状態で臭いの届く範囲が変わる
+			float smellRange = enemy.GetCorpseSmellRange();
+
+			if (distanceSq <= smellRange * smellRange &&
+				distanceSq < nearestDistanceSq) {
+
+				nearest = &enemy;
+				nearestDistanceSq = distanceSq;
+			}
+		}
+
+		if (nearest != nullptr) {
+
+			mBoss.SetCorpseTarget(
+				nearest->GetPosition()
+			);
+		}
+	}
+
+	// ボスの移動や攻撃を更新
+	mBoss.Update(mPlayer.GetPosition(), dt);
+
+	// 食事完了後に死体を削除しHP回復
+	if (mBoss.ConsumeEatFinished()) {
+
+		const Vector3 target = mBoss.GetCorpseTargetPosition();
+
+		auto it = std::find_if(
+			mEnemies.begin(),
+			mEnemies.end(),
+			[&](const Enemy& enemy) {
+
+				if (!enemy.IsDead()) {
+					return false;
+				}
+
+				const Vector3 pos = enemy.GetPosition();
+
+				float dx = pos.x - target.x;
+				float dz = pos.z - target.z;
+
+				return dx * dx + dz * dz < 0.0001f;
+			}
+		);
+
+		if (it != mEnemies.end()) {
+
+			// 食べた死体を削除
+			mEnemies.erase(it);
+
+			// HPを5回復
+			mBoss.Heal(5);
+		}
+	}
+
+	// 既存のエリート召喚
+	if (mBoss.ConsumeSummonRequest()) {
+		SpawnEliteEnemy();
 	}
 }
 

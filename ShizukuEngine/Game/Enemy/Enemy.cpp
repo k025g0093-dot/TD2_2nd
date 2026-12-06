@@ -468,3 +468,24 @@ int Enemy::GetCorpsePower() const {
 
 	return power;
 }
+
+float Enemy::GetCorpseSmellRange() const {
+
+	if (!IsDead()) {
+		return 0.0f;
+	}
+
+	switch (mCorpseState) {
+
+	case CorpseState::kFresh:
+		return 5.0f;
+
+	case CorpseState::kDecaying:
+		return 12.0f;
+
+	case CorpseState::kRotten:
+		return 20.0f;
+	}
+
+	return 0.0f;
+}
