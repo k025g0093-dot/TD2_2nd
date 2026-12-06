@@ -131,7 +131,7 @@ void Tutorial::Update(float dt) {
 
 		Run(dt);
 
-		if (mBoss.IsTutorialEnd()) {
+		if (isAllClear) {
 			isTutorialEnd = true;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			mPhese = Phese::kFadeOut;
@@ -279,6 +279,8 @@ void Tutorial::Run(float dt) {
 		// LBを押した瞬間だけ回収
 		bool collectPressed = cmd.isCollect && !mPrevCollectButton;
 
+		isCollectPressed = collectPressed;
+
 		mPrevCollectButton = cmd.isCollect;
 
 		mEngine->GetCamera().SetCameraRot(
@@ -316,6 +318,7 @@ void Tutorial::Run(float dt) {
 			mBoss.Update(mPlayer.GetPosition(), dt);
 
 			// エリート召喚
+
 			if (mBoss.ConsumeSummonRequest()) {
 				SpawnEliteEnemy();
 			}
@@ -383,6 +386,11 @@ void Tutorial::Run(float dt) {
 }
 
 void Tutorial::SpawnEnemy() {
+
+	/*敵を倒すチュートリアル以外は出現しないように*/
+	if (tutorialState != TutorialState::kAttackEnemy) {
+		return;
+	}
 
 	Vector3 spawnPosition{};
 
@@ -1286,6 +1294,7 @@ void Tutorial::UpdateTutorial() {
 
 	{
 		/*回避のゲージUI表示*/
+
 		if (cmd.isDodge) {
 			mDodgingCount++;
 			mGaugeWidth += 40;
@@ -1301,11 +1310,87 @@ void Tutorial::UpdateTutorial() {
 
 	break;
 	case Tutorial::TutorialState::kAttackEnemy:
-		break;
+
+	{
+		for (Enemy& enemy : mEnemies) {
+
+			/*敵を倒したときのゲージUI表示*/
+			if (enemy.IsDead()) {
+				mKillEnemyCount++;
+				mGaugeWidth += 25;
+			}
+			if (mKillEnemyCount >= 4) {
+				/*TODO成功時の音声再生*/
+				mGaugeWidth = mGaugeMax;
+				tutorialState = TutorialState::kAttackEnemy;
+				mGaugeDistance = 0.0f;
+				mGaugeWidth = 0.0f;
+				mKillEnemyCount = 0.0f;
+			}
+		}
+	}
+
+	break;
+	case TutorialState::kAttackEliteEnemy:
+
+	{
+		for (Enemy& enemy : mEnemies) {
+			if (enemy.GetType() == Enemy::Type::kElite) {
+				/*敵を倒したときのゲージUI表示*/
+				if (enemy.IsDead()) {
+					mKillEnemyCount++;
+					mGaugeWidth += 25;
+				}
+			}
+		}
+		if (mKillEnemyCount >= 4) {
+			/*TODO成功時の音声再生*/
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kAttackEnemy;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+			mKillEnemyCount = 0.0f;
+		}
+	}
+
+	break;
+
 	case Tutorial::TutorialState::kCreatObres:
-		break;
+
+	{
+
+		/*オーブを作成する*/
+		if (isCollectPressed) {
+			isClear = true;
+		}
+
+		if (isClear) {
+			mGaugeWidth += 10.0f;
+		}
+
+		if (mGaugeWidth >= mGaugeMax) {
+			/*TODO成功時の音声再生*/
+
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kAttackBoss;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+			isClear = false;
+		}
+	}
+
+	break;
 	case Tutorial::TutorialState::kAttackBoss:
+
+
+
 		break;
+
+	case TutorialState::kClear:
+		/*クリアして少しの余裕を持たしてゲームシーンへ*/
+
+		break;
+
 	default:
 		break;
 	}

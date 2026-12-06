@@ -27,8 +27,11 @@ public:
 		kCamereaMovement,
 		kAvoidance,
 		kAttackEnemy,
+		kAttackEliteEnemy,
 		kCreatObres,
-		kAttackBoss
+		kAttackBoss,
+		kClear
+
 	};
 
 	void Initialize(ShizukuEngine* engine)override;
@@ -187,6 +190,11 @@ private:
 
 	int mDodgingCount = 0;
 	int mKillEnemyCount = 0;
+	bool isCollectPressed = false;
+
+	bool isClear = false;
+	/*チュートリアルをすべてクリアしたか*/
+	bool isAllClear = false;
 
 	Vector2 mGaugePos = {300,200};
 
