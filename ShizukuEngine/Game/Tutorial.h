@@ -153,6 +153,10 @@ private:
 	/*チュートリアルで使用するゲージUI*/
 	int tutorialGaugeUI = -1;
 
+	/*チュートリアルの説明パネル（TutorialStateの順番と同じ並び）*/
+	static constexpr int kTutorialStateCount = 8;
+	int tutorialStateUI[kTutorialStateCount] = { -1,-1,-1,-1,-1,-1,-1,-1 };
+
 
 	//ゲームの状態
 	bool isFinished = false;
@@ -187,10 +191,12 @@ private:
 	float mGaugeMax = 100.0f;
 	float mGaugeDistance = 0.0f;
 	TutorialState tutorialState = TutorialState::kMove;
-
+	
+	bool istutorialPheaseBossAttack = true;
 	int mDodgingCount = 0;
 	int mKillEnemyCount = 0;
 	bool isCollectPressed = false;
+	bool isActive = true;
 
 	bool isClear = false;
 	/*チュートリアルをすべてクリアしたか*/

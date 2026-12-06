@@ -70,6 +70,16 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	/*チュートリアルで使用するUIの画像読み込み*/
 	tutorialGaugeUI = mEngine->LoadTexture("resources/white1x1.png");
 
+	/*説明パネル（TutorialStateの並びと同じ順番で入れる）*/
+	tutorialStateUI[static_cast<int>(TutorialState::kMove)] = mEngine->LoadTexture("resources/GameUI/TutorialMove.png");
+	tutorialStateUI[static_cast<int>(TutorialState::kCamereaMovement)] = mEngine->LoadTexture("resources/GameUI/TutorialCamera.png");
+	tutorialStateUI[static_cast<int>(TutorialState::kAvoidance)] = mEngine->LoadTexture("resources/GameUI/TutorialAvoidance.png");
+	tutorialStateUI[static_cast<int>(TutorialState::kAttackEnemy)] = mEngine->LoadTexture("resources/GameUI/TutorialAttackEnemy.png");
+	tutorialStateUI[static_cast<int>(TutorialState::kAttackEliteEnemy)] = mEngine->LoadTexture("resources/GameUI/TutorialAttackElite.png");
+	tutorialStateUI[static_cast<int>(TutorialState::kCreatObres)] = mEngine->LoadTexture("resources/GameUI/TutorialCreateOrb.png");
+	tutorialStateUI[static_cast<int>(TutorialState::kAttackBoss)] = mEngine->LoadTexture("resources/GameUI/TutorialAttackBoss.png");
+	tutorialStateUI[static_cast<int>(TutorialState::kClear)] = mEngine->LoadTexture("resources/GameUI/TutorialClear.png");
+
 	/*ポーズ用のUI画像読み込み*/
 	poseBackground = mEngine->LoadTexture("resources/white1x1.png");
 	poseSelectUI = mEngine->LoadTexture("resources/white1x1.png");
@@ -1119,6 +1129,10 @@ void Tutorial::UpdateOrbs(float dt) {
 		// ボスへの命中判定
 		if (distance <= hitRange) {
 
+			if (istutorialPheaseBossAttack) {
+				isClear = true;
+			}
+
 			// 回収時に決めた玉の威力を使用
 			mBoss.TakeDamage(orb.power);
 
@@ -1278,7 +1292,7 @@ void Tutorial::UpdateTutorial() {
 		dist.x = cmd.aim.y;
 		dist.y = cmd.aim.z;
 		mGaugeDistance = std::sqrt(dist.x * dist.x + dist.y * dist.y);
-		mGaugeWidth += mGaugeDistance * 10.0f;
+		mGaugeWidth += mGaugeDistance * 15.0f;
 		if (mGaugeWidth >= mGaugeMax) {
 			/*TODO成功時の音声再生*/
 
@@ -1312,20 +1326,23 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kAttackEnemy:
 
 	{
+
+		mKillEnemyCount = 0;
+
 		for (Enemy& enemy : mEnemies) {
 
 			/*敵を倒したときのゲージUI表示*/
-			if (enemy.IsDead()) {
-				mKillEnemyCount++;
-				mGaugeWidth += 25;
-			}
+			mKillEnemyCount += enemy.IsDead();
+
+			mGaugeWidth = 25 * mKillEnemyCount;
+
 			if (mKillEnemyCount >= 4) {
 				/*TODO成功時の音声再生*/
 				mGaugeWidth = mGaugeMax;
-				tutorialState = TutorialState::kAttackEnemy;
+				tutorialState = TutorialState::kAttackEliteEnemy;
 				mGaugeDistance = 0.0f;
 				mGaugeWidth = 0.0f;
-				mKillEnemyCount = 0.0f;
+				mKillEnemyCount = 0;
 			}
 		}
 	}
@@ -1334,19 +1351,27 @@ void Tutorial::UpdateTutorial() {
 	case TutorialState::kAttackEliteEnemy:
 
 	{
+
+		if (isActive) {
+			SpawnEliteEnemy();
+			isActive = false;
+		}
+
+		mKillEnemyCount = 0;
+
 		for (Enemy& enemy : mEnemies) {
 			if (enemy.GetType() == Enemy::Type::kElite) {
 				/*敵を倒したときのゲージUI表示*/
-				if (enemy.IsDead()) {
-					mKillEnemyCount++;
-					mGaugeWidth += 25;
-				}
+				mKillEnemyCount += enemy.IsDead();
+
+				mGaugeWidth = 25 * mKillEnemyCount;
 			}
 		}
+
 		if (mKillEnemyCount >= 4) {
 			/*TODO成功時の音声再生*/
 			mGaugeWidth = mGaugeMax;
-			tutorialState = TutorialState::kAttackEnemy;
+			tutorialState = TutorialState::kCreatObres;
 			mGaugeDistance = 0.0f;
 			mGaugeWidth = 0.0f;
 			mKillEnemyCount = 0.0f;
@@ -1382,12 +1407,35 @@ void Tutorial::UpdateTutorial() {
 	break;
 	case Tutorial::TutorialState::kAttackBoss:
 
+	{
+
+		istutorialPheaseBossAttack = true;
+
+		if (isClear) {
+			mGaugeWidth += 10.0f;
+		}
+
+		if (mGaugeWidth >= mGaugeMax) {
+
+			/*TODO成功時の音声再生*/
+
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kClear;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+			isClear = false;
+
+		}
+
+	}
 
 
-		break;
+	break;
 
 	case TutorialState::kClear:
 		/*クリアして少しの余裕を持たしてゲームシーンへ*/
+
+		isAllClear = true;
 
 		break;
 
@@ -1401,6 +1449,16 @@ void Tutorial::UpdateTutorial() {
 
 
 void Tutorial::DrawTutorialUI() {
+
+	/*今のステートの説明パネル*/
+	int stateIndex = static_cast<int>(tutorialState);
+	if (stateIndex >= 0 && stateIndex < kTutorialStateCount) {
+		mEngine->DrawSprite(
+			{ 0,0 }, 0, 1280, 720,
+			{ 1.0f, 1.0f, 1.0f, 1.0f },
+			tutorialStateUI[stateIndex]
+		);
+	}
 
 	mEngine->DrawSprite(
 		{ mGaugePos }, 0,
