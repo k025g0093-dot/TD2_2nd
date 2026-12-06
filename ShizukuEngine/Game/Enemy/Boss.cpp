@@ -768,6 +768,7 @@ void Boss::MoveToCorpse(float dt) {
 		mState = State::kEatCorpse;
 		return;
 	}
+}
 
 void Boss::TutorialMove(const Vector3& playerPosition, float dt) {
 	float dx = playerPosition.x - mPosition.x;
