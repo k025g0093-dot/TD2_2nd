@@ -60,6 +60,11 @@ void Boss::Initialize(int model, int animation, const Vector3& position) {
 	mCorpseEatFinished = false;
 	mCorpseHuntCooldownTimer = 0.0f;
 
+	// シールドを初期化
+	mShieldHP = mShieldMaxHP;
+	mShieldBeforeEating = mShieldHP;
+	mStunTimer = 0.0f;
+	mInvincibilityTimer = 0.0f;
 }
 
 // GameSceneに召喚要求を渡す
@@ -120,6 +125,32 @@ void Boss::Update(const Vector3& playerPosition, float dt) {
 
 	if (mInvincibilityTimer > 0.0f) {
 		mInvincibilityTimer -= dt;
+	}
+
+	// スタン中は移動も攻撃もできない
+	if (mState == State::kStun) {
+
+		mStunTimer -= dt;
+
+		// スタン終了
+		if (mStunTimer <= 0.0f) {
+
+			mStunTimer = 0.0f;
+
+			if (!IsDead()) {
+
+				// シールドを最大値まで復活
+				mShieldHP = mShieldMaxHP;
+
+				// 攻撃タイマーをリセット
+				mAttackTimer = 0.0f;
+
+				// 通常移動に戻る
+				mState = State::kMove;
+			}
+		}
+
+		return;
 	}
 
 	switch (mState) {
@@ -651,51 +682,90 @@ void Boss::Draw(ShizukuEngine* engine) {
 
 void Boss::TakeDamage(int damage) {
 
-	if(isTutorial){
-		if (IsDead()) {
-			return;
-		}
+	if (IsDead() || damage <= 0) {
+		return;
+	}
 
-		if (damage <= 0) {
-			return;
-		}
+	// チュートリアル中は従来どおり
+	if (isTutorial) {
 
-		// HPを減らす
-		mHP -= damage;
+		mHP = std::max(0, mHP - damage);
 		mInvincibilityTimer = 0.5f;
 
-		if (mHP <= 0) {
-			mHP = 0;
-			
-		}
-
-	}
-	else {
-		if (mInvincibilityTimer <= 0.0f) {
-
-			if (IsDead()) {
-				return;
-			}
-
-			if (damage <= 0) {
-				return;
-			}
-
-			// HPを減らす
-			mHP -= damage;
-			mInvincibilityTimer = 0.5f;
-
-			if (mHP < 0) {
-				mHP = 0;
-			}
-
-			// 倒されたら召喚要求を消す
-			if (IsDead()) {
-				mSummonRequested = false;
-			}
-		}
+		return;
 	}
 
+	// シールドが残っている場合
+	if (mShieldHP > 0) {
+
+		// 無敵時間中はシールドにダメージを与えない
+		if (mInvincibilityTimer > 0.0f) {
+			return;
+		}
+
+		// シールドの耐久値を減らす
+		mShieldHP = std::max(
+			0,
+			mShieldHP - damage
+		);
+
+		// シールドにも無敵時間を設定
+		mInvincibilityTimer = 0.5f;
+
+		// シールド破壊
+		if (mShieldHP == 0) {
+			BreakShield();
+		}
+
+		return;
+	}
+
+	// スタン中以外は本体にダメージが入らない
+	if (mState != State::kStun) {
+		return;
+	}
+
+	// 無敵時間中はダメージを受けない
+	if (mInvincibilityTimer > 0.0f) {
+		return;
+	}
+
+	// 本体HPにダメージ
+	mHP = std::max(0, mHP - damage);
+
+	// ダメージ後の無敵時間
+	mInvincibilityTimer = 0.5f;
+
+	// 死亡した場合
+	if (IsDead()) {
+
+		mSummonRequested = false;
+		mStunTimer = 0.0f;
+	}
+}
+
+void Boss::BreakShield() {
+
+	// シールドを0にする
+	mShieldHP = 0;
+
+	// スタン開始
+	mStunTimer = mStunDuration;
+	mState = State::kStun;
+
+	// 死体を食べていた場合は中断
+	mHasCorpseTarget = false;
+	mCorpseEatTimer = 0.0f;
+	mCorpseEatFinished = false;
+
+	// 死体探索のクールタイム
+	mCorpseHuntCooldownTimer = mCorpseHuntCooldown;
+
+	// 召喚を中断
+	mSummonRequested = false;
+
+	// 無敵時間をリセット
+	mInvincibilityTimer = 0.0f;
 }
 
 bool Boss::CanSeekCorpse() const {
@@ -737,6 +807,11 @@ void Boss::CancelCorpseTarget() {
 		return;
 	}
 
+	// 食事中に死体が消えた場合、シールドを元に戻す
+	if (mState == State::kEatCorpse && mShieldHP > 0) {
+		mShieldHP = mShieldBeforeEating;
+	}
+
 	mHasCorpseTarget = false;
 	mCorpseEatTimer = 0.0f;
 	mCorpseEatFinished = false;
@@ -751,30 +826,62 @@ void Boss::CancelCorpseTarget() {
 
 void Boss::MoveToCorpse(float dt) {
 
+	// 死体がなくなったら通常移動に戻る
 	if (!mHasCorpseTarget) {
 		mState = State::kMove;
 		return;
 	}
 
+	// 死体までの方向
 	float dx = mCorpseTargetPosition.x - mPosition.x;
 	float dz = mCorpseTargetPosition.z - mPosition.z;
 
+	// 死体までの距離
 	float distance = std::sqrt(dx * dx + dz * dz);
 
 	// 死体に近づいたら食事開始
 	if (distance <= mCorpseEatRange) {
 
+		// 食事前のシールド値を保存
+		mShieldBeforeEating = mShieldHP;
+
+		// シールド耐久値を半分にする
+		if (mShieldHP > 0) {
+			mShieldHP = std::max(1, mShieldHP / 2);
+		}
+
 		mCorpseEatTimer = 0.0f;
 		mState = State::kEatCorpse;
 		return;
 	}
+
+	// 死体へ向かって移動
+	if (distance > 0.001f) {
+
+		float dirX = dx / distance;
+		float dirZ = dz / distance;
+
+		// 死体の方向を向く
+		mRotationY = std::atan2(dirX, dirZ);
+
+		// 移動しすぎないように制限
+		float moveDistance = std::min(
+			mCorpseMoveSpeed * dt,
+			distance - mCorpseEatRange
+		);
+
+		// 死体へ移動
+		mPosition.x += dirX * moveDistance;
+		mPosition.z += dirZ * moveDistance;
+	}
 }
 
 void Boss::TutorialMove(const Vector3& playerPosition, float dt) {
+
 	float dx = playerPosition.x - mPosition.x;
 	float dz = playerPosition.z - mPosition.z;
 
-	float distance = GetDistance(playerPosition);
+	float distance = std::sqrt(dx * dx + dz * dz);
 
 	if (distance > 0.001f) {
 
@@ -783,13 +890,18 @@ void Boss::TutorialMove(const Vector3& playerPosition, float dt) {
 
 		mRotationY = std::atan2(dirX, dirZ);
 
-		float moveDistance = std::min(
-			mCorpseMoveSpeed * dt,
-			distance - mCorpseEatRange
-		);
+		const float stopDistance = 2.0f;
 
-		mPosition.x += dirX * moveDistance;
-		mPosition.z += dirZ * moveDistance;
+		if (distance > stopDistance) {
+
+			float moveDistance = std::min(
+				mMoveSpeed * dt,
+				distance - stopDistance
+			);
+
+			mPosition.x += dirX * moveDistance;
+			mPosition.z += dirZ * moveDistance;
+		}
 	}
 }
 
@@ -805,6 +917,11 @@ void Boss::EatCorpse(float dt) {
 	// 2秒経過するまで待機
 	if (mCorpseEatTimer < mCorpseEatDuration) {
 		return;
+	}
+
+	// シールドを食事前の値に戻す
+	if (mShieldHP > 0) {
+		mShieldHP = mShieldBeforeEating;
 	}
 
 	// 食事完了

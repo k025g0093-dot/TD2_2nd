@@ -101,6 +101,13 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 
 void Tutorial::Update(float dt) {
 
+	// 仮
+	if (mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_Y)){
+		isTutorialEnd = true;
+		mFade->Start(Fade::Status::FadeOut, 1.0f);
+		mPhese = Phese::kFadeOut;
+	}
+
 	mFade->Update();
 
 	/*武器のソケットを一回更新するためのコード*/

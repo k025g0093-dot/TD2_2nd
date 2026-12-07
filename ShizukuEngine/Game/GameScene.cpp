@@ -242,12 +242,12 @@ void GameScene::Draw() {
 
 	// ボスのHPバー
 	// HPバーの位置
-	const float bossHpX = 800.0f;
-	const float bossHpY = 100.0f;
+	const float bossHpX = 750.0f;
+	const float bossHpY = 30.0f;
 
 	// HPバーの大きさ
-	const float bossHpWidth = 320.0f;
-	const float bossHpHeight = 25.0f;
+	const float bossHpWidth = 500.0f;
+	const float bossHpHeight = 40.0f;
 
 	// ボスのHP割合
 	float bossHpRate = 0.0f;
@@ -285,6 +285,54 @@ void GameScene::Draw() {
 			bossHpHeight,
 			{ 0.8f, 0.1f, 0.1f, 1.0f }
 		);
+	}
+
+	if (!mBoss.IsDead()) {
+
+		// ボスHPバーの下に表示
+		const float shieldX = bossHpX;
+		const float shieldY = bossHpY + bossHpHeight + 8.0f;
+
+		// シールドゲージの大きさ
+		const float shieldWidth = bossHpWidth;
+		const float shieldHeight = 12.0f;
+
+		// シールド残量の割合
+		float shieldRate = 0.0f;
+
+		if (mBoss.GetShieldMaxHP() > 0) {
+
+			shieldRate =
+				static_cast<float>(mBoss.GetShieldHP()) /
+				static_cast<float>(mBoss.GetShieldMaxHP());
+		}
+
+		shieldRate = std::clamp(
+			shieldRate,
+			0.0f,
+			1.0f
+		);
+
+		// シールドゲージの背景
+		mEngine->DrawSprite(
+			{ shieldX, shieldY },
+			0.0f,
+			shieldWidth,
+			shieldHeight,
+			{ 0.1f, 0.15f, 0.2f, 1.0f }
+		);
+
+		// シールドの残量
+		if (shieldRate > 0.0f) {
+
+			mEngine->DrawSprite(
+				{ shieldX, shieldY },
+				0.0f,
+				shieldWidth * shieldRate,
+				shieldHeight,
+				{ 0.15f, 0.65f, 1.0f, 1.0f }
+			);
+		}
 	}
 
 	if (isPoseMode) {
