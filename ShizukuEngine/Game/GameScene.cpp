@@ -209,6 +209,54 @@ void GameScene::Draw() {
 	const float hpWidth = 220.0f;
 	const float hpHeight = 22.0f;
 
+	// 回復回数を丸で表示
+
+	// 残り回復回数
+	const int healCount = mPlayer.GetHealCount();
+
+	// 丸の最大数
+	const int maxHealCount = 3;
+
+	// 丸の半径
+	const float healRadius = 10.0f;
+
+	// 丸同士の間隔
+	const float healSpacing = 30.0f;
+
+	// HPバーより上に表示
+	const float healY = hpY - 35.0f;
+
+	// 回復回数を表示
+	for (int i = 0; i < maxHealCount; i++) {
+
+		// 丸の位置
+		Vector2 healPos = {
+			hpX + healRadius + i * healSpacing,
+			healY
+		};
+
+		// 残っている回復は緑色
+		Vector4 healColor = {
+			0.15f, 0.85f, 0.55f, 1.0f
+		};
+
+		// 使用済みの回復は灰色
+		if (i >= healCount) {
+			healColor = {
+				0.25f, 0.25f, 0.25f, 1.0f
+			};
+		}
+
+		// 丸を描画
+		mEngine->DrawSprite(
+			{ healPos.x - healRadius, healPos.y - healRadius },
+			0.0f,
+			healRadius * 2.0f,
+			healRadius * 2.0f,
+			healColor
+		);
+	}
+
 	// HPの割合を計算
 	float hpRate = 0.0f;
 
@@ -1031,6 +1079,32 @@ void GameScene::CollectCorpses() {
 	// プレイヤーの位置
 	const Vector3 playerPos = mPlayer.GetPosition();
 
+	// ボスが現在食べている死体か確認する
+	auto IsBossEatingCorpse = [&](const Enemy& enemy) {
+
+		// ボスが食事中でなければ回収可能
+		if (mBoss.GetState() != Boss::State::kEatCorpse) {
+			return false;
+		}
+
+		// ボスが狙っている死体がなければ回収可能
+		if (!mBoss.HasCorpseTarget()) {
+			return false;
+		}
+
+		// 食事中の死体の位置
+		const Vector3 target = mBoss.GetCorpseTargetPosition();
+
+		// 確認する死体の位置
+		const Vector3 pos = enemy.GetPosition();
+
+		float dx = pos.x - target.x;
+		float dz = pos.z - target.z;
+
+		// 同じ位置の死体なら食事中と判断
+		return dx * dx + dz * dz < 0.0001f;
+		};
+
 	Vector3 center{};
 
 	// 回収した死体の数
@@ -1044,6 +1118,11 @@ void GameScene::CollectCorpses() {
 
 		// 生きている敵は対象外
 		if (!enemy.IsDead()) {
+			continue;
+		}
+
+		// ボスが食べている最中の死体は回収しない
+		if (IsBossEatingCorpse(enemy)) {
 			continue;
 		}
 
@@ -1105,6 +1184,9 @@ void GameScene::CollectCorpses() {
 	// 最初は浮遊状態
 	orb.homing = false;
 
+	// 生成直後は発射できない
+	orb.canLaunch = false;
+
 	// 玉を追加
 	mOrbs.push_back(orb);
 
@@ -1117,6 +1199,11 @@ void GameScene::CollectCorpses() {
 
 				// 生きている敵は削除しない
 				if (!enemy.IsDead()) {
+					return false;
+				}
+
+				// ボスが食べている死体は削除しない
+				if (IsBossEatingCorpse(enemy)) {
 					return false;
 				}
 
@@ -1159,15 +1246,30 @@ void GameScene::UpdateOrbs(float dt) {
 			!mPlayer.IsDead() &&
 			!mBoss.IsDead()) {
 
+			// プレイヤーと玉の距離
 			float dx = playerPos.x - orb.position.x;
 			float dz = playerPos.z - orb.position.z;
 
+			// 接触判定の範囲
 			float touchRange = orb.radius + playerRadius;
 
-			// プレイヤーが玉に触れたら追尾開始
-			if (dx * dx + dz * dz <= touchRange * touchRange) {
+			// 玉に触れているか
+			bool isTouching = dx * dx + dz * dz <= touchRange * touchRange;
 
-				orb.homing = true;
+			// 生成直後、まだ発射できない場合
+			if (!orb.canLaunch) {
+
+				// 一度玉から離れたら発射可能にする
+				if (!isTouching) {
+					orb.canLaunch = true;
+				}
+			}
+			else {
+
+				// 再び玉に触れたらボスへ発射
+				if (isTouching) {
+					orb.homing = true;
+				}
 			}
 		}
 

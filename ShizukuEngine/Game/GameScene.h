@@ -98,6 +98,8 @@ private:
 		float radius = 0.5f;
 		// ボスを追尾しているか
 		bool homing = false;
+		// 生成後、プレイヤーが一度玉から離れたか
+		bool canLaunch = false;
 	};
 
 	std::vector<SoulOrb> mOrbs;

@@ -31,6 +31,12 @@ void Player::Initialize(int model, int animation, int weapon, const Vector3& pos
 	mHP = mMaxHP;
 	mInvincibleTimer = 0.0f;
 
+	// 回復回数を初期化
+	mHealCount = 3;
+	// 回復状態を初期化
+	mIsHealing = false;
+	mHealTimer = 0.0f;
+
 }
 
 void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
@@ -53,6 +59,52 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 	// HPが0なら操作しない
 	if (IsDead()) {
 		mAttackThisFrame = false;
+		return;
+	}
+
+	// 回復処理
+	if (mIsHealing) {
+
+		// 回復時間を減らす
+		mHealTimer -= dt;
+
+		// 回復時間が終了したら
+		if (mHealTimer <= 0.0f) {
+
+			mHealTimer = 0.0f;
+			mIsHealing = false;
+
+			// HPを5回復する
+			mHP = std::min(
+				mHP + mHealAmount,
+				mMaxHP
+			);
+
+			// 回復回数を1減らす
+			mHealCount--;
+		}
+
+		// 回復中は攻撃判定を発生させない
+		mAttackThisFrame = false;
+
+		return;
+	}
+
+	if (cmd.isHeal &&
+		mHealCount > 0 &&
+		mHP < mMaxHP &&
+		!mIsAttacking &&
+		!mIsDodging) {
+
+		// 回復開始
+		mIsHealing = true;
+
+		// 回復タイマーをセット
+		mHealTimer = mHealDuration;
+
+		// 攻撃判定を発生させない
+		mAttackThisFrame = false;
+
 		return;
 	}
 
@@ -257,6 +309,16 @@ bool Player::TakeDamage(int damage) {
 	// ダメージ後の無敵時間中
 	if (mInvincibleTimer > 0.0f) {
 		return false;
+	}
+
+	// 回復中はダメージを受けると回復が中断される
+	if (mIsHealing) {
+
+		// 回復を中断
+		mIsHealing = false;
+
+		// 回復タイマーをリセット
+		mHealTimer = 0.0f;
 	}
 
 	// HPを減らす

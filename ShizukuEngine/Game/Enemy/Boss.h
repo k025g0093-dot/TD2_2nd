@@ -291,7 +291,7 @@ private:
     // 食事を始める距離
     float mCorpseEatRange = 2.0f;
     // 食事時間
-    float mCorpseEatDuration = 2.0f;
+    float mCorpseEatDuration = 3.0f;
     // 食事タイマー
     float mCorpseEatTimer = 0.0f;
     // 食事完了通知
