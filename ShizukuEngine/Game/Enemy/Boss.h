@@ -28,7 +28,9 @@ public:
         // 死体へ移動
         kMoveToCorpse,
         // 死体を食べる
-        kEatCorpse
+        kEatCorpse,
+        // シールド破壊後のスタン
+        kStun
     };
 
 public:
@@ -54,6 +56,23 @@ public:
     bool ConsumeEatFinished();
     // HP回復
     void Heal(int amount);
+
+    // シールドの現在値
+    int GetShieldHP() const {
+        return mShieldHP;
+    }
+    // シールドの最大値
+    int GetShieldMaxHP() const {
+        return mShieldMaxHP;
+    }
+    // スタン中かどうか
+    bool IsStunned() const {
+        return mState == State::kStun;
+    }
+    // スタンの残り時間
+    float GetStunTimeRemaining() const {
+        return mStunTimer;
+    }
 
     const Vector3& GetPosition() const { return mPosition; }
 
@@ -141,6 +160,9 @@ private:
 
     // 硬直
     void Recovery(float dt);
+
+    // シールド破壊時の処理
+    void BreakShield();
 
     // 死体へ移動する
     void MoveToCorpse(float dt);
@@ -277,6 +299,17 @@ private:
     // 食事後のクールタイム
     float mCorpseHuntCooldown = 5.0f;
     float mCorpseHuntCooldownTimer = 0.0f;
+
+    // シールドの最大耐久値
+    int mShieldMaxHP = 50;
+    // シールドの現在耐久値
+    int mShieldHP = 50;
+    // スタン時間
+    float mStunDuration = 5.0f;
+    // スタンの残り時間
+    float mStunTimer = 0.0f;
+    // 食事前のシールド値を保存
+    int mShieldBeforeEating = 0;
 
     /*チュートリアル中のボスのステータス*/
 
