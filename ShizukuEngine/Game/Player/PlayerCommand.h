@@ -10,6 +10,7 @@ struct PlayerCommand
 	bool isDodge = false;
 	bool isAttack = false;
 	bool isCollect = false;
+	bool isHeal = false;
 };
 
 

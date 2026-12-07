@@ -42,6 +42,8 @@ public:
 	int GetHP() const { return mHP; }
 	// 最大HP
 	int GetMaxHP() const { return mMaxHP; }
+	// 残り回復回数
+	int GetHealCount() const { return mHealCount; }
 	// 死亡判定
 	bool IsDead() const { return mHP <= 0; }
 	// ダメージを受ける
@@ -129,6 +131,16 @@ private:
 	// プレイヤーのHP
 	int mHP = 15;
 	int mMaxHP = 15;
+	// 回復できる回数
+	int mHealCount = 3;
+	// 1回の回復量
+	int mHealAmount = 5;
+	// 回復中かどうか
+	bool mIsHealing = false;
+	// 回復に必要な時間
+	float mHealDuration = 0.8f;
+	// 回復時間を管理するタイマー
+	float mHealTimer = 0.0f;
 
 	// ダメージ後の無敵時間
 	float mInvincibleTimer = 0.0f;

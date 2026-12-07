@@ -16,9 +16,16 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt)const {
 	bool dodge = false;
 	bool attack = false;
 	bool collect = false;
+	bool heal = false;
 
+	// 左クリックで近接攻撃
 	if (input.GetMouseButton(0)) { attack = true; }
-	if(input.GetKeyDown(VK_SPACE)) { dodge = true; }
+	// 右クリックで死体回収・玉作成
+	if (input.GetMouseButton(1)) { collect = true; }
+	// Spaceキーで回避
+	if (input.GetKeyDown(VK_SPACE)) { dodge = true; }
+	// EキーでHP回復
+	if (input.GetKeyDown('E')) { heal = true; }
 
 	if (input.IsPadConnected()) {
 
@@ -30,6 +37,7 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt)const {
 		if (input.GetPadButtonDown(XINPUT_GAMEPAD_A)) { dodge = true; }
 		if (input.GetPadButtonDown(XINPUT_GAMEPAD_RIGHT_SHOULDER)) { attack = true; }
 		if (input.GetPadButtonDown(XINPUT_GAMEPAD_LEFT_SHOULDER)) { collect = true; }
+		if (input.GetPadButtonDown(XINPUT_GAMEPAD_X)) { heal = true; }
 	}
 
 	PlayerCommand cmd;
@@ -39,6 +47,7 @@ PlayerCommand PlayerInputMapper::Make(const Input& input, float dt)const {
 	cmd.isDodge = dodge;
 	cmd.isAttack = attack;
 	cmd.isCollect = collect;
+	cmd.isHeal = heal;
 	return cmd;
 
 }
