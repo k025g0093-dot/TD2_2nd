@@ -40,10 +40,10 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 		mInvincibleTimer -= dt;
 		mAlpha -= mDamageEffects;
-		if (mAlpha < 0.6f||mAlpha>1.0f) {
-			mDamageEffects *= -1; 
+		if (mAlpha < 0.6f || mAlpha>1.0f) {
+			mDamageEffects *= -1;
 		}
-		
+
 		if (mInvincibleTimer < 0.0f) {
 			mAlpha = 1.0f;
 			mInvincibleTimer = 0.0f;
@@ -187,6 +187,19 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 void Player::Draw(ShizukuEngine* engine) {
 
+	// 攻撃が終了したら待機に戻す
+	if (!mIsAttacking &&
+		mAttackAnimationPlaying||
+		engine->IsAnimationFinished(mAnimation)
+		) {
+		engine->ChangeAnimation(
+			mAnimation,
+			mIdleAnimation,
+			true
+		);
+		mPrevDodgeButton = false;
+		mAttackAnimationPlaying = false;
+	}
 
 	// 攻撃開始時
 	if (mAttackThisFrame) {
@@ -199,18 +212,9 @@ void Player::Draw(ShizukuEngine* engine) {
 		mAttackAnimationPlaying = true;
 	}
 
-	// 攻撃が終了したら待機に戻す
-	if (!mIsAttacking &&
-		mAttackAnimationPlaying) {
-		engine->ChangeAnimation(
-			mAnimation,
-			mIdleAnimation,
-			true
-		);
-		mAttackAnimationPlaying = false;
-	}
-
-	if (mPrevDodgeButton) {
+	/*回避モーション*/
+	if (mPrevDodgeButton&&
+		!mAttackAnimationPlaying) {
 		engine->ChangeAnimation(
 			mAnimation,
 			mDodgeAnimation,

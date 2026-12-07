@@ -79,6 +79,8 @@ void TitleScene::Draw() {
 		(!isTutorialEnd) ? mTitleUI : mTutorialClearTitle
 	);
 
+	DrawImGui();
+
 }
 
 void TitleScene::UpdateTitleUI() {
@@ -113,13 +115,11 @@ void TitleScene::UpdateTitleUI() {
 		mSelectIndex = nextIndex;
 		if (mSelectIndex == 0) {
 			mSelectAlpha = 0.5f;
-			mPauseCursorScale = { 370,100 };
-			mPauseCursorPos.y = 307;
+			mPauseCursorPos.y = 318;
 		}
 		else if (mSelectIndex == 1) {
 			mSelectAlpha = 0.5f;
-			mPauseCursorScale = { 203,85 };
-			mPauseCursorPos.y = 437;
+			mPauseCursorPos.y = 403;
 		}
 
 	}
@@ -154,3 +154,16 @@ void TitleScene::UpdateTitleUI() {
 
 }
 
+void TitleScene::DrawImGui() {
+
+#ifdef USE_IMGUI
+
+	ImGui::Begin("選択カーソルの位置表示");
+	ImGui::DragFloat2("位置##チュートリアル", &mPauseCursorPos.x, 1.0f);
+	ImGui::DragFloat2("立幅と横幅##チュートリアル", &mPauseCursorScale.x, 1.0f);
+	ImGui::End();
+
+#endif // USE_IMGUI
+
+
+}
