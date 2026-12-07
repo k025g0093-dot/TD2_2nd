@@ -24,6 +24,8 @@ private:
 
 	void UpdateTitleUI();
 
+	void DrawImGui();
+
 private:
 
 	ShizukuEngine* mEngine = nullptr;
@@ -44,8 +46,8 @@ private:
 	bool isPlayGame = false;
 
 	/*タイトルの選択UI*/
-	Vector2 mPauseCursorPos = { 440,307 };
-	Vector2 mPauseCursorScale = { 370,100 };
+	Vector2 mPauseCursorPos = { 57,318 };
+	Vector2 mPauseCursorScale = { 372,75 };
 	int mSelectIndex = 0;
 	int mMaxSelectIndex = 2;
 	float mSelectAlpha = 0.7f;
