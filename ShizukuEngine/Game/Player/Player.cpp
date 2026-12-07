@@ -177,7 +177,6 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 		// 左スティック入力
 		Vector3 dodgeMove = cmd.move;
-
 		// 入力がない場合は後ろに回避
 		if (dodgeMove.Length() < 0.2f) {
 			dodgeMove = Vector3{ 0.0f, 0.0f, -1.0f };
@@ -200,7 +199,6 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 	// 回避中
 	if (mIsDodging) {
-
 		mPosition += mDodgeDirection * (mDodgeSpeed * dt);
 
 		mDodgeTimer -= dt;
@@ -214,6 +212,9 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 		}
 	}
 	else {
+
+		mIsMove = true;
+
 		// 通常移動
 		Vector3 worldMove{};
 		worldMove.x = (std::sin(yaw)) * cmd.move.z + (std::cos(yaw)) * cmd.move.x;
@@ -241,7 +242,7 @@ void Player::Draw(ShizukuEngine* engine) {
 
 	// 攻撃が終了したら待機に戻す
 	if (!mIsAttacking &&
-		mAttackAnimationPlaying||
+		mAttackAnimationPlaying ||
 		engine->IsAnimationFinished(mAnimation)
 		) {
 		engine->ChangeAnimation(
@@ -265,7 +266,7 @@ void Player::Draw(ShizukuEngine* engine) {
 	}
 
 	/*回避モーション*/
-	if (mPrevDodgeButton&&
+	if (mPrevDodgeButton &&
 		!mAttackAnimationPlaying) {
 		engine->ChangeAnimation(
 			mAnimation,
@@ -273,6 +274,19 @@ void Player::Draw(ShizukuEngine* engine) {
 			false
 		);
 	}
+
+	///*走りアニメーション*/
+
+	//if (mIsMove &&
+	//	!mAttackAnimationPlaying) {
+
+	//	engine->ChangeAnimation(
+	//		mAnimation,
+	//		mRunAnimation,
+	//		false
+	//	);
+
+	//}
 
 
 	engine->DrawSkinnedModel(
