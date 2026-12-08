@@ -294,7 +294,7 @@ private:
 
     // HP
     int mHP = 0;
-    int mMaxHP = 350;
+    int mMaxHP = 300;
 
     // 死体を狙っているか
     bool mHasCorpseTarget = false;

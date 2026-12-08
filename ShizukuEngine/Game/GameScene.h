@@ -125,6 +125,9 @@ private:
 	int mSpawnCount = 0;
 	static constexpr int kMaxEnemies = 20;
 
+	// 遠距離敵の同時出現上限
+	static constexpr int kMaxRangedEnemies = 3;
+
 	//素材（モデルど）int型で指定(初期値は-1に設定することで変なのを読まなくなります)
 
 	int mSkyDomeDarkModel = -1;

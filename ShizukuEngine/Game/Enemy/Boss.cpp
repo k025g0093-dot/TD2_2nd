@@ -864,7 +864,26 @@ void Boss::BreakShield() {
 	// シールドを0にする
 	mShieldHP = 0;
 
+	// ----------------------------------------
+	// ジャンプ中にシールドが壊れた場合
+	// ----------------------------------------
+	if (mState == State::kJump ||
+		mState == State::kJumpWait) {
+
+		// ジャンプ開始地点の高さに戻す
+		mPosition.y = mJumpStartPosition.y;
+
+		// ジャンプ処理を終了
+		mJumpTimer = 0.0f;
+		mJumpWaitTimer = 0.0f;
+
+		// 着地攻撃の当たり判定を発生させない
+		mJumpLandedThisFrame = false;
+	}
+
+	// ----------------------------------------
 	// スタン開始
+	// ----------------------------------------
 	mStunTimer = mStunDuration;
 	mState = State::kStun;
 

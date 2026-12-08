@@ -877,7 +877,7 @@ void Tutorial::PlayerAttackCollision() {
 	}
 
 	// 1回の攻撃ダメージ
-	const int attackDamage = 1;
+	const int attackDamage = 8;
 
 	OBB weaponObb{};
 	weaponObb = mEngine->CreatModelOBBCollision(weapon, mPlayerSocketMatrix);

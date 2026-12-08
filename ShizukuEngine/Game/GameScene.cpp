@@ -648,12 +648,33 @@ void GameScene::SpawnEnemy() {
 		return;
 	}
 
+	// 現在生きている遠距離敵の数
+	int rangedCount = 0;
+
+	for (const Enemy& enemy : mEnemies) {
+
+		// 死亡している敵は数えない
+		if (enemy.IsDead()) {
+			continue;
+		}
+
+		// 遠距離型だけ数える
+		if (enemy.GetType() == Enemy::Type::kRanged) {
+			rangedCount++;
+		}
+	}
+
 	// 敵の種類
 	Enemy::Type type = Enemy::Type::kChase;
 
 	// 10体に1体を遠距離型にする
 	if (mSpawnCount % 10 == 1) {
-		type = Enemy::Type::kRanged;
+
+		// 遠距離敵が上限未満なら生成
+		if (rangedCount < kMaxRangedEnemies) {
+
+			type = Enemy::Type::kRanged;
+		}
 	}
 
 	// ザコ敵生成
