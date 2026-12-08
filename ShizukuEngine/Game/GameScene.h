@@ -112,6 +112,9 @@ private:
 
 	std::vector<SoulOrb> mOrbs;
 
+	// 墓の位置を保存する
+	std::vector<Vector3> mGravePositions;
+
 	// LBの前フレームの状態
 	bool mPrevCollectButton = false;
 
@@ -134,6 +137,7 @@ private:
 	int playerDoged = -1;
 	int playerMove = -1;
 
+	int mGraveModel = -1;
 
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;

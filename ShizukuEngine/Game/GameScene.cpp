@@ -27,7 +27,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
-
+	mGraveModel = mEngine->LoadModel("resources/Gravestone/Gravestone.fbx");
 
 	mPlayer.Initialize(player, playerIdol, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
@@ -71,9 +71,10 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mOrbs.clear();
 	mPrevCollectButton = false;
 
+	mGravePositions.clear();
+
 	mSpawnTimer = 0.0f;
 	mSpawnCount = 0;
-
 
 	/*ポーズ用のUI画像読み込み*/
 	poseBackground = mEngine->LoadTexture("resources/white1x1.png");
@@ -192,6 +193,26 @@ void GameScene::Draw() {
 	/*武器の持ち方調整用GUI*/
 	DrawHoldGUI();
 	DrawAnimationLog();
+
+	// 死体の墓を描画
+	for (const Vector3& gravePos : mGravePositions) {
+
+		mEngine->DrawModel(
+			mGraveModel,
+
+			// 墓の位置
+			gravePos,
+
+			// 回転
+			{ 0.0f, 0.0f, 0.0f },
+
+			// 大きさ
+			{ 1.0f, 1.0f, 1.0f },
+
+			// 色
+			{ 1.0f, 1.0f, 1.0f, 1.0f }
+		);
+	}
 
 	// 玉の描画
 	for (const SoulOrb& orb : mOrbs) {
@@ -1240,6 +1261,13 @@ void GameScene::CollectCorpses() {
 	SoulOrb orb{};
 
 	orb.position = center;
+
+	// 玉の真下を墓の位置にする
+	Vector3 gravePosition = center;
+	// 玉は地面から1.5浮いているため、墓は地面に置く
+	gravePosition.y = 0.0f;
+	// 墓の位置を保存
+	mGravePositions.push_back(gravePosition);
 
 	// 死体の数
 	orb.corpseCount = corpseCount;
