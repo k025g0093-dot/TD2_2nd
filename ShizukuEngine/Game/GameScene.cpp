@@ -77,8 +77,6 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mOrbs.clear();
 	mPrevCollectButton = false;
 
-	mGravePositions.clear();
-
 	mSpawnTimer = 0.0f;
 	mSpawnCount = 0;
 
@@ -200,33 +198,24 @@ void GameScene::Draw() {
 	DrawHoldGUI();
 	DrawAnimationLog();
 
-	// 死体の墓を描画
-	for (const Vector3& gravePos : mGravePositions) {
-
-		mEngine->DrawModel(
-			mGraveModel,
-
-			// 墓の位置
-			gravePos,
-
-			// 回転
-			{ 0.0f, 0.0f, 0.0f },
-
-			// 大きさ
-			{ 1.0f, 1.0f, 1.0f },
-
-			// 色
-			{ 1.0f, 1.0f, 1.0f, 1.0f }
-		);
-	}
-
-	// 玉の描画
+	// 玉と墓の描画
 	for (const SoulOrb& orb : mOrbs) {
+
+		// まだ発射されていない玉だけ墓を描画
+		if (!orb.homing && !orb.exploding) {
+
+			mEngine->DrawModel(
+				mGraveModel,
+				orb.gravePosition,
+				{ 0.0f, 0.0f, 0.0f },
+				{ 1.0f, 1.0f, 1.0f },
+				{ 1.0f, 1.0f, 1.0f, 1.0f }
+			);
+		}
 
 		// 爆発中
 		if (orb.exploding) {
 
-			// 爆発の球を赤色で表示
 			mEngine->DrawSphere(
 				orb.position,
 				{ 0.0f, 0.0f, 0.0f },
@@ -1268,12 +1257,9 @@ void GameScene::CollectCorpses() {
 
 	orb.position = center;
 
-	// 玉の真下を墓の位置にする
-	Vector3 gravePosition = center;
-	// 玉は地面から1.5浮いているため、墓は地面に置く
-	gravePosition.y = 0.0f;
-	// 墓の位置を保存
-	mGravePositions.push_back(gravePosition);
+	// 玉に対応する墓の位置
+	orb.gravePosition = center;
+	orb.gravePosition.y = 0.0f;
 
 	// 死体の数
 	orb.corpseCount = corpseCount;

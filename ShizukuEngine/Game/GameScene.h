@@ -108,12 +108,11 @@ private:
 		float explosionTimer = 0.0f;
 		// 爆発範囲
 		float explosionRadius = 3.0f;
+		// この玉に対応する墓の位置
+		Vector3 gravePosition{};
 	};
 
 	std::vector<SoulOrb> mOrbs;
-
-	// 墓の位置を保存する
-	std::vector<Vector3> mGravePositions;
 
 	// LBの前フレームの状態
 	bool mPrevCollectButton = false;
