@@ -60,8 +60,14 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
-	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
-	bossAnimation = mEngine->CreateAnimator(bossAnimation);
+	bossIdleAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
+	bossAnimation = mEngine->CreateAnimator(bossIdleAnimation);
+	/*攻撃アニメーション*/
+
+	bossJanpingAttck = mEngine->LoadAnimation("resources/Zako/ZakoJanpingAttack.fbx", bossModel);
+
+	mBoss.SetJanpingAttackAnimation(bossJanpingAttck);
+	mBoss.SetIdolAnimaion(bossIdleAnimation);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 

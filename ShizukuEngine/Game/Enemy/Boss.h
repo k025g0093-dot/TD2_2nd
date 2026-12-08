@@ -135,6 +135,13 @@ public:
         isTutorial = flag;
     }
 
+    void SetIdolAnimaion(int animaion) {
+        mIdolAnimaion = animaion;
+    }
+    void SetJanpingAttackAnimation(int animaion) {
+        mJanpingAttackAnimation = animaion;
+    }
+
 private:
 
     // 通常移動
@@ -194,8 +201,12 @@ private:
 
 private:
 
+    /*モデル変数*/
     int mModel = -1;
     int mAnimation = -1;
+    int mIdolAnimaion = -1;
+    int mJanpingAttackAnimation = -1;
+
 
     Vector3 mPosition{};
     Vector3 mChargeDirection{};
@@ -321,5 +332,7 @@ private:
     int mTutorialMaxHp = 1;
     int mTutorialHp =0;
 
+    /*今再生しているアニメーション（同じものを毎フレーム切り替えないための記録）*/
+    int mPlayingAnimation = -1;
 
 };

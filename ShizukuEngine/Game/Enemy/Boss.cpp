@@ -8,6 +8,7 @@ void Boss::Initialize(int model, int animation, const Vector3& position) {
 
 	mModel = model;
 	mAnimation = animation;
+	mPlayingAnimation = -1;
 	mPosition = position;
 
 	mRotationY = 0.0f;
@@ -739,6 +740,26 @@ void Boss::Draw(ShizukuEngine* engine) {
 		mState == State::kJump) {
 
 		DrawJumpWarning(engine);
+	}
+
+	/*今の状態で流したいアニメーションを決める*/
+	// ジャンプの溜めから着地までジャンプ攻撃、それ以外は待機
+	int nextAnimation = mIdolAnimaion;
+	bool isLoop = true;
+	if (mState == State::kJumpWait ||
+		mState == State::kJump) {
+		nextAnimation = mJanpingAttackAnimation;
+		isLoop = false;
+	}
+
+	/*流したいものが今と違うときだけ切り替える（毎フレーム切り替えると最初のフレームで止まる）*/
+	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {
+		engine->ChangeAnimation(
+			mAnimation,
+			nextAnimation,
+			isLoop
+		);
+		mPlayingAnimation = nextAnimation;
 	}
 
 	// ボス本体

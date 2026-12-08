@@ -150,6 +150,10 @@ private:
 
 	int bossModel = -1;
 	int bossAnimation = -1;
+	/*ボスの待機モーション（アニメーションの番号。bossAnimationはアニメーターの番号）*/
+	int bossIdleAnimation = -1;
+	/*ボスの攻撃モーション*/
+	int bossJanpingAttck = -1;
 
 	/*ポーズ中の背景で使用するもの*/
 	int poseUI = -1;
