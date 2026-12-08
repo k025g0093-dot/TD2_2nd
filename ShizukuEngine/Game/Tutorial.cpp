@@ -278,7 +278,6 @@ void Tutorial::Draw() {
 
 	/*チュートリアルのUI描画*/
 	DrawTutorialUI();
-
 }
 
 Tutorial::~Tutorial() {
@@ -484,7 +483,7 @@ void Tutorial::SpawnEnemy() {
 	newEnemy.SetWaeponModel(enemySkullModel);
 
 	if (type == Enemy::Type::kRanged) {
-		mBoneRighitIndex = mEngine->GetBoneIndex(enemyModel, "RifhtWrist");
+		mBoneRighitIndex = mEngine->GetBoneIndex(enemyModel, "RightWrist");
 	}
 
 	mEnemies.push_back(newEnemy);
@@ -1291,6 +1290,7 @@ void Tutorial::DrawHoldGUI() {
 	ImGui::End();
 #endif
 }
+
 
 
 void Tutorial::DrawAnimationLog() {
