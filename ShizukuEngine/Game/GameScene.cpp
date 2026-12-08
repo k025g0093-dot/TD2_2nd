@@ -13,7 +13,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
 	//モデル読み込み
-	field = mEngine->LoadModel("resources/jimen/jimen.fbx");
+	field = mEngine->LoadModel("resources/Jimen/Jimen.fbx");
 	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
 
 	player = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerIdle.fbx");
@@ -39,7 +39,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 
 	/*武器などを持たせる時に使うもの*/
-	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "mixamorig:RightHand");
+	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "rightHand");
 	mPlayer.SetRighitHandBoneIndex(mRighitHandBoneIndex);
 
 	mPlayerSocketMatrix = mEngine->GetSocketMatrix(
