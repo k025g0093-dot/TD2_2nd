@@ -50,10 +50,15 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 		mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 	);
 
-	// 敵
+	// 近距離敵
 	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
 	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
+
+	// 遠距離敵
+	rangedModel = mEngine->LoadSkinnedModel("resources/Enkyori/Enkyori.fbx");
+	rangedAnimation = mEngine->LoadAnimation("resources/Enkyori/Enkyori.fbx", rangedModel);
+	rangedAnimation = mEngine->CreateAnimator(rangedAnimation);
 
 	// エリート敵
 	eliteModel = mEngine->LoadSkinnedModel("resources/Elite/Elite.fbx");
@@ -469,6 +474,7 @@ GameScene::~GameScene() {
 	/*アニメーターのメモリを消す*/
 	mEngine->ReleaseAnimator(playerIdol);
 	mEngine->ReleaseAnimator(enemyAnimation);
+	mEngine->ReleaseAnimator(rangedAnimation);
 	mEngine->ReleaseAnimator(eliteAnimation);
 	mEngine->ReleaseAnimator(bossAnimation);
 
@@ -680,6 +686,17 @@ void GameScene::SpawnEnemy() {
 
 			type = Enemy::Type::kRanged;
 		}
+	}
+
+	// 通常は近距離敵のモデル
+	int useModel = enemy;
+	int useAnimation = enemyAnimation;
+
+	// 遠距離敵の場合は専用モデルに変更
+	if (type == Enemy::Type::kRanged) {
+
+		useModel = rangedModel;
+		useAnimation = rangedAnimation;
 	}
 
 	// ザコ敵生成

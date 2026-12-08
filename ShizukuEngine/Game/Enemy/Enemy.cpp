@@ -376,13 +376,6 @@ void Enemy::Draw(ShizukuEngine* engine) {
 	// 敵の色
 	Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-	if (mType == Type::kRanged) {
-		color = { 0.4f, 0.4f, 1.0f, 1.0f };
-	}
-	else if (mType == Type::kElite) {
-		color = { 0.8f, 0.25f, 1.0f, 1.0f };
-	}
-
 	// 敵の位置
 	Vector3 drawPosition = mPosition;
 
