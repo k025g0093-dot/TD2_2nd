@@ -147,6 +147,8 @@ private:
 	int enemy = -1;
 	int enemyAnimation = -1;
 
+	int mEnemyBulletModel = -1;
+
 	int eliteModel = -1;
 	int eliteAnimation = -1;
 

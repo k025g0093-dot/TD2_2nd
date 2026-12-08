@@ -28,7 +28,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
-
+	mEnemyBulletModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
 
 	mPlayer.Initialize(player, playerIdol, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
@@ -58,13 +58,13 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	enemySkullModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
 
 	// エリート敵
-	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
-	eliteAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", eliteModel);
+	eliteModel = mEngine->LoadSkinnedModel("resources/Elite/Elite.fbx");
+	eliteAnimation = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
 	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
 
 	// ボス
-	bossModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
-	bossAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", bossModel);
+	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
+	bossAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossAnimation);
 
 	/*チュートリアルのフラグをボス側にセット*/
@@ -497,6 +497,10 @@ void Tutorial::SpawnEnemy() {
 		spawnPosition,
 		type
 	);
+
+	if (type == Enemy::Type::kRanged) {
+		newEnemy.SetBulletModel(mEnemyBulletModel);
+	}
 
 	newEnemy.SetWaeponModel(enemySkullModel);
 

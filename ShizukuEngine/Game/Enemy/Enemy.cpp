@@ -446,16 +446,36 @@ void Enemy::Draw(ShizukuEngine* engine) {
 	}
 
 	// 遠距離型の弾を描画
-	for (const Bullet& bullet : mBullets) {
+	if (mType == Type::kRanged && mBulletModel >= 0) {
 
-		engine->DrawSkinnedModel(
-			mModel,
-			mAnimation,
-			bullet.position,
-			{ 0.0f, 0.0f, 0.0f },
-			{ 0.2f, 0.2f, 0.2f },
-			{ 1.0f, 0.3f, 0.3f, 1.0f }
-		);
+		for (const Bullet& bullet : mBullets) {
+
+			// 弾の回転
+			Vector3 bulletRotation = {
+				0.0f,
+				std::atan2(
+					bullet.direction.x,
+					bullet.direction.z
+				),
+				0.0f
+			};
+
+			// 弾の大きさ
+			Vector3 bulletScale = {
+				1.5f,
+				1.5f,
+				1.5f
+			};
+
+			// 弾の3Dモデルを描画
+			engine->DrawModel(
+				mBulletModel,
+				bullet.position,
+				bulletRotation,
+				bulletScale,
+				{ 1.0f, 1.0f, 1.0f, 1.0f }
+			);
+		}
 	}
 }
 

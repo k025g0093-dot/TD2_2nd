@@ -29,6 +29,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	mGraveModel = mEngine->LoadModel("resources/Gravestone/Gravestone.fbx");
 
+	mEnemyBulletModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
+
 	mPlayer.Initialize(player, playerIdol, weapon, Vector3{ 0.0f,0.0f,0.0f });
 
 	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
@@ -54,8 +56,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
 
 	// エリート敵
-	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
-	eliteAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", eliteModel);
+	eliteModel = mEngine->LoadSkinnedModel("resources/Elite/Elite.fbx");
+	eliteAnimation = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
 	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
 
 	// ボス
@@ -689,6 +691,14 @@ void GameScene::SpawnEnemy() {
 		spawnPosition,
 		type
 	);
+
+	// 遠距離敵だけ弾モデルを設定
+	if (type == Enemy::Type::kRanged) {
+
+		newEnemy.SetBulletModel(
+			mEnemyBulletModel
+		);
+	}
 
 	mEnemies.push_back(newEnemy);
 

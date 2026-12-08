@@ -150,6 +150,8 @@ private:
 	int enemySkullModel = -1;
 	int mBoneRighitIndex=-1;
 
+	int mEnemyBulletModel = -1;
+
 	int eliteModel = -1;
 	int eliteAnimation = -1;
 
