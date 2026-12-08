@@ -82,7 +82,7 @@ private:
 	Vector3 mDodgeDirection{};
 
 	float mDodgeSpeed = 30.0f;
-	float mDodgeDuration = 0.25f;
+	float mDodgeDuration = 0.15f;
 	float mDodgeTimer = 0.0f;
 
 	float mDodgeCooldown = 0.5f;
@@ -137,7 +137,7 @@ private:
 	// 回復できる回数
 	int mHealCount = 3;
 	// 1回の回復量
-	int mHealAmount = 40;
+	int mHealAmount = 50;
 	// 回復中かどうか
 	bool mIsHealing = false;
 	// 回復に必要な時間
