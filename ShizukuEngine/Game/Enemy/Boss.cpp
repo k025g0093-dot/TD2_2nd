@@ -764,6 +764,13 @@ void Boss::Draw(ShizukuEngine* engine) {
 		isLoop = false;
 	}
 
+	if (mState == State::kSlamWait||
+		mState == State::kShockwave
+		) {
+		nextAnimation = mBossShockwaveAttack;
+		isLoop = false;
+	}
+
 	/*流したいものが今と違うときだけ切り替える*/
 	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {
 		engine->ChangeAnimation(

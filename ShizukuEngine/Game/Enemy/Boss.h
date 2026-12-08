@@ -152,6 +152,9 @@ public:
     void SetDashAttackAnimation(int animation) {
         mDashAttack = animation;
     }
+    void SetBossShockwaveAttackAnimation(int animation) {
+        mBossShockwaveAttack = animation;
+    }
 
 private:
 
@@ -219,6 +222,7 @@ private:
     int mJanpingAttackAnimation = -1;
     int mSweepingAttack = -1;
     int mDashAttack = -1;
+    int mBossShockwaveAttack = -1;
 
     Vector3 mPosition{};
     Vector3 mChargeDirection{};
