@@ -119,7 +119,8 @@ public:
     }
 
     // ダメージを受ける
-    void TakeDamage(int damage);
+    // trueの場合は無敵時間を無視し、新たな無敵時間も発生させない
+    void TakeDamage(int damage, bool ignoreInvincible = false);
 
     // HPが0か確認
     bool IsDead() const {
@@ -175,6 +176,9 @@ private:
 
     // プレイヤーの方向を向く
     void LookAtPlayer(const Vector3& playerPosition);
+
+    // 突進の予測線
+    void DrawChargeWarning(ShizukuEngine* engine);
 
     // 薙ぎ払い予告
     void DrawSweepWarning(ShizukuEngine* engine);
@@ -268,7 +272,6 @@ private:
     bool mSummonRequested = false;
     float mInvincibilityTimer = 0.0f;
 
-
     float mSummonWaitTime = 1.0f;
     float mSummonWaitTimer = 0.0f;
 
@@ -280,7 +283,7 @@ private:
 
     // HP
     int mHP = 0;
-    int mMaxHP = 100;
+    int mMaxHP = 350;
 
     // 死体を狙っているか
     bool mHasCorpseTarget = false;
@@ -301,9 +304,9 @@ private:
     float mCorpseHuntCooldownTimer = 0.0f;
 
     // シールドの最大耐久値
-    int mShieldMaxHP = 50;
+    int mShieldMaxHP = 60;
     // シールドの現在耐久値
-    int mShieldHP = 50;
+    int mShieldHP = 60;
     // スタン時間
     float mStunDuration = 5.0f;
     // スタンの残り時間

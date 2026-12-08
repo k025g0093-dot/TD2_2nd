@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <Windows.h>
 #include <algorithm>
+#include <random>
 #ifdef USE_IMGUI
 #include <imgui.h>
 #endif
@@ -191,8 +192,29 @@ void GameScene::Draw() {
 	/*武器の持ち方調整用GUI*/
 	DrawHoldGUI();
 	DrawAnimationLog();
+
+	// 玉の描画
 	for (const SoulOrb& orb : mOrbs) {
 
+		// 爆発中
+		if (orb.exploding) {
+
+			// 爆発の球を赤色で表示
+			mEngine->DrawSphere(
+				orb.position,
+				{ 0.0f, 0.0f, 0.0f },
+				{
+					orb.explosionRadius,
+					orb.explosionRadius,
+					orb.explosionRadius
+				},
+				{ 1.0f, 0.25f, 0.1f, 0.5f }
+			);
+
+			continue;
+		}
+
+		// 通常の玉
 		mEngine->DrawSphere(
 			orb.position,
 			{ 0.0f, 0.0f, 0.0f },
@@ -538,26 +560,76 @@ void GameScene::Run(float dt) {
 
 void GameScene::SpawnEnemy() {
 
+	// 乱数生成器
+	static std::mt19937 random(std::random_device{}());
+
+	// ステージ内のランダムな座標
+	std::uniform_real_distribution<float> spawnRange(
+		-27.0f, 27.0f
+	);
+
+	// プレイヤーから最低限離す距離
+	const float minPlayerDistance = 6.0f;
+
+	// ボスから最低限離す距離
+	const float minBossDistance = 3.0f;
+
 	Vector3 spawnPosition{};
 
-	// フィールドの四隅付近から順番に出現
-	switch (mSpawnCount % 4) {
+	bool canSpawn = false;
 
-	case 0:
-		spawnPosition = { 30.0f, 0.0f, 30.0f };
-		break;
+	// 最大30回までランダムな位置を探す
+	for (int i = 0; i < 30; i++) {
 
-	case 1:
-		spawnPosition = { -30.0f, 0.0f, 30.0f };
-		break;
+		spawnPosition = {
+			spawnRange(random),
+			0.0f,
+			spawnRange(random)
+		};
 
-	case 2:
-		spawnPosition = { 30.0f, 0.0f, -30.0f };
-		break;
+		// プレイヤーとの距離
+		Vector3 playerPos = mPlayer.GetPosition();
 
-	case 3:
-		spawnPosition = { -30.0f, 0.0f, -30.0f };
+		float playerDx = spawnPosition.x - playerPos.x;
+		float playerDz = spawnPosition.z - playerPos.z;
+
+		float playerDistanceSq =
+			playerDx * playerDx +
+			playerDz * playerDz;
+
+		// プレイヤーに近すぎる場合はやり直し
+		if (playerDistanceSq <
+			minPlayerDistance * minPlayerDistance) {
+			continue;
+		}
+
+		// ボスとの距離
+		if (!mBoss.IsDead()) {
+
+			Vector3 bossPos = mBoss.GetPosition();
+
+			float bossDx = spawnPosition.x - bossPos.x;
+			float bossDz = spawnPosition.z - bossPos.z;
+
+			float bossDistanceSq =
+				bossDx * bossDx +
+				bossDz * bossDz;
+
+			// ボスに近すぎる場合はやり直し
+			if (bossDistanceSq <
+				minBossDistance * minBossDistance) {
+				continue;
+			}
+		}
+
+		// 出現できる位置が見つかった
+		canSpawn = true;
 		break;
+	}
+
+	// 出現可能な位置がなければ今回は生成しない
+	if (!canSpawn) {
+		return;
 	}
 
 	// 敵の種類
@@ -702,7 +774,7 @@ void GameScene::EnemyToPlayer() {
 				// どちらかが当たれば命中
 				if (obbHit || rangeHit) {
 
-					mPlayer.TakeDamage(1);
+					mPlayer.TakeDamage(8);
 
 				}
 			}
@@ -711,9 +783,9 @@ void GameScene::EnemyToPlayer() {
 		// 遠距離ザコ
 		else if (enemy.GetType() == Enemy::Type::kRanged) {
 
-			if (enemy.CheckBulletHit(mPlayer.GetPosition(), 1.0f)) {
+			if (enemy.CheckBulletHit(mPlayer.GetPosition(), 0.5f)) {
 
-				mPlayer.TakeDamage(1);
+				mPlayer.TakeDamage(8);
 
 			}
 		}
@@ -751,13 +823,7 @@ void GameScene::BossToPlayerCollision() {
 		if (mEngine->IsAnimationOBBToOBB(
 			playerObb, bossObb)) {
 
-			// プレイヤーに1ダメージ
-			if (mPlayer.TakeDamage(1)) {
-
-				OutputDebugStringA(
-					"Boss Charge Hit!\n"
-				);
-			}
+			mPlayer.TakeDamage(24);
 		}
 	}
 
@@ -797,12 +863,7 @@ void GameScene::BossToPlayerCollision() {
 
 			if (std::abs(angleDiff) <= halfAngle) {
 
-				if (mPlayer.TakeDamage(1)) {
-
-					OutputDebugStringA(
-						"Boss Sweep Hit!\n"
-					);
-				}
+				mPlayer.TakeDamage(20);
 			}
 		}
 	}
@@ -834,7 +895,7 @@ void GameScene::BossToPlayerCollision() {
 		if (radius > 0.0f &&
 			std::abs(distance - radius) <= hitWidth) {
 
-			mPlayer.TakeDamage(1);
+			mPlayer.TakeDamage(34);
 		}
 	}
 
@@ -861,7 +922,7 @@ void GameScene::BossToPlayerCollision() {
 
 		if (distance <= jumpRange) {
 
-			mPlayer.TakeDamage(1);
+			mPlayer.TakeDamage(26);
 		}
 	}
 }
@@ -1025,7 +1086,7 @@ void GameScene::PlayerAttackCollision() {
 	}
 
 	// 1回の攻撃ダメージ
-	const int attackDamage = 1;
+	const int attackDamage = 8;
 
 	OBB weaponObb{};
 	weaponObb = mEngine->CreatModelOBBCollision(weapon, mPlayerSocketMatrix);
@@ -1062,26 +1123,34 @@ void GameScene::PlayerAttackCollision() {
 	bossObb.orientations[1] = { 0,1,0 };
 	bossObb.orientations[2] = { 0,0,1 };
 	bossObb.size = mBoss.GetScale() * 2.0f;
+
 	if (mBoss.IsDead()) {
 		return;
 	}
+
 	if (mEngine->IsOBBToOBB(weaponObb, bossObb)) {
-		mBoss.TakeDamage(attackDamage);
+		// ボス本体へのダメージ
+		int bossDamage = 8;
+
+		// シールドが残っている場合は4ダメージ
+		if (mBoss.GetShieldHP() > 0) {
+			bossDamage = 2;
+		}
+
+		// ボスへダメージを与える
+		mBoss.TakeDamage(bossDamage);
 	}
 }
 
 void GameScene::CollectCorpses() {
 
 	// 回収範囲
-	const float collectRange = 10.0f;
-
-	// 玉の最大ダメージ
-	const int maxDamage = 30;
+	const float collectRange = 7.0f;
 
 	// 玉の大きさ
 	const float baseRadius = 0.1f;
-	const float radiusPerPower = 0.05f;
-	const float maxRadius = 1.0f;
+	const float radiusPerPower = 0.005f;
+	const float maxRadius = 1.5f;
 
 	// プレイヤーの位置
 	const Vector3 playerPos = mPlayer.GetPosition();
@@ -1175,11 +1244,8 @@ void GameScene::CollectCorpses() {
 	// 死体の数
 	orb.corpseCount = corpseCount;
 
-	// 最大ダメージで制限した威力
-	orb.power = std::min(
-		totalPower,
-		maxDamage
-	);
+	// 回収した死体の威力をすべて加算
+	orb.power = totalPower;
 
 	// 威力に応じて大きさを計算
 	orb.radius = std::min(
@@ -1240,6 +1306,12 @@ void GameScene::UpdateOrbs(float dt) {
 	const float playerRadius = 1.0f;
 	const float bossRadius = 2.0f;
 
+	// 爆発時のプレイヤー当たり判定半径
+	const float explosionPlayerRadius = 0.5f;
+
+	// 爆発によるダメージ
+	const int explosionDamage = 8;
+
 	const Vector3 playerPos = mPlayer.GetPosition();
 
 	// 玉を1個ずつ更新
@@ -1248,7 +1320,67 @@ void GameScene::UpdateOrbs(float dt) {
 
 		SoulOrb& orb = *it;
 
+		// ----------------------------------------
+		// 爆発中の処理
+		// ----------------------------------------
+		if (orb.exploding) {
+
+			// 爆発の表示時間を減らす
+			orb.explosionTimer -= dt;
+
+			// 爆発表示が終わったら削除
+			if (orb.explosionTimer <= 0.0f) {
+
+				it = mOrbs.erase(it);
+				continue;
+			}
+
+			++it;
+			continue;
+		}
+
+		// ----------------------------------------
+		// 浮遊中の玉の寿命
+		// ----------------------------------------
+		if (!orb.homing) {
+
+			// 爆発までの時間を減らす
+			orb.lifeTimer -= dt;
+
+			// 時間切れで爆発
+			if (orb.lifeTimer <= 0.0f) {
+
+				// 爆発状態にする
+				orb.exploding = true;
+
+				// 爆発を0.3秒間表示
+				orb.explosionTimer = 0.3f;
+
+				// プレイヤーとの距離
+				float dx = playerPos.x - orb.position.x;
+				float dz = playerPos.z - orb.position.z;
+
+				float distanceSq = dx * dx + dz * dz;
+
+				// 爆発の当たり判定範囲
+				float hitRange = orb.explosionRadius + explosionPlayerRadius;
+
+				// 爆発範囲内にプレイヤーがいる
+				if (distanceSq <= hitRange * hitRange) {
+
+					// プレイヤーにダメージ
+					mPlayer.TakeDamage(explosionDamage);
+				}
+
+				// 爆発した玉は追尾しない
+				++it;
+				continue;
+			}
+		}
+
+		// ----------------------------------------
 		// 浮遊中の玉
+		// ----------------------------------------
 		if (!orb.homing &&
 			!mPlayer.IsDead() &&
 			!mBoss.IsDead()) {
@@ -1266,14 +1398,14 @@ void GameScene::UpdateOrbs(float dt) {
 			// 生成直後、まだ発射できない場合
 			if (!orb.canLaunch) {
 
-				// 一度玉から離れたら発射可能にする
+				// 一度玉から離れたら発射可能
 				if (!isTouching) {
 					orb.canLaunch = true;
 				}
 			}
 			else {
 
-				// 再び玉に触れたらボスへ発射
+				// 再び玉に触れたら発射
 				if (isTouching) {
 					orb.homing = true;
 				}
@@ -1287,17 +1419,21 @@ void GameScene::UpdateOrbs(float dt) {
 			continue;
 		}
 
-		// ボスが死亡したら追尾中の玉を消す
+		// ----------------------------------------
+		// ボスへのホーミング
+		// ----------------------------------------
+
+		// ボスが死亡したら玉を削除
 		if (mBoss.IsDead()) {
 
 			it = mOrbs.erase(it);
 			continue;
 		}
 
-		// ボスの位置を取得
+		// ボスの位置
 		Vector3 target = mBoss.GetPosition();
 
-		// ボスの中心付近を狙う
+		// ボスの中心を狙う
 		target.y += 1.5f;
 
 		Vector3 direction{
@@ -1330,11 +1466,14 @@ void GameScene::UpdateOrbs(float dt) {
 			distance = direction.Length();
 		}
 
+		// ----------------------------------------
 		// ボスへの命中判定
+		// ----------------------------------------
 		if (distance <= hitRange) {
 
-			// 回収時に決めた玉の威力を使用
-			mBoss.TakeDamage(orb.power);
+			// 玉はボスの無敵時間を無視する
+			// 玉が当たっても無敵時間は発生しない
+			mBoss.TakeDamage(orb.power, true);
 
 			// 命中した玉を削除
 			it = mOrbs.erase(it);

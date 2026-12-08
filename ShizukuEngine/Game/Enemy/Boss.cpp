@@ -513,6 +513,73 @@ void Boss::Recovery(float dt) {
 	}
 }
 
+void Boss::DrawChargeWarning(ShizukuEngine* engine) {
+
+	// ボスの位置
+	Vector3 start = mPosition;
+	start.y = 0.2f;
+
+	// 突進方向
+	Vector3 direction = {
+		std::sin(mRotationY),
+		0.0f,
+		std::cos(mRotationY)
+	};
+
+	// 突進する距離
+	const float chargeDistance =
+		mChargeSpeed * mChargeTime;
+
+	// 長方形の横幅
+	const float warningWidth = 3.0f;
+
+	// 方向に対して垂直なベクトル
+	Vector3 right = {
+		direction.z,
+		0.0f,
+		-direction.x
+	};
+
+	// 半分の幅
+	const float halfWidth = warningWidth * 0.5f;
+
+	// 長方形の4つの頂点
+	Vector3 p1 = {
+		start.x - right.x * halfWidth,
+		start.y,
+		start.z - right.z * halfWidth
+	};
+
+	Vector3 p2 = {
+		start.x + right.x * halfWidth,
+		start.y,
+		start.z + right.z * halfWidth
+	};
+
+	Vector3 p3 = {
+		p1.x + direction.x * chargeDistance,
+		start.y,
+		p1.z + direction.z * chargeDistance
+	};
+
+	Vector3 p4 = {
+		p2.x + direction.x * chargeDistance,
+		start.y,
+		p2.z + direction.z * chargeDistance
+	};
+
+	// 赤色
+	Vector4 color = {
+		1.0f, 0.1f, 0.1f, 1.0f
+	};
+
+	// 長方形を描画
+	engine->DrawLine(p1, p2, color);
+	engine->DrawLine(p2, p4, color);
+	engine->DrawLine(p4, p3, color);
+	engine->DrawLine(p3, p1, color);
+}
+
 // 薙ぎ払いの扇形予告
 void Boss::DrawSweepWarning(ShizukuEngine* engine) {
 
@@ -652,6 +719,11 @@ void Boss::DrawJumpWarning(ShizukuEngine* engine) {
 // 描画
 void Boss::Draw(ShizukuEngine* engine) {
 
+	// 突進の予測線
+	if (mState == State::kWait) {
+		DrawChargeWarning(engine);
+	}
+
 	// 薙ぎ払い予告
 	if (mState == State::kSweepWait) {
 		DrawSweepWarning(engine);
@@ -680,26 +752,35 @@ void Boss::Draw(ShizukuEngine* engine) {
 	);
 }
 
-void Boss::TakeDamage(int damage) {
+void Boss::TakeDamage(int damage, bool ignoreInvincible) {
 
+	// ボスが死亡している場合は処理しない
 	if (IsDead() || damage <= 0) {
 		return;
 	}
 
-	// チュートリアル中は従来どおり
+	// チュートリアル中
 	if (isTutorial) {
 
 		mHP = std::max(0, mHP - damage);
-		mInvincibilityTimer = 0.5f;
+
+		// 通常攻撃の場合だけ無敵時間を設定
+		if (!ignoreInvincible) {
+			mInvincibilityTimer = 1.0f;
+		}
 
 		return;
 	}
 
-	// シールドが残っている場合
+	// ----------------------------------------
+	// シールドへのダメージ
+	// ----------------------------------------
 	if (mShieldHP > 0) {
 
-		// 無敵時間中はシールドにダメージを与えない
-		if (mInvincibilityTimer > 0.0f) {
+		// 通常攻撃は無敵時間を適用
+		// 玉の場合は無敵時間を無視する
+		if (!ignoreInvincible &&
+			mInvincibilityTimer > 0.0f) {
 			return;
 		}
 
@@ -709,10 +790,12 @@ void Boss::TakeDamage(int damage) {
 			mShieldHP - damage
 		);
 
-		// シールドにも無敵時間を設定
-		mInvincibilityTimer = 0.5f;
+		// 通常攻撃だけ無敵時間を発生させる
+		if (!ignoreInvincible) {
+			mInvincibilityTimer = 1.0f;
+		}
 
-		// シールド破壊
+		// シールドが0になったらスタン
 		if (mShieldHP == 0) {
 			BreakShield();
 		}
@@ -720,23 +803,34 @@ void Boss::TakeDamage(int damage) {
 		return;
 	}
 
-	// スタン中以外は本体にダメージが入らない
+	// ----------------------------------------
+	// ボス本体へのダメージ
+	// ----------------------------------------
+
+	// スタン中以外は本体にダメージを与えない
 	if (mState != State::kStun) {
 		return;
 	}
 
-	// 無敵時間中はダメージを受けない
-	if (mInvincibilityTimer > 0.0f) {
+	// 通常攻撃は無敵時間を適用
+	// 玉の場合は無敵時間を無視する
+	if (!ignoreInvincible &&
+		mInvincibilityTimer > 0.0f) {
 		return;
 	}
 
-	// 本体HPにダメージ
-	mHP = std::max(0, mHP - damage);
+	// 本体HPを減らす
+	mHP = std::max(
+		0,
+		mHP - damage
+	);
 
-	// ダメージ後の無敵時間
-	mInvincibilityTimer = 0.5f;
+	// 通常攻撃だけ無敵時間を発生させる
+	if (!ignoreInvincible) {
+		mInvincibilityTimer = 1.0f;
+	}
 
-	// 死亡した場合
+	// ボスが死亡した場合
 	if (IsDead()) {
 
 		mSummonRequested = false;
@@ -807,9 +901,26 @@ void Boss::CancelCorpseTarget() {
 		return;
 	}
 
-	// 食事中に死体が消えた場合、シールドを元に戻す
+	// 食事が中断された場合もダメージを残す
 	if (mState == State::kEatCorpse && mShieldHP > 0) {
-		mShieldHP = mShieldBeforeEating;
+
+		// 食事開始時のシールド値
+		int eatingShield = std::max(
+			1,
+			mShieldBeforeEating / 2
+		);
+
+		// 食事中に受けたダメージ
+		int damageTaken = std::max(
+			0,
+			eatingShield - mShieldHP
+		);
+
+		// ダメージ分を引いた値に戻す
+		mShieldHP = std::max(
+			0,
+			mShieldBeforeEating - damageTaken
+		);
 	}
 
 	mHasCorpseTarget = false;
@@ -919,9 +1030,26 @@ void Boss::EatCorpse(float dt) {
 		return;
 	}
 
-	// シールドを食事前の値に戻す
+	// 食事中に受けたダメージを計算
 	if (mShieldHP > 0) {
-		mShieldHP = mShieldBeforeEating;
+
+		// 食事開始時のシールド値（半分）
+		int eatingShield = std::max(
+			1,
+			mShieldBeforeEating / 2
+		);
+
+		// 食事中に受けたダメージ
+		int damageTaken = std::max(
+			0,
+			eatingShield - mShieldHP
+		);
+
+		// 食事前の値からダメージ分を引いて戻す
+		mShieldHP = std::max(
+			0,
+			mShieldBeforeEating - damageTaken
+		);
 	}
 
 	// 食事完了

@@ -19,27 +19,33 @@ void Enemy::Initialize(
 	mRotationY = 0.0f;
 
 	mShotTimer = 0.0f;
+	mIsShotWarning = false;
+	mShotTargetPosition = position;
 	mBullets.clear();
 
 	// 近距離攻撃の初期化
 	mMeleeAttackTimer = 0.0f;
 	mMeleeAttackThisFrame = false;
 
+	// 攻撃準備の初期化
+	mMeleeWaitTimer = 0.0f;
+	mIsPreparingMelee = false;
+
 	// 敵の種類で移動速度を変更
 	if (mType == Type::kChase) {
 
 		mSpeed = 4.0f;
-		mMaxHP = 1;
+		mMaxHP = 8;
 	}
 	else if (mType == Type::kRanged) {
 
 		mSpeed = 2.5f;
-		mMaxHP = 1;
+		mMaxHP = 8;
 	}
 	else if (mType == Type::kElite) {
 
 		mSpeed = 4.0f;
-		mMaxHP = 2;
+		mMaxHP = 16;
 	}
 
 	// 現在のHPを最大HPに設定
@@ -96,9 +102,13 @@ void Enemy::UpdateChase(
 		dx * dx + dz * dz
 	);
 
-	// 攻撃タイマー
+	// 攻撃クールタイム更新
 	if (mMeleeAttackTimer > 0.0f) {
 		mMeleeAttackTimer -= dt;
+
+		if (mMeleeAttackTimer < 0.0f) {
+			mMeleeAttackTimer = 0.0f;
+		}
 	}
 
 	// プレイヤーの方向を向く
@@ -126,13 +136,50 @@ void Enemy::UpdateChase(
 		}
 	}
 
-	// 攻撃範囲内なら攻撃
-	if (distance <= mMeleeAttackRange &&
-		mMeleeAttackTimer <= 0.0f) {
+	// 移動後の距離を計算
+	dx = playerPosition.x - mPosition.x;
+	dz = playerPosition.z - mPosition.z;
 
-		mMeleeAttackThisFrame = true;
+	distance = std::sqrt(
+		dx * dx + dz * dz
+	);
 
-		mMeleeAttackTimer = mMeleeAttackInterval;
+	// 攻撃範囲から出たら準備を中断
+	if (distance > mMeleeAttackRange) {
+
+		mIsPreparingMelee = false;
+		mMeleeWaitTimer = 0.0f;
+	}
+	else {
+
+		// 攻撃準備中
+		if (mIsPreparingMelee) {
+
+			// 準備時間を減らす
+			mMeleeWaitTimer -= dt;
+
+			// 0.5秒経過したら攻撃
+			if (mMeleeWaitTimer <= 0.0f) {
+
+				// 攻撃判定を発生
+				mMeleeAttackThisFrame = true;
+
+				// 準備状態を終了
+				mIsPreparingMelee = false;
+				mMeleeWaitTimer = 0.0f;
+
+				// 次の攻撃までのクールタイム
+				mMeleeAttackTimer = mMeleeAttackInterval;
+			}
+		}
+		// 攻撃準備を開始
+		else if (mMeleeAttackTimer <= 0.0f) {
+
+			mIsPreparingMelee = true;
+
+			// 0.5秒の準備時間を設定
+			mMeleeWaitTimer = mMeleeWaitTime;
+		}
 	}
 
 	// フィールド外に出ないようにする
@@ -182,14 +229,38 @@ void Enemy::UpdateRanged(
 	mPosition.x = std::clamp(mPosition.x, -95.0f, 95.0f);
 	mPosition.z = std::clamp(mPosition.z, -95.0f, 95.0f);
 
-	// 攻撃タイマー
+	// 攻撃タイマー更新
 	mShotTimer += dt;
 
+	// 予測線を表示する開始時間
+	float warningStartTime = mShotInterval - mShotWarningTime;
+
+	warningStartTime = std::max(
+		0.0f,
+		warningStartTime
+	);
+
+	// 射撃準備開始
+	if (!mIsShotWarning &&
+		mShotTimer >= warningStartTime) {
+
+		// プレイヤーの現在位置を固定
+		mShotTargetPosition = playerPosition;
+
+		// 予測線表示開始
+		mIsShotWarning = true;
+	}
+
+	// 射撃する
 	if (mShotTimer >= mShotInterval) {
 
 		mShotTimer = 0.0f;
 
-		Shot(playerPosition);
+		// 固定した目標位置へ発射
+		Shot(mShotTargetPosition);
+
+		// 予測線を消す
+		mIsShotWarning = false;
 	}
 }
 
@@ -248,8 +319,59 @@ void Enemy::UpdateBullets(float dt) {
 	);
 }
 
+void Enemy::DrawShotWarning(ShizukuEngine* engine) {
+
+	// 遠距離型以外は表示しない
+	if (mType != Type::kRanged) {
+		return;
+	}
+
+	// 予測線表示中でなければ何もしない
+	if (!mIsShotWarning || IsDead()) {
+		return;
+	}
+
+	// 敵の位置
+	Vector3 start = mPosition;
+	start.y = 0.2f;
+
+	// 固定した目標への方向
+	float dx = mShotTargetPosition.x - mPosition.x;
+	float dz = mShotTargetPosition.z - mPosition.z;
+
+	float distance = std::sqrt(
+		dx * dx + dz * dz
+	);
+
+	if (distance <= 0.001f) {
+		return;
+	}
+
+	float dirX = dx / distance;
+	float dirZ = dz / distance;
+
+	// 弾の進行方向を30の長さで表示
+	const float lineLength = 60.0f;
+
+	Vector3 end = {
+		start.x + dirX * lineLength,
+		start.y,
+		start.z + dirZ * lineLength
+	};
+
+	// 赤い予測線
+	Vector4 color = {
+		1.0f, 0.2f, 0.1f, 1.0f
+	};
+
+	engine->DrawLine(start, end, color);
+}
+
 // 描画
 void Enemy::Draw(ShizukuEngine* engine) {
+
+	// 遠距離攻撃の予測線
+	DrawShotWarning(engine);
 
 	// 敵の色
 	Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -354,7 +476,7 @@ void Enemy::TakeDamage(int damage) {
 
 		// HPを減らす
 		mHP -= damage;
-		InvincibilityTimer = 0.5f;
+		InvincibilityTimer = 1.0f;
 
 		if (mHP <= 0) {
 
@@ -390,7 +512,7 @@ bool Enemy::CheckBulletHit(
 					dx * dx + dz * dz
 				);
 
-				const float bulletRadius = 0.5f;
+				const float bulletRadius = 0.2f;
 
 				if (distance <= playerRadius + bulletRadius) {
 
@@ -449,19 +571,19 @@ int Enemy::GetCorpsePower() const {
 	case CorpseState::kFresh:
 
 		// 腐っていない
-		power = 3;
+		power = 10;
 		break;
 
 	case CorpseState::kDecaying:
 
 		// 腐りかけ
-		power = 2;
+		power = 5;
 		break;
 
 	case CorpseState::kRotten:
 
 		// 腐っている
-		power = 1;
+		power = 3;
 		break;
 
 	default:
