@@ -174,7 +174,7 @@ private:
 	int tutorial5 = -1;
 	int tutorial6 = -1;
 
-	int uiIndex = -1;
+	int uiIndex = 0;
 
 	//ゲームの状態
 	bool isFinished = false;
