@@ -23,34 +23,41 @@ void SceneManager::ChangeScene() {
 	switch (scene) {
 
 	case Scene::kTitle:
+		/*ゲーム修了*/
+		if (title->IsGameEnd()) {
+			gameEnd = true;
+		}
+		else {
+			/*チュートリアルが正常に終了していた場合ゲームシーンに飛べるように*/
+			if (!title->IsTutorial()) {
+				if (title->IsTutorialEndFlag()) {
+					if (title->IsFinished()) {
 
-		/*チュートリアルが正常に終了していた場合ゲームシーンに飛べるように*/
-		if (!title->IsTutorial()) {
-			if (title->IsTutorialEndFlag()) {
+						scene = Scene::kGame;
+
+						delete title;
+						title = nullptr;
+
+						gameScene = new GameScene();
+						gameScene->Initialize(engine);
+					}
+				}
+			}
+			else {
 				if (title->IsFinished()) {
 
-					scene = Scene::kGame;
+					scene = Scene::kTutorial;
 
 					delete title;
 					title = nullptr;
 
-					gameScene = new GameScene();
-					gameScene->Initialize(engine);
+					tutorial = new Tutorial();
+					tutorial->Initialize(engine);
 				}
 			}
+
 		}
-		else {
-			if (title->IsFinished()) {
 
-				scene = Scene::kTutorial;
-
-				delete title;
-				title = nullptr;
-
-				tutorial = new Tutorial();
-				tutorial->Initialize(engine);
-			}
-		}
 		break;
 
 	case Scene::kTutorial:
@@ -96,7 +103,8 @@ void SceneManager::ChangeScene() {
 
 				gameClear = new GameClear();
 				gameClear->Initialize(engine);
-			}else if (
+			}
+			else if (
 				!gameScene->IsClear() &&
 				gameScene->IsTitle()) {
 				scene = Scene::kTitle;
@@ -109,7 +117,7 @@ void SceneManager::ChangeScene() {
 
 			}
 			else if (!gameScene->IsClear() &&
-				!gameScene->IsTitle()&&
+				!gameScene->IsTitle() &&
 				gameScene->IsPoseMode()) {
 				scene = Scene::kGame;
 

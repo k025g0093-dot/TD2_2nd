@@ -21,6 +21,10 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	playerIdol = mEngine->CreateAnimator(playerIdol);
 	playerAttack = mEngine->LoadAnimation("resources/PlayerKuro/PlayerAttack.fbx", player);
 	playerDoged=mEngine->LoadAnimation("resources/PlayerKuro/PlayerDoged.fbx", player);
+	
+	playerMove = mEngine->LoadAnimation("resources/PlayerKuro/PlayerRun.fbx", player);
+
+
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
 
@@ -31,6 +35,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mPlayer.SetIdleAnimation(player);
 	mPlayer.SetAttackAnimation(playerAttack);
 	mPlayer.SetDodgeAnimation(playerDoged);
+	mPlayer.SetRunAnimation(playerMove);
+
 
 	/*武器などを持たせる時に使うもの*/
 	mRighitHandBoneIndex = mEngine->GetBoneIndex(player, "mixamorig:RightHand");
@@ -111,6 +117,7 @@ void GameScene::Update(float dt) {
 	}
 	/*ソケットのマトリックスを入れる*/
 	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
+	/*ポーズモードに入る*/
 	if (mEngine->GetInput().GetKeyDown(VK_ESCAPE) ||
 		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_START)
 		) {

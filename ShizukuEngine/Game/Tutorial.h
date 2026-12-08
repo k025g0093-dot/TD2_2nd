@@ -78,10 +78,14 @@ private:
 
 	void DrawAnimationLog();
 
+	void DrawTutorialGaugeUI();
+
 	/*チュートリアル中のUIの子更新と全体の更新*/
 	void UpdateTutorial();
 
 	void DrawTutorialUI();
+
+
 
 private:
 
@@ -138,12 +142,15 @@ private:
 	int playerIdol = -1;
 	int playerAttack = -1;
 	int playerDodge = -1;
+	int playerMove = -1;
 
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
 
-	int enemy = -1;
+	int enemyModel = -1;
 	int enemyAnimation = -1;
+	int enemySkullModel = -1;
+	int mBoneRighitIndex=-1;
 
 	int eliteModel = -1;
 	int eliteAnimation = -1;
@@ -159,6 +166,17 @@ private:
 	/*チュートリアルで使用するゲージUI*/
 	int tutorialGaugeUI = -1;
 
+	/*チュートリアルUI*/
+
+	std::array<int, 6> tutorialUI = { 0 };
+	int tutorial1 = -1;
+	int tutorial2 = -1;
+	int tutorial3 = -1;
+	int tutorial4 = -1;
+	int tutorial5 = -1;
+	int tutorial6 = -1;
+
+	int uiIndex = -1;
 
 	//ゲームの状態
 	bool isFinished = false;
@@ -177,6 +195,14 @@ private:
 	Vector3 mAttackHoldScale = { 1.0f, 1.0f, 1.0f };
 
 	Matrix4x4 mPlayerSocketMatrix{};
+
+	/*敵のソケット式記述*/
+
+	Vector3 mEnemtHoldPos = { -0.110, 0.10f, 0.03f };
+	Vector3 mEnemylHoldRot = { -0.120f, -1.570f, -1.540 };
+	Vector3 mEnemylHoldScale = { 1.0f, 1.0f, 1.0f };
+
+	Matrix4x4 mEnemySocketMatrix{};
 
 	Vector2 mPauseCursorPos = { 150,215 };
 	Vector2 mPauseCursorScale = { 300,100 };
@@ -204,7 +230,7 @@ private:
 	/*チュートリアルをすべてクリアしたか*/
 	bool isAllClear = false;
 
-	Vector2 mGaugePos = {300,200};
+	Vector2 mGaugePos = {200,135};
 
 };
 

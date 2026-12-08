@@ -132,6 +132,9 @@ private:
 	int playerIdol = -1;
 	int playerAttack = -1;
 	int playerDoged = -1;
+	int playerMove = -1;
+
+
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
 

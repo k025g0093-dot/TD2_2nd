@@ -18,6 +18,7 @@ public:
 	void SetAttackAnimation(int animation) { mAttackAnimation = animation; }
 	void SetIdleAnimation(int animation) { mIdleAnimation = animation; }
 	void SetDodgeAnimation(int animation) { mDodgeAnimation = animation; }
+	void SetRunAnimation(int animation) { mRunAnimation = animation; }
 
 	bool IsAttaking() const { return mIsAttacking; }
 
@@ -59,6 +60,7 @@ private:
 	int mIdleAnimation = -1;
 	int mAttackAnimation = -1;
 	int mDodgeAnimation = -1;
+	int mRunAnimation = -1;
 	int mWaponModel = -1;
 	int mRighitHandBoneIndex = -1;
 
@@ -73,6 +75,7 @@ private:
 	bool mShotThisFrame = false;
 
 	// 回避
+	bool mIsMove = false;
 	bool mIsDodging = false;
 	bool mPrevDodgeButton = false;
 

@@ -20,6 +20,7 @@ public:
 	bool IsTutorialEndFlag()const { return isTutorialEnd; }
 	bool IsTutorial()const { return isTutorial; }
 	bool IsPlayGame()const { return isPlayGame; }
+	bool IsGameEnd()const { return isGameEmd; }
 private:
 
 	void UpdateTitleUI();
@@ -44,12 +45,13 @@ private:
 	bool isTutorialEnd = false;
 	bool isTutorial = false;
 	bool isPlayGame = false;
+	bool isGameEmd = false;
 
 	/*タイトルの選択UI*/
-	Vector2 mPauseCursorPos = { 57,318 };
+	Vector2 mPauseCursorPos = { 77,318 };
 	Vector2 mPauseCursorScale = { 372,75 };
 	int mSelectIndex = 0;
-	int mMaxSelectIndex = 2;
+	int mMaxSelectIndex = 3;
 	float mSelectAlpha = 0.7f;
 	float mAlphaSpeed = 0.012f;
 

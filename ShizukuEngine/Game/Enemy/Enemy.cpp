@@ -432,6 +432,14 @@ void Enemy::Draw(ShizukuEngine* engine) {
 		color
 	);
 
+	if (!IsDead()) {
+		engine->DrawSocketModel(
+			mWeaponModel,
+			mWeaponMatrix,
+			{ 1,1,1,1 }, -1
+		);
+	}
+
 	// 死亡した敵は弾を描画しない
 	if (IsDead()) {
 		return;
