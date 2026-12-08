@@ -155,42 +155,36 @@ private:
 	// 遠距離型の設定
 	float mKeepDistance = 10.0f;
 
-	float mShotInterval = 2.0f;
+	float mShotInterval = 4.0f;
 	float mShotTimer = 0.0f;
+
+	// 射撃前の予測線表示時間
+	float mShotWarningTime = 0.8f;
+	// 射撃予測中かどうか
+	bool mIsShotWarning = false;
+	// 射撃する方向の目標位置
+	Vector3 mShotTargetPosition{};
 
 	// 近距離攻撃
 	float mMeleeAttackRange = 2.5f;
 
-  float mShotInterval = 4.0f;
-  float mShotTimer = 0.0f;
+	// 攻撃間隔
+	float mMeleeAttackInterval = 1.5f;
+	float mMeleeAttackTimer = 0.0f;
 
-  // 射撃前の予測線表示時間
-  float mShotWarningTime = 0.8f;
-  // 射撃予測中かどうか
-  bool mIsShotWarning = false;
-  // 射撃する方向の目標位置
-  Vector3 mShotTargetPosition{};
+	// 攻撃するまでの準備時間
+	float mMeleeWaitTime = 0.5f;
 
-  // 近距離攻撃
-  float mMeleeAttackRange = 1.0f;
+	// 攻撃準備のタイマー
+	float mMeleeWaitTimer = 0.0f;
 
-  // 攻撃間隔
-  float mMeleeAttackInterval = 1.5f;
-  float mMeleeAttackTimer = 0.0f;
+	// 攻撃準備中かどうか
+	bool mIsPreparingMelee = false;
 
-  // 攻撃するまでの準備時間
-  float mMeleeWaitTime = 0.5f;
+	// 今のフレームで攻撃したか
+	bool mMeleeAttackThisFrame = false;
 
-  // 攻撃準備のタイマー
-  float mMeleeWaitTimer = 0.0f;
-
-  // 攻撃準備中かどうか
-  bool mIsPreparingMelee = false;
-
-  // 今のフレームで攻撃したか
-  bool mMeleeAttackThisFrame = false;
-  
-  //無敵時間
+	//無敵時間
 	float InvincibilityTimer = 0.0f;
 
 	// 弾の管理
