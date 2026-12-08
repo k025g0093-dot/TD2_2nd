@@ -635,8 +635,8 @@ void GameScene::SpawnEnemy() {
 	// 敵の種類
 	Enemy::Type type = Enemy::Type::kChase;
 
-	// 5体に1体を遠距離型にする
-	if (mSpawnCount % 5 == 1) {
+	// 10体に1体を遠距離型にする
+	if (mSpawnCount % 10 == 1) {
 		type = Enemy::Type::kRanged;
 	}
 
