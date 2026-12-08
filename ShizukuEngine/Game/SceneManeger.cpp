@@ -127,6 +127,20 @@ void SceneManager::ChangeScene() {
 				gameScene = new GameScene();
 				gameScene->Initialize(engine);
 			}
+			else if (!gameScene->IsClear() &&
+				!gameScene->IsTitle() &&
+				!gameScene->IsPoseMode()
+				) {
+
+				scene = Scene::kGameOver;
+
+				delete gameScene;
+				gameScene = nullptr;
+
+				gameOver = new GameOver();
+				gameOver->Initialize(engine);
+
+			}
 		}
 
 		break;
