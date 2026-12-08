@@ -344,7 +344,7 @@ private:
     int mTutorialMaxHp = 1;
     int mTutorialHp =0;
 
-    /*今再生しているアニメーション（同じものを毎フレーム切り替えないための記録）*/
+    /*今再生しているアニメーション*/
     int mPlayingAnimation = -1;
 
 };

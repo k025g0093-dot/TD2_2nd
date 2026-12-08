@@ -151,12 +151,13 @@ private:
 
 	int field = -1;
 
-	/*プレイヤーのモデル関係*/
+	/*プレイヤーのモデル、アニメーションの変数*/
 	int player = -1;
 	int playerIdol = -1;
 	int playerAttack = -1;
-	int playerDodge = -1;
-	int playerMove = -1;
+	int playerDoged = -1;
+	int playerRun = -1;
+	int playerHealing = -1;
 
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;

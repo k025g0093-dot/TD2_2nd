@@ -19,6 +19,7 @@ public:
 	void SetIdleAnimation(int animation) { mIdleAnimation = animation; }
 	void SetDodgeAnimation(int animation) { mDodgeAnimation = animation; }
 	void SetRunAnimation(int animation) { mRunAnimation = animation; }
+	void SetHealAnimation(int animation) { mHealAnimation = animation; }
 
 	bool IsAttaking() const { return mIsAttacking; }
 
@@ -57,12 +58,16 @@ public:
 
 private:
 
+	/*モデル本体と、アニメーションの初期化*/
 	int mModel = -1;
 	int mAnimation = -1;
 	int mIdleAnimation = -1;
 	int mAttackAnimation = -1;
 	int mDodgeAnimation = -1;
 	int mRunAnimation = -1;
+	int mHealAnimation = -1;
+
+	/*ソケット式*/
 	int mWaponModel = -1;
 	int mRighitHandBoneIndex = -1;
 
@@ -150,5 +155,9 @@ private:
 	// ダメージ後の無敵時間
 	float mInvincibleTimer = 0.0f;
 	float mInvincibleTime = 1.0f;
+
+
+	/*今再生しているアニメーション*/
+	int mPlayingAnimation = -1;
 };
 

@@ -22,9 +22,10 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	playerIdol = mEngine->CreateAnimator(playerIdol);
 	/*攻撃モーション*/
 	playerAttack = mEngine->LoadAnimation("resources/PlayerKuro/PlayerAttack.fbx", player);
-	/*回避のアニメーション*/
-	playerDodge = mEngine->LoadAnimation("resources/PlayerKuro/PlayerDoged.fbx", player);
-	playerMove = mEngine->LoadAnimation("resources/PlayerKuro/PlayerRun.fbx", player);
+	playerDoged = mEngine->LoadAnimation("resources/PlayerKuro/PlayerDoged.fbx", player);
+	playerRun = mEngine->LoadAnimation("resources/PlayerKuro/PlayerRun.fbx", player);
+	playerHealing = mEngine->LoadAnimation("resources/PlayerKuro/PlayerHeal.fbx", player);
+
 
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
@@ -35,9 +36,9 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
 	mPlayer.SetIdleAnimation(player);
 	mPlayer.SetAttackAnimation(playerAttack);
-	mPlayer.SetDodgeAnimation(playerDodge);
-	mPlayer.SetRunAnimation(playerMove);
-
+	mPlayer.SetDodgeAnimation(playerDoged);
+	mPlayer.SetRunAnimation(playerRun);
+	mPlayer.SetHealAnimation(playerHealing);
 
 
 	/*武器などを持たせる時に使うもの*/

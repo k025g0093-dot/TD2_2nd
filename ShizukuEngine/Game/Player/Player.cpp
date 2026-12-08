@@ -213,7 +213,6 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 	}
 	else {
 
-		mIsMove = true;
 
 		// 通常移動
 		Vector3 worldMove{};
@@ -233,6 +232,15 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 		mPosition += worldMove * (mSpeed * moveRate * dt);
 	}
 
+	if (!mIsDodging && !mIsAttacking && !mIsHealing&&
+		cmd.move.Length()>0.0f
+		) {
+		mIsMove = true;
+	}
+	else {
+		mIsMove = false;
+	}
+
 	mPosition.x = std::clamp(mPosition.x, -kFieldHalf, kFieldHalf);
 	mPosition.z = std::clamp(mPosition.z, -kFieldHalf, kFieldHalf);
 
@@ -240,54 +248,40 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 
 void Player::Draw(ShizukuEngine* engine) {
 
-	// 攻撃が終了したら待機に戻す
-	if (!mIsAttacking &&
-		mAttackAnimationPlaying ||
-		engine->IsAnimationFinished(mAnimation)
-		) {
-		engine->ChangeAnimation(
-			mAnimation,
-			mIdleAnimation,
-			true
-		);
-		mPrevDodgeButton = false;
-		mAttackAnimationPlaying = false;
+	int nextAnimation = mIdleAnimation;
+	bool isLoop = true;
+
+	if (mIsMove&&!mIsAttacking &&!mIsDodging) {
+		nextAnimation = mRunAnimation;
+		isLoop = true;
 	}
 
-	// 攻撃開始時
-	if (mAttackThisFrame) {
-		// 攻撃アニメーションを1回再生
-		engine->ChangeAnimation(
-			mAnimation,
-			mAttackAnimation,
-			false
-		);
-		mAttackAnimationPlaying = true;
+	if (mIsAttacking &&!mIsDodging) {
+		nextAnimation = mAttackAnimation;
+		isLoop = false;
+		mPrevAttackButton = true;
 	}
 
-	/*回避モーション*/
-	if (mPrevDodgeButton &&
-		!mAttackAnimationPlaying) {
-		engine->ChangeAnimation(
-			mAnimation,
-			mDodgeAnimation,
-			false
-		);
+	if (mIsDodging &&!mIsAttacking) {
+		nextAnimation = mDodgeAnimation;
+		isLoop = false;
 	}
 
-	///*走りアニメーション*/
+	if (mIsHealing ) {
+		nextAnimation = mHealAnimation;
+		isLoop = false;
+	}
 
-	//if (mIsMove &&
-	//	!mAttackAnimationPlaying) {
 
-	//	engine->ChangeAnimation(
-	//		mAnimation,
-	//		mRunAnimation,
-	//		false
-	//	);
-
-	//}
-
+	/*流したいものが今と違うときだけ切り替える*/
+	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {
+		engine->ChangeAnimation(
+			mAnimation,
+			nextAnimation,
+			isLoop
+		);
+		mPlayingAnimation = nextAnimation;
+	}
 
 	engine->DrawSkinnedModel(
 		mModel,
