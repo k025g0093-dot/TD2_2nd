@@ -138,8 +138,13 @@ public:
     void SetIdolAnimaion(int animaion) {
         mIdolAnimaion = animaion;
     }
+    
     void SetJanpingAttackAnimation(int animaion) {
         mJanpingAttackAnimation = animaion;
+    }
+
+    void SetSweepingAttackAnimation(int animaion) {
+        mSweepingAttack = animaion;
     }
 
 private:
@@ -206,7 +211,7 @@ private:
     int mAnimation = -1;
     int mIdolAnimaion = -1;
     int mJanpingAttackAnimation = -1;
-
+    int mSweepingAttack = -1;
 
     Vector3 mPosition{};
     Vector3 mChargeDirection{};

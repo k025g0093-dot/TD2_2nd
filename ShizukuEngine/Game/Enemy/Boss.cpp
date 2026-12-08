@@ -751,6 +751,12 @@ void Boss::Draw(ShizukuEngine* engine) {
 		nextAnimation = mJanpingAttackAnimation;
 		isLoop = false;
 	}
+	/*敵の薙ぎ払い攻撃*/
+	if (mState == State::kSweepWait ||
+		mState == State::kSweep) {
+		nextAnimation = mSweepingAttack;
+		isLoop = false;
+	}
 
 	/*流したいものが今と違うときだけ切り替える（毎フレーム切り替えると最初のフレームで止まる）*/
 	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {

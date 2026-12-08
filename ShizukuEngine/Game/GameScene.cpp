@@ -62,12 +62,15 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
 	bossIdleAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossIdleAnimation);
+	
 	/*攻撃アニメーション*/
-
 	bossJanpingAttck = mEngine->LoadAnimation("resources/Boss/BossJanpingAttack.fbx", bossModel);
+	bossSweepAttack = mEngine->LoadAnimation("resources/Boss/BossSweepingAttack.fbx",bossModel);
+
 
 	mBoss.SetJanpingAttackAnimation(bossJanpingAttck);
 	mBoss.SetIdolAnimaion(bossIdleAnimation);
+	mBoss.SetSweepingAttackAnimation(bossSweepAttack);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
