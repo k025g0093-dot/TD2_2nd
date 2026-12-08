@@ -703,8 +703,8 @@ void GameScene::SpawnEnemy() {
 	Enemy newEnemy;
 
 	newEnemy.Initialize(
-		enemy,
-		enemyAnimation,
+		useModel,
+		useAnimation,
 		spawnPosition,
 		type
 	);
