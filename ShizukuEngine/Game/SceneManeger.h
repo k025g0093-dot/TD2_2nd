@@ -30,6 +30,8 @@ public:
 	void UpdateScene();
 	void DrawScene();
 
+	bool IsGameEnd()const { return gameEnd; }
+
 	~SceneManager();
 
 private:
@@ -40,6 +42,8 @@ private:
 	GameClear* gameClear = nullptr;
 	GameOver* gameOver = nullptr;
 	Tutorial* tutorial = nullptr;
+
+	bool gameEnd = false;
 
 	Scene scene = Scene::kTitle;
 

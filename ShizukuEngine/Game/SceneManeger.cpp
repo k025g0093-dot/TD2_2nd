@@ -51,6 +51,12 @@ void SceneManager::ChangeScene() {
 				tutorial->Initialize(engine);
 			}
 		}
+
+		/*ゲーム修了*/
+		if (title->IsGameEnd()) {
+			gameEnd = true;
+		}
+
 		break;
 
 	case Scene::kTutorial:

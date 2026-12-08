@@ -87,28 +87,35 @@ void TitleScene::UpdateTitleUI() {
 
 	int nextIndex = mSelectIndex;
 
-	if (isTutorialEnd) {
-		if (mEngine->GetInput().GetKeyDown('W')
-			|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_UP)) {
-
+	if (mEngine->GetInput().GetKeyDown('W')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_UP)) {
+		if (isTutorialEnd) {
 			nextIndex = mSelectIndex - 1;
-			if (nextIndex < 0) {
-				nextIndex = mMaxSelectIndex;
-			}
-			if (nextIndex != mSelectIndex) {
-				/*音楽再生用*/
-			}
 		}
-		if (mEngine->GetInput().GetKeyDown('S')
-			|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_DOWN)) {
+		else {
+			nextIndex = mSelectIndex - 2;
+		}
+		if (nextIndex < 0) {
+			nextIndex = mMaxSelectIndex;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
+		}
+	}
+	if (mEngine->GetInput().GetKeyDown('S')
+		|| mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_DPAD_DOWN)) {
 
+		if (isTutorialEnd) {
 			nextIndex = mSelectIndex + 1;
-			if (nextIndex > mMaxSelectIndex) {
-				nextIndex = 0;
-			}
-			if (nextIndex != mSelectIndex) {
-				/*音楽再生用*/
-			}
+		}
+		else {
+			nextIndex = mSelectIndex + 2;
+		}
+		if (nextIndex > mMaxSelectIndex) {
+			nextIndex = 0;
+		}
+		if (nextIndex != mSelectIndex) {
+			/*音楽再生用*/
 		}
 	}
 	if (nextIndex != mSelectIndex) {
@@ -120,6 +127,10 @@ void TitleScene::UpdateTitleUI() {
 		else if (mSelectIndex == 1) {
 			mSelectAlpha = 0.5f;
 			mPauseCursorPos.y = 403;
+		}
+		else if (mSelectIndex == 2) {
+			mSelectAlpha = 0.5f;
+			mPauseCursorPos.y = 485;
 		}
 
 	}
@@ -138,6 +149,13 @@ void TitleScene::UpdateTitleUI() {
 			mPhese = Phese::kFadeOut;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			isTutorial = false;
+			break;
+		case 2:
+
+			mPhese = Phese::kFadeOut;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			isGameEmd = true;
+
 			break;
 		default:
 			break;
