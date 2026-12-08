@@ -116,6 +116,7 @@ void GameScene::Update(float dt) {
 	}
 	/*ソケットのマトリックスを入れる*/
 	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
+	/*ポーズモードに入る*/
 	if (mEngine->GetInput().GetKeyDown(VK_ESCAPE) ||
 		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_START)
 		) {

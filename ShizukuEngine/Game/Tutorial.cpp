@@ -51,9 +51,11 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	);
 
 	// 敵
-	enemy = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
-	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
+	enemyModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
+	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemyModel);
 	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
+	
+	enemySkullModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
 
 	// エリート敵
 	eliteModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
@@ -107,7 +109,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 void Tutorial::Update(float dt) {
 
 	// 仮
-	if (mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_Y)){
+	if (mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_Y)) {
 		isTutorialEnd = true;
 		mFade->Start(Fade::Status::FadeOut, 1.0f);
 		mPhese = Phese::kFadeOut;
@@ -285,7 +287,7 @@ Tutorial::~Tutorial() {
 
 	/*スキン付きモデルの破棄*/
 	player = -1;
-	enemy = -1;
+	enemyModel = -1;
 	eliteModel = -1;
 	bossModel = -1;
 
@@ -390,6 +392,24 @@ void Tutorial::Run(float dt) {
 
 				// 生きている敵は通常更新
 				enemy.Update(mPlayer.GetPosition(), dt);
+
+
+				if (enemy.GetType() == Enemy::Type::kRanged) {
+					mEnemySocketMatrix = mEngine->GetSocketMatrix(
+						mBoneRighitIndex, enemyAnimation,
+						mEnemtHoldPos,
+						mEnemylHoldRot,
+						mEnemylHoldScale,
+
+						enemy.GetPosition(),
+						{ 0,enemy.GetRotY(),0 },
+						{ 1,1,1 }
+					);
+
+					enemy.SetSocktMatrix(mEnemySocketMatrix);
+
+				}
+
 			}
 			else {
 				// 死体は腐敗時間を更新
@@ -455,11 +475,17 @@ void Tutorial::SpawnEnemy() {
 	Enemy newEnemy;
 
 	newEnemy.Initialize(
-		enemy,
+		enemyModel,
 		enemyAnimation,
 		spawnPosition,
 		type
 	);
+
+	newEnemy.SetWaeponModel(enemySkullModel);
+
+	if (type == Enemy::Type::kRanged) {
+		mBoneRighitIndex = mEngine->GetBoneIndex(enemyModel, "RifhtWrist");
+	}
 
 	mEnemies.push_back(newEnemy);
 

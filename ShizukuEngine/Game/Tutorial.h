@@ -143,8 +143,10 @@ private:
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
 
-	int enemy = -1;
+	int enemyModel = -1;
 	int enemyAnimation = -1;
+	int enemySkullModel = -1;
+	int mBoneRighitIndex=-1;
 
 	int eliteModel = -1;
 	int eliteAnimation = -1;
@@ -178,6 +180,14 @@ private:
 	Vector3 mAttackHoldScale = { 1.0f, 1.0f, 1.0f };
 
 	Matrix4x4 mPlayerSocketMatrix{};
+
+	/*敵のソケット式記述*/
+
+	Vector3 mEnemtHoldPos = { -0.110, 0.10f, 0.03f };
+	Vector3 mEnemylHoldRot = { -0.120f, -1.570f, -1.540 };
+	Vector3 mEnemylHoldScale = { 1.0f, 1.0f, 1.0f };
+
+	Matrix4x4 mEnemySocketMatrix{};
 
 	Vector2 mPauseCursorPos = { 150,215 };
 	Vector2 mPauseCursorScale = { 300,100 };
