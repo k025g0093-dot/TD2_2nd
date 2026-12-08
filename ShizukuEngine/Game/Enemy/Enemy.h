@@ -113,6 +113,7 @@ public:
 
 	void SetWaeponModel(int model) { mWeaponModel = model; }
 	void SetSocktMatrix(Matrix4x4 mat) { mWeaponMatrix = mat; }
+	void SetBulletModel(int model) { mBulletModel = model; }
 
 private:
 
@@ -142,6 +143,8 @@ private:
 	int mModel = -1;
 	int mAnimation = -1;
 	int mWeaponModel = -1;
+
+	int mBulletModel = -1;
 
 	Vector3 mPosition{};
 
