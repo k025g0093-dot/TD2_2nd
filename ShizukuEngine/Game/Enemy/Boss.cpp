@@ -744,7 +744,6 @@ void Boss::Draw(ShizukuEngine* engine) {
 		DrawJumpWarning(engine);
 	}
 
-	/*今の状態で流したいアニメーションを決める*/
 	// ジャンプの溜めから着地までジャンプ攻撃、それ以外は待機
 	int nextAnimation = mIdolAnimaion;
 	bool isLoop = true;
@@ -760,7 +759,12 @@ void Boss::Draw(ShizukuEngine* engine) {
 		isLoop = false;
 	}
 
-	/*流したいものが今と違うときだけ切り替える（毎フレーム切り替えると最初のフレームで止まる）*/
+	if (mState == State::kCharge) {
+		nextAnimation = mDashAttack;
+		isLoop = false;
+	}
+
+	/*流したいものが今と違うときだけ切り替える*/
 	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {
 		engine->ChangeAnimation(
 			mAnimation,

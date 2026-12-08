@@ -73,11 +73,13 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	/*攻撃アニメーション*/
 	bossJanpingAttck = mEngine->LoadAnimation("resources/Boss/BossJanpingAttack.fbx", bossModel);
 	bossSweepAttack = mEngine->LoadAnimation("resources/Boss/BossSweepingAttack.fbx",bossModel);
+	bossDashAttack = mEngine->LoadAnimation("resources/Boss/BossDashModel.fbx",bossModel);
 
-
+	/*アニメーションのセッター*/
 	mBoss.SetJanpingAttackAnimation(bossJanpingAttck);
-	mBoss.SetIdolAnimaion(bossIdleAnimation);
+	mBoss.SetIdolAnimation(bossIdleAnimation);
 	mBoss.SetSweepingAttackAnimation(bossSweepAttack);
+	mBoss.SetDashAttackAnimation(bossDashAttack);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
@@ -155,6 +157,12 @@ void GameScene::Update(float dt) {
 		// プレイヤーのHPが0になったら終了
 		if (mPlayer.IsDead()) {
 			isClear = false;
+			mFade->Start(Fade::Status::FadeOut, 1.0f);
+			mPhese = Phese::kFadeOut;
+		}
+
+		if (mBoss.IsDead()) {
+			isClear = true;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			mPhese = Phese::kFadeOut;
 		}

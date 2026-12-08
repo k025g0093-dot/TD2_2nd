@@ -162,6 +162,7 @@ private:
 	/*ボスの攻撃モーション*/
 	int bossJanpingAttck = -1;
 	int bossSweepAttack = -1;
+	int bossDashAttack = -1;
 
 	/*ポーズ中の背景で使用するもの*/
 	int poseUI = -1;

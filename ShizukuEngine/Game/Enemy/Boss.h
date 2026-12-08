@@ -131,20 +131,26 @@ public:
         return mTutorialHp < 0;
     }
 
+    /*各アニメーションのセッター*/
+
     void SetFlagIsTutorial(bool flag) {
         isTutorial = flag;
     }
 
-    void SetIdolAnimaion(int animaion) {
-        mIdolAnimaion = animaion;
+    void SetIdolAnimation(int animation) {
+        mIdolAnimaion = animation;
     }
     
-    void SetJanpingAttackAnimation(int animaion) {
-        mJanpingAttackAnimation = animaion;
+    void SetJanpingAttackAnimation(int animation) {
+        mJanpingAttackAnimation = animation;
     }
 
-    void SetSweepingAttackAnimation(int animaion) {
-        mSweepingAttack = animaion;
+    void SetSweepingAttackAnimation(int animation) {
+        mSweepingAttack = animation;
+    }
+
+    void SetDashAttackAnimation(int animation) {
+        mDashAttack = animation;
     }
 
 private:
@@ -212,6 +218,7 @@ private:
     int mIdolAnimaion = -1;
     int mJanpingAttackAnimation = -1;
     int mSweepingAttack = -1;
+    int mDashAttack = -1;
 
     Vector3 mPosition{};
     Vector3 mChargeDirection{};
