@@ -129,12 +129,12 @@ private:
 	};
 
 	// プレイヤーのHP
-	int mHP = 15;
-	int mMaxHP = 15;
+	int mHP = 100;
+	int mMaxHP = 100;
 	// 回復できる回数
 	int mHealCount = 3;
 	// 1回の回復量
-	int mHealAmount = 5;
+	int mHealAmount = 40;
 	// 回復中かどうか
 	bool mIsHealing = false;
 	// 回復に必要な時間

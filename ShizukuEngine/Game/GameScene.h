@@ -100,6 +100,14 @@ private:
 		bool homing = false;
 		// 生成後、プレイヤーが一度玉から離れたか
 		bool canLaunch = false;
+		// 爆発までの残り時間
+		float lifeTimer = 10.0f;
+		// 爆発中かどうか
+		bool exploding = false;
+		// 爆発の表示時間
+		float explosionTimer = 0.0f;
+		// 爆発範囲
+		float explosionRadius = 3.0f;
 	};
 
 	std::vector<SoulOrb> mOrbs;
@@ -111,7 +119,7 @@ private:
 	std::vector<Vector3> mEnemyOldPositions;
 
 	float mSpawnTimer = 0.0f;
-	float mSpawnInterval = 3.0f;
+	float mSpawnInterval = 2.0f;
 	int mSpawnCount = 0;
 	static constexpr int kMaxEnemies = 20;
 
