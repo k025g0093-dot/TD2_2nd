@@ -26,9 +26,13 @@ public:
 		kMove,
 		kCamereaMovement,
 		kAvoidance,
+		kRecovery,
 		kAttackEnemy,
+		kCorrosion,
 		kAttackEliteEnemy,
 		kCreatObres,
+		kObresBomoer,
+		kBossEat,
 		kAttackBoss,
 		kClear
 
@@ -112,6 +116,18 @@ private:
 		float radius = 0.5f;
 		// ボスを追尾しているか
 		bool homing = false;
+		// 生成後、プレイヤーが一度玉から離れたか
+		bool canLaunch = false;
+		// 爆発までの残り時間
+		float lifeTimer = 10.0f;
+		// 爆発中かどうか
+		bool exploding = false;
+		// 爆発の表示時間
+		float explosionTimer = 0.0f;
+		// 爆発範囲
+		float explosionRadius = 3.0f;
+		// この玉に対応する墓の位置
+		Vector3 gravePosition{};
 	};
 
 	std::vector<SoulOrb> mOrbs;
@@ -225,6 +241,8 @@ private:
 	int mKillEnemyCount = 0;
 	bool isCollectPressed = false;
 	bool isActive = true;
+
+	bool isBoomber = false;
 
 	bool isClear = false;
 	/*チュートリアルをすべてクリアしたか*/

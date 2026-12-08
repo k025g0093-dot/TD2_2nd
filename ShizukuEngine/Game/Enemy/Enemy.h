@@ -115,6 +115,8 @@ public:
 	void SetSocktMatrix(Matrix4x4 mat) { mWeaponMatrix = mat; }
 	void SetBulletModel(int model) { mBulletModel = model; }
 
+	bool GetCorrosoin()const { return corrosion; }
+
 private:
 
 	// 近距離型・エリート型
@@ -216,5 +218,7 @@ private:
 		0,0,1,0,
 		0,0,0,1
 	};
+
+	bool corrosion = false;
 
 };

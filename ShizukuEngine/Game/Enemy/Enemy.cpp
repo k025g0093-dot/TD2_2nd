@@ -556,6 +556,8 @@ void Enemy::UpdateCorpse(float dt) {
 	if (mCorpseAge >= mRottenTime) {
 
 		mCorpseState = CorpseState::kRotten;
+
+		corrosion = true;
 	}
 	// 5秒以上
 	else if (mCorpseAge >= mDecayingTime) {

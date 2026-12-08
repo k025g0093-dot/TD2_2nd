@@ -1036,107 +1036,192 @@ void Tutorial::CollectCorpses() {
 
 void Tutorial::UpdateOrbs(float dt) {
 
-	if (tutorialState==Tutorial::TutorialState::kCreatObres) {
+	// 玉のホーミング速度
+	const float homingSpeed = 20.0f;
 
-		// 玉のホーミング速度
-		const float homingSpeed = 20.0f;
+	// 接触判定の半径
+	const float playerRadius = 1.0f;
+	const float bossRadius = 2.0f;
 
-		// 接触判定の半径
-		const float playerRadius = 1.0f;
-		const float bossRadius = 2.0f;
+	// 爆発時のプレイヤー当たり判定半径
+	const float explosionPlayerRadius = 0.5f;
 
-		const Vector3 playerPos = mPlayer.GetPosition();
+	// 爆発によるダメージ
+	const int explosionDamage = 8;
 
-		// 玉を1個ずつ更新
-		for (auto it = mOrbs.begin();
-			it != mOrbs.end();) {
+	const Vector3 playerPos = mPlayer.GetPosition();
 
-			SoulOrb& orb = *it;
+	// 玉を1個ずつ更新
+	for (auto it = mOrbs.begin();
+		it != mOrbs.end();) {
 
-			// 浮遊中の玉
-			if (!orb.homing &&
-				!mPlayer.IsDead() &&
-				!mBoss.IsDead()) {
+		SoulOrb& orb = *it;
 
-				float dx = playerPos.x - orb.position.x;
-				float dz = playerPos.z - orb.position.z;
+		// ----------------------------------------
+		// 爆発中の処理
+		// ----------------------------------------
+		if (orb.exploding) {
 
-				float touchRange = orb.radius + playerRadius;
+			// 爆発の表示時間を減らす
+			orb.explosionTimer -= dt;
 
-				// プレイヤーが玉に触れたら追尾開始
-				if (dx * dx + dz * dz <= touchRange * touchRange) {
-
-					orb.homing = true;
-				}
-			}
-
-			// 触れていない玉はその場に浮く
-			if (!orb.homing) {
-
-				++it;
-				continue;
-			}
-
-			// ボスが死亡したら追尾中の玉を消す
-			if (mBoss.IsDead()) {
+			// 爆発表示が終わったら削除
+			if (orb.explosionTimer <= 0.0f) {
 
 				it = mOrbs.erase(it);
 				continue;
 			}
 
-			// ボスの位置を取得
-			Vector3 target = mBoss.GetPosition();
+			++it;
+			continue;
+		}
 
-			// ボスの中心付近を狙う
-			target.y += 1.5f;
+		// ----------------------------------------
+		// 浮遊中の玉の寿命
+		// ----------------------------------------
+		if (!orb.homing) {
 
-			Vector3 direction{
+			// 爆発までの時間を減らす
+			orb.lifeTimer -= dt;
+
+			// 時間切れで爆発
+			if (orb.lifeTimer <= 0.0f) {
+
+				// 爆発状態にする
+				orb.exploding = true;
+
+				isBoomber = true;
+
+				// 爆発を0.3秒間表示
+				orb.explosionTimer = 0.3f;
+
+				// プレイヤーとの距離
+				float dx = playerPos.x - orb.position.x;
+				float dz = playerPos.z - orb.position.z;
+
+				float distanceSq = dx * dx + dz * dz;
+
+				// 爆発の当たり判定範囲
+				float hitRange = orb.explosionRadius + explosionPlayerRadius;
+
+				// 爆発範囲内にプレイヤーがいる
+				if (distanceSq <= hitRange * hitRange) {
+
+					// プレイヤーにダメージ
+					mPlayer.TakeDamage(explosionDamage);
+				}
+
+				// 爆発した玉は追尾しない
+				++it;
+				continue;
+			}
+		}
+
+		// ----------------------------------------
+		// 浮遊中の玉
+		// ----------------------------------------
+		if (!orb.homing &&
+			!mPlayer.IsDead() &&
+			!mBoss.IsDead()) {
+
+			// プレイヤーと玉の距離
+			float dx = playerPos.x - orb.position.x;
+			float dz = playerPos.z - orb.position.z;
+
+			// 接触判定の範囲
+			float touchRange = orb.radius + playerRadius;
+
+			// 玉に触れているか
+			bool isTouching = dx * dx + dz * dz <= touchRange * touchRange;
+
+			// 生成直後、まだ発射できない場合
+			if (isBoomber) {
+				if (!orb.canLaunch) {
+
+					// 一度玉から離れたら発射可能
+					if (!isTouching) {
+						orb.canLaunch = true;
+					}
+				}
+				else {
+
+					// 再び玉に触れたら発射
+					if (isTouching) {
+						orb.homing = true;
+					}
+				}
+			}
+		}
+
+		// 触れていない玉はその場に浮く
+		if (!orb.homing) {
+
+			++it;
+			continue;
+		}
+
+		// ----------------------------------------
+		// ボスへのホーミング
+		// ----------------------------------------
+
+		// ボスが死亡したら玉を削除
+		if (mBoss.IsDead()) {
+
+			it = mOrbs.erase(it);
+			continue;
+		}
+
+		// ボスの位置
+		Vector3 target = mBoss.GetPosition();
+
+		// ボスの中心を狙う
+		target.y += 1.5f;
+
+		Vector3 direction{
+			target.x - orb.position.x,
+			target.y - orb.position.y,
+			target.z - orb.position.z
+		};
+
+		float distance = direction.Length();
+
+		float hitRange = orb.radius + bossRadius;
+
+		// ボスへホーミング
+		if (distance > hitRange && distance > 0.001f) {
+
+			float moveDistance = std::min(
+				homingSpeed * dt,
+				distance
+			);
+
+			orb.position += direction * (moveDistance / distance);
+
+			// 移動後の距離を再計算
+			direction = {
 				target.x - orb.position.x,
 				target.y - orb.position.y,
 				target.z - orb.position.z
 			};
 
-			float distance = direction.Length();
+			distance = direction.Length();
+		}
 
-			float hitRange = orb.radius + bossRadius;
+		// ----------------------------------------
+		// ボスへの命中判定
+		// ----------------------------------------
+		if (distance <= hitRange) {
 
-			// ボスへホーミング
-			if (distance > hitRange && distance > 0.001f) {
+			// 玉はボスの無敵時間を無視する
+			// 玉が当たっても無敵時間は発生しない
+			mBoss.TakeDamage(orb.power, true);
 
-				float moveDistance = std::min(
-					homingSpeed * dt,
-					distance
-				);
+			// 命中した玉を削除
+			it = mOrbs.erase(it);
+		}
+		else {
 
-				orb.position += direction * (moveDistance / distance);
-
-				// 移動後の距離を再計算
-				direction = {
-					target.x - orb.position.x,
-					target.y - orb.position.y,
-					target.z - orb.position.z
-				};
-
-				distance = direction.Length();
-			}
-
-			// ボスへの命中判定
-			if (distance <= hitRange) {
-
-				if (istutorialPheaseBossAttack) {
-					isClear = true;
-				}
-
-				// 回収時に決めた玉の威力を使用
-				mBoss.TakeDamage(orb.power);
-
-				// 命中した玉を削除
-				it = mOrbs.erase(it);
-			}
-			else {
-
-				++it;
-			}
+			++it;
 		}
 	}
 }
@@ -1317,13 +1402,31 @@ void Tutorial::UpdateTutorial() {
 		if (mDodgingCount >= 3) {
 			/*TODO成功時の音声再生*/
 			mGaugeWidth = mGaugeMax;
-			tutorialState = TutorialState::kAttackEnemy;
+			tutorialState = TutorialState::kRecovery;
 			mGaugeDistance = 0.0f;
 			mGaugeWidth = 0.0f;
 		}
 	}
 
 	break;
+
+	case Tutorial::TutorialState::kRecovery:
+		/*回復チュートリアル*/
+		if (mPlayer.GetHealCount() <= 2) {
+			mDodgingCount++;
+			mGaugeWidth += 10;
+		}
+		if (mGaugeWidth >= mGaugeMax) {
+
+			/*TODO成功時の音声再生*/
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kAttackEnemy;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+		}
+
+		break;
+
 	case Tutorial::TutorialState::kAttackEnemy:
 
 	{
@@ -1341,7 +1444,7 @@ void Tutorial::UpdateTutorial() {
 			if (mKillEnemyCount >= 4) {
 				/*TODO成功時の音声再生*/
 				mGaugeWidth = mGaugeMax;
-				tutorialState = TutorialState::kAttackEliteEnemy;
+				tutorialState = TutorialState::kCorrosion;
 				mGaugeDistance = 0.0f;
 				mGaugeWidth = 0.0f;
 				mKillEnemyCount = 0;
@@ -1350,18 +1453,34 @@ void Tutorial::UpdateTutorial() {
 	}
 
 	break;
+
+	case TutorialState::kCorrosion:
+		for (Enemy& enemy : mEnemies) {
+			if (enemy.GetCorrosoin()) {
+				mDodgingCount++;
+				mGaugeWidth += 10;
+			}
+
+			if (mGaugeWidth >= mGaugeMax) {
+
+				/*TODO成功時の音声再生*/
+				mGaugeWidth = mGaugeMax;
+				tutorialState = TutorialState::kAttackEliteEnemy;
+				mGaugeDistance = 0.0f;
+				mGaugeWidth = 0.0f;
+			}
+		}
+		break;
+
 	case TutorialState::kAttackEliteEnemy:
 
 	{
 		uiIndex = 3;
-
 		if (isActive) {
 			SpawnEliteEnemy();
 			isActive = false;
 		}
-
 		mKillEnemyCount = 0;
-
 		for (Enemy& enemy : mEnemies) {
 			if (enemy.GetType() == Enemy::Type::kElite) {
 				/*敵を倒したときのゲージUI表示*/
@@ -1401,7 +1520,7 @@ void Tutorial::UpdateTutorial() {
 			/*TODO成功時の音声再生*/
 
 			mGaugeWidth = mGaugeMax;
-			tutorialState = TutorialState::kAttackBoss;
+			tutorialState = TutorialState::kObresBomoer;
 			mGaugeDistance = 0.0f;
 			mGaugeWidth = 0.0f;
 			isClear = false;
@@ -1409,20 +1528,39 @@ void Tutorial::UpdateTutorial() {
 	}
 
 	break;
+
+	case Tutorial::TutorialState::kObresBomoer:
+		if (isBoomber) {
+			mDodgingCount++;
+			mGaugeWidth += 10;
+		}
+
+		if (mGaugeWidth >= mGaugeMax) {
+			/*TODO成功時の音声再生*/
+
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kObresBomoer;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+			isClear = false;
+		}
+		break;
+
+	case Tutorial::TutorialState::kBossEat:
+
+
+
+		break;
+
 	case Tutorial::TutorialState::kAttackBoss:
-
 	{
-
 		uiIndex = 5;
-
 		istutorialPheaseBossAttack = true;
-
 		if (isClear) {
 			mGaugeWidth += 10.0f;
 		}
 
 		if (mGaugeWidth >= mGaugeMax) {
-
 			/*TODO成功時の音声再生*/
 
 			mGaugeWidth = mGaugeMax;
@@ -1432,12 +1570,8 @@ void Tutorial::UpdateTutorial() {
 			isClear = false;
 
 		}
-
 	}
-
-
 	break;
-
 	case TutorialState::kClear:
 		/*クリアして少しの余裕を持たしてゲームシーンへ*/
 
