@@ -43,6 +43,8 @@ public:
 	int GetHP() const { return mHP; }
 	// 最大HP
 	int GetMaxHP() const { return mMaxHP; }
+	// チュートリアルように使用するセッター
+	void SetHP(int hp) { mHP = hp; }
 	// 残り回復回数
 	int GetHealCount() const { return mHealCount; }
 	// 死亡判定

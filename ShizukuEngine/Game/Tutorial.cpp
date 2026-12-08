@@ -1136,18 +1136,20 @@ void Tutorial::UpdateOrbs(float dt) {
 
 			// 生成直後、まだ発射できない場合
 			if (isBoomber) {
-				if (!orb.canLaunch) {
+				if (tutorialState == Tutorial::TutorialState::kAttackBoss) {
+					if (!orb.canLaunch) {
 
-					// 一度玉から離れたら発射可能
-					if (!isTouching) {
-						orb.canLaunch = true;
+						// 一度玉から離れたら発射可能
+						if (!isTouching) {
+							orb.canLaunch = true;
+						}
 					}
-				}
-				else {
+					else {
 
-					// 再び玉に触れたら発射
-					if (isTouching) {
-						orb.homing = true;
+						// 再び玉に触れたら発射
+						if (isTouching) {
+							orb.homing = true;
+						}
 					}
 				}
 			}
@@ -1412,20 +1414,25 @@ void Tutorial::UpdateTutorial() {
 
 	case Tutorial::TutorialState::kRecovery:
 		/*回復チュートリアル*/
-		if (mPlayer.GetHealCount() <= 2) {
-			mDodgingCount++;
-			mGaugeWidth += 10;
-		}
-		if (mGaugeWidth >= mGaugeMax) {
 
-			/*TODO成功時の音声再生*/
-			mGaugeWidth = mGaugeMax;
-			tutorialState = TutorialState::kAttackEnemy;
-			mGaugeDistance = 0.0f;
-			mGaugeWidth = 0.0f;
-		}
+	{
+		mPlayer.SetHP(60);
+	}
 
-		break;
+	if (mPlayer.GetHealCount() <= 2) {
+		mDodgingCount++;
+		mGaugeWidth += 10;
+	}
+	if (mGaugeWidth >= mGaugeMax) {
+
+		/*TODO成功時の音声再生*/
+		mGaugeWidth = mGaugeMax;
+		tutorialState = TutorialState::kAttackEnemy;
+		mGaugeDistance = 0.0f;
+		mGaugeWidth = 0.0f;
+	}
+
+	break;
 
 	case Tutorial::TutorialState::kAttackEnemy:
 
@@ -1531,7 +1538,6 @@ void Tutorial::UpdateTutorial() {
 
 	case Tutorial::TutorialState::kObresBomoer:
 		if (isBoomber) {
-			mDodgingCount++;
 			mGaugeWidth += 10;
 		}
 
@@ -1548,7 +1554,21 @@ void Tutorial::UpdateTutorial() {
 
 	case Tutorial::TutorialState::kBossEat:
 
+		UpdateBossCorpseBehavior(mDt);
 
+		if (isClear) {
+			mGaugeWidth += 10;
+		}
+
+		if (mGaugeWidth >= mGaugeMax) {
+			/*TODO成功時の音声再生*/
+
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kAttackBoss;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+			isClear = false;
+		}
 
 		break;
 
@@ -1581,10 +1601,127 @@ void Tutorial::UpdateTutorial() {
 	default:
 		break;
 	}
-
-
-
 }
+
+
+void Tutorial::UpdateBossCorpseBehavior(float dt) {
+
+	if (mBoss.IsDead()) {
+		return;
+	}
+
+	// 狙っていた死体が残っているか確認
+	if (mBoss.HasCorpseTarget()) {
+
+		const Vector3 target = mBoss.GetCorpseTargetPosition();
+
+		bool exists = false;
+
+		for (const Enemy& enemy : mEnemies) {
+
+			if (!enemy.IsDead()) {
+				continue;
+			}
+
+			const Vector3 pos = enemy.GetPosition();
+
+			float dx = pos.x - target.x;
+			float dz = pos.z - target.z;
+
+			if (dx * dx + dz * dz < 0.0001f) {
+				exists = true;
+				break;
+			}
+		}
+
+		// 死体が回収されていたら中断
+		if (!exists) {
+			mBoss.CancelCorpseTarget();
+		}
+	}
+
+	// 臭いを頼りに新しい死体を探す
+	if (mBoss.CanSeekCorpse()) {
+
+		const Vector3 bossPos = mBoss.GetPosition();
+
+		const Enemy* nearest = nullptr;
+		float nearestDistanceSq = 999999.0f;
+
+		for (const Enemy& enemy : mEnemies) {
+
+			if (!enemy.IsDead()) {
+				continue;
+			}
+
+			const Vector3 corpsePos = enemy.GetPosition();
+
+			float dx = corpsePos.x - bossPos.x;
+			float dz = corpsePos.z - bossPos.z;
+
+			float distanceSq = dx * dx + dz * dz;
+
+			// 腐敗状態で臭いの届く範囲が変わる
+			float smellRange = enemy.GetCorpseSmellRange();
+
+			if (distanceSq <= smellRange * smellRange &&
+				distanceSq < nearestDistanceSq) {
+
+				nearest = &enemy;
+				nearestDistanceSq = distanceSq;
+			}
+		}
+
+		if (nearest != nullptr) {
+
+			mBoss.SetCorpseTarget(
+				nearest->GetPosition()
+			);
+		}
+	}
+
+	// ボスの移動や攻撃を更新
+	mBoss.Update(mPlayer.GetPosition(), dt);
+
+	// 食事完了後に死体を削除しHP回復
+	if (mBoss.ConsumeEatFinished()) {
+
+		const Vector3 target = mBoss.GetCorpseTargetPosition();
+
+		auto it = std::find_if(
+			mEnemies.begin(),
+			mEnemies.end(),
+			[&](const Enemy& enemy) {
+
+				if (!enemy.IsDead()) {
+					return false;
+				}
+
+				const Vector3 pos = enemy.GetPosition();
+
+				float dx = pos.x - target.x;
+				float dz = pos.z - target.z;
+
+				return dx * dx + dz * dz < 0.0001f;
+			}
+		);
+
+		if (it != mEnemies.end()) {
+			isClear = true;
+			// 食べた死体を削除
+			mEnemies.erase(it);
+
+			// HPを5回復
+			mBoss.Heal(5);
+		}
+	}
+
+	// 既存のエリート召喚
+	if (mBoss.ConsumeSummonRequest()) {
+		SpawnEliteEnemy();
+	}
+}
+
 
 
 void Tutorial::DrawTutorialUI() {

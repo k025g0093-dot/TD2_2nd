@@ -87,7 +87,7 @@ private:
 
 	void DrawTutorialUI();
 
-
+	void UpdateBossCorpseBehavior(float dt);
 
 private:
 
