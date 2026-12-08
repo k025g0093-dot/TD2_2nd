@@ -308,7 +308,7 @@ private:
     // シールドの現在耐久値
     int mShieldHP = 60;
     // スタン時間
-    float mStunDuration = 5.0f;
+    float mStunDuration = 8.0f;
     // スタンの残り時間
     float mStunTimer = 0.0f;
     // 食事前のシールド値を保存
