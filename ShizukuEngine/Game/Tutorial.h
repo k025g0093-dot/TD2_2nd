@@ -78,6 +78,8 @@ private:
 
 	void DrawAnimationLog();
 
+	void DrawTutorialGaugeUI();
+
 	/*チュートリアル中のUIの子更新と全体の更新*/
 	void UpdateTutorial();
 
@@ -164,6 +166,17 @@ private:
 	/*チュートリアルで使用するゲージUI*/
 	int tutorialGaugeUI = -1;
 
+	/*チュートリアルUI*/
+
+	std::array<int, 6> tutorialUI = { 0 };
+	int tutorial1 = -1;
+	int tutorial2 = -1;
+	int tutorial3 = -1;
+	int tutorial4 = -1;
+	int tutorial5 = -1;
+	int tutorial6 = -1;
+
+	int uiIndex = -1;
 
 	//ゲームの状態
 	bool isFinished = false;
@@ -217,7 +230,7 @@ private:
 	/*チュートリアルをすべてクリアしたか*/
 	bool isAllClear = false;
 
-	Vector2 mGaugePos = {300,200};
+	Vector2 mGaugePos = {200,135};
 
 };
 

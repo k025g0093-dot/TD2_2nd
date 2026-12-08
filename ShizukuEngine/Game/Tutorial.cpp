@@ -54,7 +54,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	enemyModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
 	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemyModel);
 	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
-	
+
 	enemySkullModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
 
 	// エリート敵
@@ -83,6 +83,23 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 
 
 	/*チュートリアルで使用するUIの画像読み込み*/
+
+	tutorial1 = mEngine->LoadTexture("resources/GameUI/Tutorial1.png");
+	tutorial2 = mEngine->LoadTexture("resources/GameUI/Tutorial2.png");
+	tutorial3 = mEngine->LoadTexture("resources/GameUI/Tutorial3.png");
+	tutorial4 = mEngine->LoadTexture("resources/GameUI/Tutorial4.png");
+	tutorial5 = mEngine->LoadTexture("resources/GameUI/Tutorial5.png");
+	tutorial6 = mEngine->LoadTexture("resources/GameUI/Tutorial6.png");
+
+	tutorialUI = {
+		tutorial1,
+		tutorial2,
+		tutorial3 ,
+		tutorial4 ,
+		tutorial5 ,
+		tutorial6
+	};
+
 	tutorialGaugeUI = mEngine->LoadTexture("resources/white1x1.png");
 
 	/*ポーズ用のUI画像読み込み*/
@@ -278,6 +295,7 @@ void Tutorial::Draw() {
 
 	/*チュートリアルのUI描画*/
 	DrawTutorialUI();
+	DrawTutorialGaugeUI();
 }
 
 Tutorial::~Tutorial() {
@@ -1313,6 +1331,7 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kMove:
 	{
 		/*移動操作のUI表示*/
+		uiIndex = 0;
 		Vector2 dist{};
 		dist.x = cmd.move.x;
 		dist.y = cmd.move.z;
@@ -1332,6 +1351,8 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kCamereaMovement:
 
 	{
+		uiIndex = 1;
+
 		/*カメラ操作のUI表示*/
 		Vector2 dist{};
 		dist.x = cmd.aim.y;
@@ -1352,6 +1373,8 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kAvoidance:
 
 	{
+		uiIndex = 2;
+
 		/*回避のゲージUI表示*/
 
 		if (cmd.isDodge) {
@@ -1371,6 +1394,7 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kAttackEnemy:
 
 	{
+		uiIndex = 3;
 
 		mKillEnemyCount = 0;
 
@@ -1396,6 +1420,7 @@ void Tutorial::UpdateTutorial() {
 	case TutorialState::kAttackEliteEnemy:
 
 	{
+		uiIndex = 3;
 
 		if (isActive) {
 			SpawnEliteEnemy();
@@ -1428,6 +1453,7 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kCreatObres:
 
 	{
+		uiIndex = 4;
 
 		/*オーブを作成する*/
 		if (isCollectPressed) {
@@ -1453,6 +1479,8 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kAttackBoss:
 
 	{
+
+		uiIndex = 5;
 
 		istutorialPheaseBossAttack = true;
 
@@ -1481,7 +1509,6 @@ void Tutorial::UpdateTutorial() {
 		/*クリアして少しの余裕を持たしてゲームシーンへ*/
 
 		isAllClear = true;
-
 		break;
 
 	default:
@@ -1497,6 +1524,13 @@ void Tutorial::DrawTutorialUI() {
 
 
 	mEngine->DrawSprite(
+		{ 0,0 }, 0,
+		1280, 720,
+		{ 1.0f, 1.0f, 1.0f, 1.0f },
+		tutorialUI[uiIndex]
+	);
+
+	mEngine->DrawSprite(
 		{ mGaugePos }, 0,
 		mGaugeMax * 7, 30,
 		{ 0.3f, 0.3f, 0.3f, 1.0f },
@@ -1509,4 +1543,13 @@ void Tutorial::DrawTutorialUI() {
 		poseBackground
 	);
 
+}
+
+void Tutorial::DrawTutorialGaugeUI() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("ゲージの位置調整UI")) {
+		ImGui::DragFloat2("ゲージの位置", &mGaugePos.x, 0.01f);
+	}
+	ImGui::End();
+#endif
 }
