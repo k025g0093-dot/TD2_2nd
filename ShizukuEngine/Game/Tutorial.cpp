@@ -1032,104 +1032,107 @@ void Tutorial::CollectCorpses() {
 
 void Tutorial::UpdateOrbs(float dt) {
 
-	// 玉のホーミング速度
-	const float homingSpeed = 20.0f;
+	if (tutorialState==Tutorial::TutorialState::kCreatObres) {
 
-	// 接触判定の半径
-	const float playerRadius = 1.0f;
-	const float bossRadius = 2.0f;
+		// 玉のホーミング速度
+		const float homingSpeed = 20.0f;
 
-	const Vector3 playerPos = mPlayer.GetPosition();
+		// 接触判定の半径
+		const float playerRadius = 1.0f;
+		const float bossRadius = 2.0f;
 
-	// 玉を1個ずつ更新
-	for (auto it = mOrbs.begin();
-		it != mOrbs.end();) {
+		const Vector3 playerPos = mPlayer.GetPosition();
 
-		SoulOrb& orb = *it;
+		// 玉を1個ずつ更新
+		for (auto it = mOrbs.begin();
+			it != mOrbs.end();) {
 
-		// 浮遊中の玉
-		if (!orb.homing &&
-			!mPlayer.IsDead() &&
-			!mBoss.IsDead()) {
+			SoulOrb& orb = *it;
 
-			float dx = playerPos.x - orb.position.x;
-			float dz = playerPos.z - orb.position.z;
+			// 浮遊中の玉
+			if (!orb.homing &&
+				!mPlayer.IsDead() &&
+				!mBoss.IsDead()) {
 
-			float touchRange = orb.radius + playerRadius;
+				float dx = playerPos.x - orb.position.x;
+				float dz = playerPos.z - orb.position.z;
 
-			// プレイヤーが玉に触れたら追尾開始
-			if (dx * dx + dz * dz <= touchRange * touchRange) {
+				float touchRange = orb.radius + playerRadius;
 
-				orb.homing = true;
+				// プレイヤーが玉に触れたら追尾開始
+				if (dx * dx + dz * dz <= touchRange * touchRange) {
+
+					orb.homing = true;
+				}
 			}
-		}
 
-		// 触れていない玉はその場に浮く
-		if (!orb.homing) {
+			// 触れていない玉はその場に浮く
+			if (!orb.homing) {
 
-			++it;
-			continue;
-		}
+				++it;
+				continue;
+			}
 
-		// ボスが死亡したら追尾中の玉を消す
-		if (mBoss.IsDead()) {
+			// ボスが死亡したら追尾中の玉を消す
+			if (mBoss.IsDead()) {
 
-			it = mOrbs.erase(it);
-			continue;
-		}
+				it = mOrbs.erase(it);
+				continue;
+			}
 
-		// ボスの位置を取得
-		Vector3 target = mBoss.GetPosition();
+			// ボスの位置を取得
+			Vector3 target = mBoss.GetPosition();
 
-		// ボスの中心付近を狙う
-		target.y += 1.5f;
+			// ボスの中心付近を狙う
+			target.y += 1.5f;
 
-		Vector3 direction{
-			target.x - orb.position.x,
-			target.y - orb.position.y,
-			target.z - orb.position.z
-		};
-
-		float distance = direction.Length();
-
-		float hitRange = orb.radius + bossRadius;
-
-		// ボスへホーミング
-		if (distance > hitRange && distance > 0.001f) {
-
-			float moveDistance = std::min(
-				homingSpeed * dt,
-				distance
-			);
-
-			orb.position += direction * (moveDistance / distance);
-
-			// 移動後の距離を再計算
-			direction = {
+			Vector3 direction{
 				target.x - orb.position.x,
 				target.y - orb.position.y,
 				target.z - orb.position.z
 			};
 
-			distance = direction.Length();
-		}
+			float distance = direction.Length();
 
-		// ボスへの命中判定
-		if (distance <= hitRange) {
+			float hitRange = orb.radius + bossRadius;
 
-			if (istutorialPheaseBossAttack) {
-				isClear = true;
+			// ボスへホーミング
+			if (distance > hitRange && distance > 0.001f) {
+
+				float moveDistance = std::min(
+					homingSpeed * dt,
+					distance
+				);
+
+				orb.position += direction * (moveDistance / distance);
+
+				// 移動後の距離を再計算
+				direction = {
+					target.x - orb.position.x,
+					target.y - orb.position.y,
+					target.z - orb.position.z
+				};
+
+				distance = direction.Length();
 			}
 
-			// 回収時に決めた玉の威力を使用
-			mBoss.TakeDamage(orb.power);
+			// ボスへの命中判定
+			if (distance <= hitRange) {
 
-			// 命中した玉を削除
-			it = mOrbs.erase(it);
-		}
-		else {
+				if (istutorialPheaseBossAttack) {
+					isClear = true;
+				}
 
-			++it;
+				// 回収時に決めた玉の威力を使用
+				mBoss.TakeDamage(orb.power);
+
+				// 命中した玉を削除
+				it = mOrbs.erase(it);
+			}
+			else {
+
+				++it;
+			}
 		}
 	}
 }

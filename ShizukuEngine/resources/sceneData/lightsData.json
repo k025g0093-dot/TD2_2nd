@@ -11,9 +11,9 @@
             "cosFalloff": 0.0,
             "decay": 0.0,
             "direction": [
-                0.0,
+                -0.8799999952316284,
                 -1.0,
-                0.0
+                1.0
             ],
             "distance": 0.0,
             "intensity": 0.0,
