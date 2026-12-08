@@ -58,9 +58,6 @@ void TitleScene::Update(float dt) {
 	default:
 		break;
 	}
-
-
-
 }
 
 void TitleScene::Draw() {

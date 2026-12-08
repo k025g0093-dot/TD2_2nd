@@ -150,7 +150,7 @@ private:
 	int mSkyDomeDarkModel = -1;
 
 	int field = -1;
-	
+
 	/*プレイヤーのモデル関係*/
 	int player = -1;
 	int playerIdol = -1;
@@ -164,7 +164,7 @@ private:
 	int enemyModel = -1;
 	int enemyAnimation = -1;
 	int enemySkullModel = -1;
-	int mBoneRighitIndex=-1;
+	int mBoneRighitIndex = -1;
 
 	int mEnemyBulletModel = -1;
 
@@ -201,7 +201,7 @@ private:
 	bool isPoseMode = false;
 
 	/*ソケット式ワールドマトリックス*/
-	
+
 	Vector3 mIdolHoldPos = { -0.110, 0.10f, 0.03f };
 	Vector3 mIdolHoldRot = { -0.120f, -1.570f, -1.540 };
 	Vector3 mIdolHoldScale = { 1.0f, 1.0f, 1.0f };
@@ -235,7 +235,7 @@ private:
 	float mGaugeMax = 100.0f;
 	float mGaugeDistance = 0.0f;
 	TutorialState tutorialState = TutorialState::kMove;
-	
+
 	bool istutorialPheaseBossAttack = true;
 	int mDodgingCount = 0;
 	int mKillEnemyCount = 0;
@@ -248,7 +248,7 @@ private:
 	/*チュートリアルをすべてクリアしたか*/
 	bool isAllClear = false;
 
-	Vector2 mGaugePos = {200,135};
+	Vector2 mGaugePos = { 200,135 };
 
 };
 

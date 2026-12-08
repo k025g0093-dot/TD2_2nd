@@ -109,6 +109,8 @@ void Boss::Update(const Vector3& playerPosition, float dt) {
 
 	if (isTutorial) {
 		TutorialMove(playerPosition, dt);
+		MoveToCorpse(dt);
+		EatCorpse(dt);
 		return;
 	}
 
@@ -910,8 +912,7 @@ void Boss::BreakShield() {
 
 bool Boss::CanSeekCorpse() const {
 
-	return !isTutorial &&
-		!IsDead() &&
+	return !IsDead() &&
 		mState == State::kMove &&
 		mCorpseHuntCooldownTimer <= 0.0f;
 }

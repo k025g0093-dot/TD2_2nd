@@ -1218,6 +1218,9 @@ void Tutorial::UpdateOrbs(float dt) {
 			// 玉が当たっても無敵時間は発生しない
 			mBoss.TakeDamage(orb.power, true);
 
+			/*チュートリアルクリア判定*/
+			isClear = true;
+
 			// 命中した玉を削除
 			it = mOrbs.erase(it);
 		}
@@ -1415,7 +1418,9 @@ void Tutorial::UpdateTutorial() {
 	case Tutorial::TutorialState::kRecovery:
 		/*回復チュートリアル*/
 
-	{
+	if(mPlayer.GetHealCount()>=3&&
+		mPlayer.GetHP()>=mPlayer.GetMaxHP()
+		){
 		mPlayer.SetHP(60);
 	}
 
@@ -1545,7 +1550,7 @@ void Tutorial::UpdateTutorial() {
 			/*TODO成功時の音声再生*/
 
 			mGaugeWidth = mGaugeMax;
-			tutorialState = TutorialState::kObresBomoer;
+			tutorialState = TutorialState::kBossEat;
 			mGaugeDistance = 0.0f;
 			mGaugeWidth = 0.0f;
 			isClear = false;
@@ -1554,6 +1559,7 @@ void Tutorial::UpdateTutorial() {
 
 	case Tutorial::TutorialState::kBossEat:
 
+		mBoss.CanSeekCorpse();
 		UpdateBossCorpseBehavior(mDt);
 
 		if (isClear) {
