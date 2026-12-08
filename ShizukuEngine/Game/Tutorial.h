@@ -61,8 +61,6 @@ private:
 
 	void EnemyToEnemyCollision();
 
-	void EnemyToPlayer();
-
 	// プレイヤーの横振り攻撃
 	void PlayerAttackCollision();
 

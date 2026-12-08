@@ -567,83 +567,9 @@ void Tutorial::SpawnEliteEnemy() {
 }
 
 void Tutorial::AllCollision() {
-	EnemyToPlayer();
 	BossToPlayerCollision();
 	EnemyToEnemyCollision();
 	PlayerAttackCollision();
-}
-
-void Tutorial::EnemyToPlayer() {
-
-	if (mPlayer.IsDead()) {
-		return;
-	}
-
-	std::vector<OBB> playerObb{};
-
-	playerObb = mEngine->CreateAnimationModelOBBsCollision(
-		player,
-		playerIdol,
-		mPlayer.GetPosition(),
-		{ 0, mPlayer.GetRotationY(), 0 },
-		mPlayer.GetScale()
-	);
-
-	for (Enemy& enemy : mEnemies) {
-
-		if (enemy.IsDead()) {
-			continue;
-		}
-
-		OBB enemyObb{};
-		enemyObb.center = enemy.GetPosition();
-
-		enemyObb.orientations[0] = { 1,0,0 };
-		enemyObb.orientations[1] = { 0,1,0 };
-		enemyObb.orientations[2] = { 0,0,1 };
-
-		enemyObb.size = { 2.5f,1.0f,2.5f };
-
-		// 近距離ザコ・エリート敵
-		if (enemy.GetType() == Enemy::Type::kChase ||
-			enemy.GetType() == Enemy::Type::kElite) {
-
-			if (enemy.IsMeleeAttackThisFrame()) {
-
-				// OBB判定
-				bool obbHit = mEngine->IsAnimationOBBToOBB(
-					playerObb, enemyObb
-				);
-
-				// 距離による判定
-				float dx = mPlayer.GetPosition().x - enemy.GetPosition().x;
-				float dz = mPlayer.GetPosition().z - enemy.GetPosition().z;
-
-				float distance = std::sqrt(
-					dx * dx + dz * dz
-				);
-
-				bool rangeHit = distance <= enemy.GetMeleeAttackRange();
-
-				// どちらかが当たれば命中
-				if (obbHit || rangeHit) {
-
-					mPlayer.TakeDamage(0);
-
-				}
-			}
-		}
-
-		// 遠距離ザコ
-		else if (enemy.GetType() == Enemy::Type::kRanged) {
-
-			if (enemy.CheckBulletHit(mPlayer.GetPosition(), 1.0f)) {
-
-				mPlayer.TakeDamage(1);
-
-			}
-		}
-	}
 }
 
 void Tutorial::BossToPlayerCollision() {
