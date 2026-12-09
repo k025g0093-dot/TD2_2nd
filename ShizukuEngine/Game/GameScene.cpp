@@ -1896,7 +1896,16 @@ void GameScene::UpdateCamera() {
 		lenght = 1;
 	}
 
+	maxRand -= mDecayValue;
+	
+	if (maxRand <= 0) {
+		maxRand = 0;
+	}
+
+	float randX = mEngine->RandomFloat(minRand, maxRand );
+	float randY = mEngine->RandomFloat(minRand, maxRand );
+
 	mEngine->GetCamera().SetCameraRot({ atan2(-dy,lenght),atan2(dx,dz),0 });
-	mEngine->GetCamera().SetCameraPos({ bossPos.x,horizontalDistance + lenght * 0.02f,bossPos.z - lenght });
+	mEngine->GetCamera().SetCameraPos({ bossPos.x+ randX,(horizontalDistance + lenght * 0.02f)+ randY,bossPos.z - lenght });
 
 }

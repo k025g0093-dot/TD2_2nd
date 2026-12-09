@@ -225,6 +225,8 @@ private:
 
 	float cutinTimer = 0;
 	float returnTimer = 1;
-
+	float mDecayValue = 0.02f;
+	float minRand = 0.0f;
+	float maxRand = 2.0f;
 };
 
