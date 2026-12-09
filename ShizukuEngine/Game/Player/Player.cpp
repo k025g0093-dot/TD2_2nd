@@ -272,6 +272,12 @@ void Player::Draw(ShizukuEngine* engine) {
 		isLoop = false;
 	}
 
+	/*死亡したときは倒れるモーションを最優先*/
+	if (IsDead()) {
+		nextAnimation = mDeathAnimation;
+		isLoop = false;
+	}
+
 
 	/*流したいものが今と違うときだけ切り替える*/
 	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {

@@ -165,6 +165,10 @@ public:
         mBossRun = animation;
     }
 
+    void SetEatAnimation(int animation) {
+        mBossEat = animation;
+    }
+
     void SetBarriaModel(int model) {
         bossBarria = model;
     }
@@ -237,6 +241,7 @@ private:
     int mDashAttack = -1;
     int mBossShockwaveAttack = -1;
     int mBossRun = -1;
+    int mBossEat = -1;
 
     /*ボス周辺のモデル*/
     int bossBarria = -1;

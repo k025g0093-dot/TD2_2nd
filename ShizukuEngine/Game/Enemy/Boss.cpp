@@ -777,6 +777,12 @@ void Boss::Draw(ShizukuEngine* engine) {
 		isLoop = true;
 	}
 
+	/*死体を食べている間*/
+	if (mState == State::kEatCorpse) {
+		nextAnimation = mBossEat;
+		isLoop = true;
+	}
+
 	/*流したいものが今と違うときだけ切り替える*/
 	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {
 		engine->ChangeAnimation(
@@ -786,7 +792,7 @@ void Boss::Draw(ShizukuEngine* engine) {
 		);
 		mPlayingAnimation = nextAnimation;
 	}
-	if (mShieldHP >= 0) {
+	if (mShieldHP > 0) {
 		engine->DrawModel(
 			bossBarria,
 			mPosition,
