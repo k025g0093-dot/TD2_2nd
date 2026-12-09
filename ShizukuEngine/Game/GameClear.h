@@ -30,6 +30,14 @@ private:
 	Fade* mFade = nullptr;
 
 	//素材（モデルど）int型で指定
+
+	/*天球と地面のモデル*/
+	int mSkyDomeDarkModel = -1;
+	int field = -1;
+
+	/*天球と地面が見えるカメラの位置*/
+	Vector3 mCameraPos = { 0.0f, 3.0f, -10.0f };
+	Vector3 mCameraRot = { 0.2f, 0.0f, 0.0f };
 	int gameClearUI = 0;
 	int selectUI = 0;
 

@@ -16,6 +16,22 @@ void TitleScene::Initialize(ShizukuEngine* engine) {
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
+	/*天球と地面を読み込む*/
+	field = mEngine->LoadModel("resources/Jimen/Jimen.fbx");
+	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
+
+	/*タイトルのプレイヤーのモデルとアニメーション*/
+	mTitlePlayerModel = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerTitle.fbx");
+	mTitlePlayerAnimation = mEngine->LoadAnimation("resources/PlayerKuro/PlayerTitle.fbx", mTitlePlayerModel);
+	mTitlePlayerAnimator = mEngine->CreateAnimator(mTitlePlayerAnimation);
+
+	/*墓石*/
+	mGraveModel = mEngine->LoadModel("resources/Gravestone/Gravestone.fbx");
+
+	/*前のシーンのカメラのままにならないようにカメラを固定する*/
+	mEngine->GetCamera().SetCameraPos(mCameraPos);
+	mEngine->GetCamera().SetCameraRot(mCameraRot);
+
 	mSelectUI = mEngine->LoadTexture("resources/white1x1.png");
 	mTitleUI = mEngine->LoadTexture("resources/GameUI/TitleUi.png");
 	mTutorialClearTitle = mEngine->LoadTexture("resources/GameUI/TutorialClealTitleUi.png");
@@ -78,6 +94,44 @@ void TitleScene::Draw() {
 
 	mFade->Draw();
 
+	/*天球*/
+	mEngine->DrawModel(
+		mSkyDomeDarkModel,
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 1,1,1 },
+		{ 1.0f, 1.0f, 1.0f, 1.0f },
+		false
+	);
+
+	/*地面*/
+	mEngine->DrawModel(
+		field,
+		{ 0,0,0 },
+		{ 0,0,0 },
+		{ 1,1,1 },
+		{ 1,1,1,1 }
+	);
+
+	/*タイトルのプレイヤー*/
+	mEngine->DrawSkinnedModel(
+		mTitlePlayerModel,
+		mTitlePlayerAnimator,
+		mTitlePlayerPos,
+		mTitlePlayerRot,
+		{ 1.0f, 1.0f, 1.0f },
+		{ 1.0f, 1.0f, 1.0f, 1.0f }
+	);
+
+	/*プレイヤーの近くの墓石*/
+	mEngine->DrawModel(
+		mGraveModel,
+		mGravePos,
+		mGraveRot,
+		{ 1.0f, 1.0f, 1.0f },
+		{ 1.0f, 1.0f, 1.0f, 1.0f }
+	);
+
 	mEngine->DrawSprite(
 		mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,
 		{ 0.3f, 0.3f, 0.3f, mSelectAlpha },
@@ -92,6 +146,12 @@ void TitleScene::Draw() {
 
 	DrawImGui();
 
+}
+
+TitleScene::~TitleScene() {
+
+	/*アニメーターのメモリを消す*/
+	mEngine->ReleaseAnimator(mTitlePlayerAnimator);
 }
 
 void TitleScene::UpdateTitleUI() {

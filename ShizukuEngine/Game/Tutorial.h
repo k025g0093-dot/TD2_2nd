@@ -48,6 +48,9 @@ public:
 
 	bool IsTitle()const { return isTitle; }
 
+	/*ポーズでリトライを選んだか*/
+	bool IsRetry()const { return isRetry; }
+
 	~Tutorial();
 
 private:
@@ -219,6 +222,7 @@ private:
 	bool isFinished = false;
 	bool isTutorialEnd = false;
 	bool isTitle = false;
+	bool isRetry = false;
 	bool isPoseMode = false;
 
 	/*ソケット式ワールドマトリックス*/

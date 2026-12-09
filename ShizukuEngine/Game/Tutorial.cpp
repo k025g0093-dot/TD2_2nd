@@ -1426,6 +1426,8 @@ void Tutorial::UpdatePoseMode() {
 			mPhese = Phese::kFadeOut;
 			mFade->Start(Fade::Status::FadeOut, 1.0f);
 			isTutorialEnd = false;
+			/*チュートリアルを最初からやり直す*/
+			isRetry = true;
 			break;
 		case 2:
 			mPhese = Phese::kFadeOut;

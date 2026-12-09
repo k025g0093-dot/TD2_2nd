@@ -17,6 +17,14 @@ void GameClear::Initialize(ShizukuEngine* engine) {
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
+	/*天球と地面を読み込む*/
+	field = mEngine->LoadModel("resources/Jimen/Jimen.fbx");
+	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
+
+	/*前のシーンのカメラのままにならないようにカメラを固定する*/
+	mEngine->GetCamera().SetCameraPos(mCameraPos);
+	mEngine->GetCamera().SetCameraRot(mCameraRot);
+
 }
 
 void GameClear::Update(float dt) {
@@ -54,6 +62,25 @@ void GameClear::Update(float dt) {
 void GameClear::Draw() {
 
 	mFade->Draw();
+
+	/*天球*/
+	mEngine->DrawModel(
+		mSkyDomeDarkModel,
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 1,1,1 },
+		{ 1.0f, 1.0f, 1.0f, 1.0f },
+		false
+	);
+
+	/*地面*/
+	mEngine->DrawModel(
+		field,
+		{ 0,0,0 },
+		{ 0,0,0 },
+		{ 1,1,1 },
+		{ 1,1,1,1 }
+	);
 
 	mEngine->DrawSprite(
 		mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,

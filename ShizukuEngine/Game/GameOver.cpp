@@ -24,6 +24,10 @@ void GameOver::Initialize(ShizukuEngine* engine) {
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
 
+	/*天球と地面を読み込む*/
+	field = mEngine->LoadModel("resources/Jimen/Jimen.fbx");
+	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
+
 }
 
 void GameOver::Update(float dt) {
@@ -61,6 +65,25 @@ void GameOver::Update(float dt) {
 void GameOver::Draw() {
 
 	mFade->Draw();
+
+	/*天球*/
+	mEngine->DrawModel(
+		mSkyDomeDarkModel,
+		{ 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 0.0f },
+		{ 1,1,1 },
+		{ 1.0f, 1.0f, 1.0f, 1.0f },
+		false
+	);
+
+	/*地面*/
+	mEngine->DrawModel(
+		field,
+		{ 0,0,0 },
+		{ 0,0,0 },
+		{ 1,1,1 },
+		{ 1,1,1,1 }
+	);
 
 	/*敵の墓石を並べる*/
 	for (int i = 0; i < kGraveCount; i++) {

@@ -87,6 +87,16 @@ void SceneManager::ChangeScene() {
 				title = new TitleScene();
 				title->Initialize(engine);
 			}
+			/*ポーズでリトライを選んだらチュートリアルを最初から*/
+			else if (tutorial->IsRetry()) {
+				scene = Scene::kTutorial;
+
+				delete tutorial;
+				tutorial = nullptr;
+
+				tutorial = new Tutorial();
+				tutorial->Initialize(engine);
+			}
 		}
 
 		break;

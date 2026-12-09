@@ -31,6 +31,10 @@ private:
 
 	//素材（モデルど）int型で指定
 
+	/*天球と地面のモデル*/
+	int mSkyDomeDarkModel = -1;
+	int field = -1;
+
 	/*敵の墓石のモデル*/
 	int mGraveModel = -1;
 
