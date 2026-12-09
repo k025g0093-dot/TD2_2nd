@@ -2,19 +2,62 @@
 
 
 Sound::Sound() {
-    CoInitializeEx(nullptr, COINIT_MULTITHREADED);  
-    MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);      
 
-    XAudio2Create(&xAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR);
-    xAudio2->CreateMasteringVoice(&masterVoice);
+    HRESULT hr = CoInitializeEx(
+        nullptr,
+        COINIT_MULTITHREADED
+    );
+
+    mComInitialized = SUCCEEDED(hr);
+
+    hr = MFStartup(
+        MF_VERSION,
+        MFSTARTUP_NOSOCKET
+    );
+
+    mMFInitialized = SUCCEEDED(hr);
+
+    hr = XAudio2Create(
+        &xAudio2,
+        0,
+        XAUDIO2_DEFAULT_PROCESSOR
+    );
+
+    if (FAILED(hr) || !xAudio2) {
+        return;
+    }
+
+    hr = xAudio2->CreateMasteringVoice(
+        &masterVoice
+    );
+
+    if (FAILED(hr)) {
+        return;
+    }
+
     isInitialized = true;
 }
 
-
 Sound::~Sound() {
+
+    // 再生中の音を全て停止
+    StopAll();
+
+    // マスターボイスを破棄
+    if (masterVoice != nullptr) {
+        masterVoice->DestroyVoice();
+        masterVoice = nullptr;
+    }
+
     xAudio2.Reset();
-    MFShutdown();
-    CoUninitialize();
+
+    if (mMFInitialized) {
+        MFShutdown();
+    }
+
+    if (mComInitialized) {
+        CoUninitialize();
+    }
 }
 
 SoundData Sound::SoundLoad(const char* filename)
@@ -82,8 +125,8 @@ SoundData Sound::SoundLoadWave(
         assert(0);
     }
     //データのチャンク部分の読み込み
-    char* pBuffer = new char[data.size];
-    file.read(pBuffer, data.size);
+    BYTE* pBuffer = new BYTE[data.size];
+    file.read(reinterpret_cast<char*>(pBuffer), data.size);
     //WAVEファイルを閉じる
     file.close();
 
@@ -157,37 +200,212 @@ SoundData Sound::SoundLoadMP3(const char* filename)
 
 
 void Sound::SoundPlayer(
-
-    const SoundData& soundData, bool loop)
-{
-
-    HRESULT result;
-    IXAudio2SourceVoice* pSourceVoice = nullptr;
-    result = xAudio2->CreateSourceVoice(
-        &pSourceVoice, &soundData.wfex
-    );
-    assert(SUCCEEDED(result));
-
-    XAUDIO2_BUFFER buf{};
-    buf.pAudioData = soundData.pBuffer;
-    buf.AudioBytes = soundData.bufferSize;
-    buf.Flags = XAUDIO2_END_OF_STREAM;
+    const SoundData& soundData,
+    bool loop) {
 
     if (loop) {
-        buf.LoopCount = XAUDIO2_LOOP_INFINITE;
+        // ループ再生する場合はBGM
+        PlayBGM(soundData);
     }
-
-    result = pSourceVoice->SubmitSourceBuffer(&buf);
-    result = pSourceVoice->Start();
+    else {
+        // 通常再生する場合はSE
+        PlaySE(soundData);
+    }
 }
 
-void Sound::SoundUnLoad(
-    SoundData* soundData)
-{
+void Sound::SoundUnLoad(SoundData* soundData) {
 
-    delete[]soundData->pBuffer;
-    soundData->pBuffer = 0;
+    if (soundData == nullptr) {
+        return;
+    }
+
+    delete[] soundData->pBuffer;
+
+    soundData->pBuffer = nullptr;
     soundData->bufferSize = 0;
     soundData->wfex = {};
+}
 
+
+void Sound::PlayBGM(
+    const SoundData& soundData) {
+
+    if (!isInitialized ||
+        soundData.pBuffer == nullptr ||
+        soundData.bufferSize == 0) {
+        return;
+    }
+
+    // 現在のBGMを停止
+    StopBGM();
+
+    HRESULT hr = xAudio2->CreateSourceVoice(
+        &mBGMVoice,
+        &soundData.wfex
+    );
+
+    if (FAILED(hr) || mBGMVoice == nullptr) {
+        mBGMVoice = nullptr;
+        return;
+    }
+
+    // 音量設定
+    mBGMVoice->SetVolume(mBGMVolume);
+
+    XAUDIO2_BUFFER buffer{};
+    buffer.pAudioData = soundData.pBuffer;
+    buffer.AudioBytes = soundData.bufferSize;
+    buffer.Flags = XAUDIO2_END_OF_STREAM;
+
+    // 無限ループ
+    buffer.LoopCount = XAUDIO2_LOOP_INFINITE;
+
+    hr = mBGMVoice->SubmitSourceBuffer(&buffer);
+
+    if (SUCCEEDED(hr)) {
+        hr = mBGMVoice->Start();
+    }
+
+    if (FAILED(hr)) {
+        StopBGM();
+    }
+}
+
+void Sound::StopBGM() {
+
+    if (mBGMVoice == nullptr) {
+        return;
+    }
+
+    mBGMVoice->Stop();
+    mBGMVoice->FlushSourceBuffers();
+    mBGMVoice->DestroyVoice();
+
+    mBGMVoice = nullptr;
+}
+
+void Sound::PlaySE(
+    const SoundData& soundData) {
+
+    if (!isInitialized ||
+        soundData.pBuffer == nullptr ||
+        soundData.bufferSize == 0) {
+        return;
+    }
+
+    // 再生終了済みのSEを解放
+    Update();
+
+    IXAudio2SourceVoice* voice = nullptr;
+
+    HRESULT hr = xAudio2->CreateSourceVoice(
+        &voice,
+        &soundData.wfex
+    );
+
+    if (FAILED(hr) || voice == nullptr) {
+        return;
+    }
+
+    voice->SetVolume(mSEVolume);
+
+    XAUDIO2_BUFFER buffer{};
+    buffer.pAudioData = soundData.pBuffer;
+    buffer.AudioBytes = soundData.bufferSize;
+    buffer.Flags = XAUDIO2_END_OF_STREAM;
+    buffer.LoopCount = 0;
+
+    hr = voice->SubmitSourceBuffer(&buffer);
+
+    if (SUCCEEDED(hr)) {
+        hr = voice->Start();
+    }
+
+    if (FAILED(hr)) {
+        voice->DestroyVoice();
+        return;
+    }
+
+    // 複数SEの同時再生に対応
+    mSEVoices.push_back(voice);
+}
+
+void Sound::SetBGMVolume(float volume) {
+
+    mBGMVolume = volume;
+
+    if (mBGMVolume < 0.0f) {
+        mBGMVolume = 0.0f;
+    }
+
+    if (mBGMVolume > 1.0f) {
+        mBGMVolume = 1.0f;
+    }
+
+    if (mBGMVoice != nullptr) {
+        mBGMVoice->SetVolume(mBGMVolume);
+    }
+}
+
+void Sound::SetSEVolume(float volume) {
+
+    mSEVolume = volume;
+
+    if (mSEVolume < 0.0f) {
+        mSEVolume = 0.0f;
+    }
+
+    if (mSEVolume > 1.0f) {
+        mSEVolume = 1.0f;
+    }
+
+    // 再生中のSEにも反映
+    for (IXAudio2SourceVoice* voice : mSEVoices) {
+
+        if (voice != nullptr) {
+            voice->SetVolume(mSEVolume);
+        }
+    }
+}
+
+void Sound::Update() {
+
+    for (auto it = mSEVoices.begin();
+        it != mSEVoices.end();) {
+
+        IXAudio2SourceVoice* voice = *it;
+
+        XAUDIO2_VOICE_STATE state{};
+        voice->GetState(&state);
+
+        // 再生が終了していれば解放
+        if (state.BuffersQueued == 0) {
+
+            voice->DestroyVoice();
+
+            it = mSEVoices.erase(it);
+        }
+        else {
+            ++it;
+        }
+    }
+}
+
+void Sound::StopAll() {
+
+    // BGM停止
+    StopBGM();
+
+    // SE停止
+    for (IXAudio2SourceVoice* voice : mSEVoices) {
+
+        if (voice != nullptr) {
+
+            voice->Stop();
+            voice->FlushSourceBuffers();
+            voice->DestroyVoice();
+        }
+    }
+
+    mSEVoices.clear();
 }
