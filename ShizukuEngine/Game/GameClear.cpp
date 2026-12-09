@@ -1,5 +1,8 @@
 #include "GameClear.h"
 #include "../ShizukuEngine/Engine/Sound/AudioManager.h"
+#ifdef USE_IMGUI
+#include <imgui.h>
+#endif
 
 void GameClear::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
@@ -20,6 +23,18 @@ void GameClear::Initialize(ShizukuEngine* engine) {
 	/*天球と地面を読み込む*/
 	field = mEngine->LoadModel("resources/Jimen/Jimen.fbx");
 	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
+
+	/*クリア用のプレイヤーのモデルとアニメーション*/
+	mClearPlayerModel = mEngine->LoadSkinnedModel("resources/PlayerKuro/PlayerClear.fbx");
+	mClearPlayerAnimation = mEngine->LoadAnimation("resources/PlayerKuro/PlayerClear.fbx", mClearPlayerModel);
+	mClearPlayerAnimator = mEngine->CreateAnimator(mClearPlayerAnimation);
+
+	/*クリア用の墓石だけのモデル*/
+	mClearGraveModel = mEngine->LoadModel("resources/PlayerKuro/PlayerClear2.fbx");
+
+	/*シャベルと、持たせる右手のボーン*/
+	mShovelModel = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
+	mRightHandBoneIndex = mEngine->GetBoneIndex(mClearPlayerModel, "rightHand");
 
 	/*前のシーンのカメラのままにならないようにカメラを固定する*/
 	mEngine->GetCamera().SetCameraPos(mCameraPos);
@@ -82,6 +97,40 @@ void GameClear::Draw() {
 		{ 1,1,1,1 }
 	);
 
+	/*クリア用のプレイヤー*/
+	mEngine->DrawSkinnedModel(
+		mClearPlayerModel,
+		mClearPlayerAnimator,
+		mClearPlayerPos,
+		mClearPlayerRot,
+		{ 1.0f, 1.0f, 1.0f },
+		{ 1.0f, 1.0f, 1.0f, 1.0f }
+	);
+
+	/*右手のボーンに合わせてシャベルを持たせる*/
+	Matrix4x4 shovelMatrix = mEngine->GetSocketMatrix(
+		mRightHandBoneIndex, mClearPlayerAnimator,
+		mShovelHoldPos, mShovelHoldRot, mShovelHoldScale,
+		mClearPlayerPos, mClearPlayerRot, { 1.0f, 1.0f, 1.0f }
+	);
+	mEngine->DrawSocketModel(
+		mShovelModel,
+		shovelMatrix,
+		{ 1.0f, 1.0f, 1.0f, 1.0f }, -1
+	);
+
+	/*シャベルの持ち方調整用GUI*/
+	DrawShovelHoldGUI();
+
+	/*墓石（Blenderでプレイヤーと同じ場所に作ってある前提で、プレイヤーと同じ位置・向きに置く）*/
+	mEngine->DrawModel(
+		mClearGraveModel,
+		mClearPlayerPos,
+		mClearPlayerRot,
+		{ 1.0f, 1.0f, 1.0f },
+		{ 1.0f, 1.0f, 1.0f, 1.0f }
+	);
+
 	mEngine->DrawSprite(
 		mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,
 		{ 0.3f, 0.3f, 0.3f, mSelectAlpha },
@@ -98,6 +147,9 @@ void GameClear::Draw() {
 
 GameClear::~GameClear() {
 	delete mFade;
+
+	/*アニメーターのメモリを消す*/
+	mEngine->ReleaseAnimator(mClearPlayerAnimator);
 	gameClearUI = -1;
 }
 
@@ -183,4 +235,17 @@ void GameClear::UpdateGameClearUI() {
 		mAlphaSpeed *= -1;
 	}
 
+}
+
+void GameClear::DrawShovelHoldGUI() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("シャベルの持ち方（クリア）")) {
+
+		ImGui::TextDisabled("回転はラジアン");
+		ImGui::DragFloat3("位置", &mShovelHoldPos.x, 0.01f);
+		ImGui::DragFloat3("回転", &mShovelHoldRot.x, 0.01f);
+		ImGui::DragFloat3("スケール", &mShovelHoldScale.x, 0.01f, 0.01f, 10.0f);
+	}
+	ImGui::End();
+#endif
 }

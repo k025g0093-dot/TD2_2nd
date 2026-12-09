@@ -216,6 +216,14 @@ void GameScene::Update(float dt) {
 			}
 #endif // DEBUG
 
+			/*デバッグ用：F1キーでゲームクリアへ飛ぶ（提出前に消すこと）*/
+			if (mPhese == Phese::kMain &&
+				mEngine->GetInput().GetKeyDown(VK_F1)) {
+				isClear = true;
+				mFade->Start(Fade::Status::FadeOut, 1.0f);
+				mPhese = Phese::kFadeOut;
+			}
+
 			break;
 		case Phese::kFadeOut:
 
@@ -2034,7 +2042,6 @@ void GameScene::DrawAnimationLog() {
 	ImGui::End();
 #endif
 }
-
 
 
 
