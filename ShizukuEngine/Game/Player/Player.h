@@ -20,7 +20,10 @@ public:
 	void SetDodgeAnimation(int animation) { mDodgeAnimation = animation; }
 	void SetRunAnimation(int animation) { mRunAnimation = animation; }
 	void SetHealAnimation(int animation) { mHealAnimation = animation; }
-	void SetDeathAnimation(int animation) { mDeathAnimation = animation; }
+	void SetBuryAnimation(int animation) { mBuryAnimation = animation; }
+
+	/*死体を埋めたときに呼ぶ（埋めるモーションを流す）*/
+	void StartBury() { mBuryTimer = mBuryDuration; }
 
 	bool IsAttaking() const { return mIsAttacking; }
 
@@ -67,7 +70,7 @@ private:
 	int mDodgeAnimation = -1;
 	int mRunAnimation = -1;
 	int mHealAnimation = -1;
-	int mDeathAnimation = -1;
+	int mBuryAnimation = -1;
 
 	/*ソケット式*/
 	int mWaponModel = -1;
@@ -161,5 +164,9 @@ private:
 
 	/*今再生しているアニメーション*/
 	int mPlayingAnimation = -1;
+
+	/*埋めるモーションを流す時間*/
+	float mBuryDuration = 1.0f;
+	float mBuryTimer = 0.0f;
 };
 

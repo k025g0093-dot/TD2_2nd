@@ -13,6 +13,13 @@ void GameOver::Initialize(ShizukuEngine* engine) {
 	selectUi = mEngine->LoadTexture("resources/white1x1.png");
 	gameOverUI= mEngine->LoadTexture("resources/GameUI/GameOver.png");
 
+	/*敵の墓石を読み込む*/
+	mGraveModel = mEngine->LoadModel("resources/Gravestone/Gravestone.fbx");
+
+	/*前のシーンのカメラのままだと墓石が映らないので、墓石が見える位置に固定する*/
+	mEngine->GetCamera().SetCameraPos(mCameraPos);
+	mEngine->GetCamera().SetCameraRot(mCameraRot);
+
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
 	mFade->Start(Fade::Status::FadeIn, 1.0f);
@@ -54,6 +61,17 @@ void GameOver::Update(float dt) {
 void GameOver::Draw() {
 
 	mFade->Draw();
+
+	/*敵の墓石を並べる*/
+	for (int i = 0; i < kGraveCount; i++) {
+		mEngine->DrawModel(
+			mGraveModel,
+			mGravePositions[i],
+			{ 0.0f, mGraveRotY[i], 0.0f },
+			{ 1.0f, 1.0f, 1.0f },
+			{ 1.0f, 1.0f, 1.0f, 1.0f }
+		);
+	}
 
 	mEngine->DrawSprite(
 		mPauseCursorPos, 0, mPauseCursorScale.x, mPauseCursorScale.y,

@@ -56,6 +56,11 @@ void Player::Update(const PlayerCommand& cmd, float yaw, float dt) {
 		}
 	}
 
+	// 埋めるモーションの時間を減らす
+	if (mBuryTimer > 0.0f) {
+		mBuryTimer -= dt;
+	}
+
 	// HPが0なら操作しない
 	if (IsDead()) {
 		mAttackThisFrame = false;
@@ -272,9 +277,9 @@ void Player::Draw(ShizukuEngine* engine) {
 		isLoop = false;
 	}
 
-	/*死亡したときは倒れるモーションを最優先*/
-	if (IsDead()) {
-		nextAnimation = mDeathAnimation;
+	/*死体を埋めている間*/
+	if (mBuryTimer > 0.0f) {
+		nextAnimation = mBuryAnimation;
 		isLoop = false;
 	}
 

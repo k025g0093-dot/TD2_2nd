@@ -31,6 +31,24 @@ private:
 
 	//素材（モデルど）int型で指定
 
+	/*敵の墓石のモデル*/
+	int mGraveModel = -1;
+
+	/*墓石を置く位置（文字にかからないように画面の左右に置く）*/
+	static constexpr int kGraveCount = 4;
+	Vector3 mGravePositions[kGraveCount] = {
+		{ -7.0f, 0.0f, 2.0f },
+		{ -5.0f, 0.0f, 5.0f },
+		{  5.0f, 0.0f, 5.0f },
+		{  7.0f, 0.0f, 2.0f },
+	};
+	/*墓石の向き（少しずつ傾けて並べる）*/
+	float mGraveRotY[kGraveCount] = { 0.3f, -0.2f, 0.2f, -0.3f };
+
+	/*ゲームオーバー画面のカメラ*/
+	Vector3 mCameraPos = { 0.0f, 3.0f, -10.0f };
+	Vector3 mCameraRot = { 0.2f, 0.0f, 0.0f };
+
 
 	int selectUi = -1;
 	int gameOverUI = 0;

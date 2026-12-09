@@ -48,7 +48,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mPlayer.SetDodgeAnimation(playerDoged);
 	mPlayer.SetRunAnimation(playerRun);
 	mPlayer.SetHealAnimation(playerHealing);
-	mPlayer.SetDeathAnimation(playerFill);
+	mPlayer.SetBuryAnimation(playerFill);
 
 
 	/*武器などを持たせる時に使うもの*/
@@ -1536,6 +1536,9 @@ void GameScene::CollectCorpses() {
 
 	// 玉を追加
 	mOrbs.push_back(orb);
+
+	/*死体を埋めるモーションを流す*/
+	mPlayer.StartBury();
 
 	// 回収した死体を削除
 	mEnemies.erase(

@@ -47,7 +47,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	mPlayer.SetDodgeAnimation(playerDoged);
 	mPlayer.SetRunAnimation(playerRun);
 	mPlayer.SetHealAnimation(playerHealing);
-	mPlayer.SetDeathAnimation(playerFill);
+	mPlayer.SetBuryAnimation(playerFill);
 
 
 	/*武器などを持たせる時に使うもの*/
@@ -516,8 +516,9 @@ void Tutorial::Run(float dt) {
 
 void Tutorial::SpawnEnemy() {
 
-	/*敵を倒すチュートリアル以外は出現しないように*/
-	if (tutorialState != TutorialState::kAttackEnemy) {
+	/*敵を倒すチュートリアルと、玉の爆発チュートリアル以降だけ出現させる（爆発以降は無限に湧く）*/
+	if (tutorialState != TutorialState::kAttackEnemy &&
+		tutorialState < TutorialState::kObresBomoer) {
 		return;
 	}
 
@@ -1121,6 +1122,9 @@ void Tutorial::CollectCorpses() {
 
 	// 玉を追加
 	mOrbs.push_back(orb);
+
+	/*死体を埋めるモーションを流す*/
+	mPlayer.StartBury();
 
 	/*チュートリアル用：実際に玉を作れたときだけ進める*/
 	isCreateOrb = true;
