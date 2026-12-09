@@ -294,7 +294,7 @@ void GameScene::Draw() {
 			orb.position,
 			{ 0.0f, 0.0f, 0.0f },
 			{ orb.radius, orb.radius, orb.radius },
-			{ 0.6f, 0.2f, 1.0f, 1.0f }
+			{ 0.3f, 0.3f, 1.0f, 0.5f }
 		);
 	}
 
@@ -1102,7 +1102,7 @@ void GameScene::BossToPlayerCollision() {
 		if (radius > 0.0f &&
 			std::abs(distance - radius) <= hitWidth) {
 
-			mPlayer.TakeDamage(34);
+			mPlayer.TakeDamage(24);
 		}
 	}
 
