@@ -1584,7 +1584,7 @@ void Tutorial::UpdateTutorial() {
 		uiIndex = 5;
 		istutorialPheaseBossAttack = true;
 		if (isClear) {
-			mGaugeWidth += 10.0f;
+			mGaugeWidth += 5.0f;
 		}
 
 		if (mGaugeWidth >= mGaugeMax) {
