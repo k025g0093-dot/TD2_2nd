@@ -68,16 +68,19 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	rangedModel = mEngine->LoadSkinnedModel("resources/Enkyori/Enkyori.fbx");
 	rangedAnimation = mEngine->LoadAnimation("resources/Enkyori/Enkyori.fbx", rangedModel);
 	rangedAnimation = mEngine->CreateAnimator(rangedAnimation);
+	zakoCorpseModel = mEngine->LoadModel("resources/Zako/ZakoShitai.fbx");
 
 	// エリート敵
 	eliteModel = mEngine->LoadSkinnedModel("resources/Elite/Elite.fbx");
 	eliteAnimation = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
 	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
+	eliteCorpseModel = mEngine->LoadModel("resources/Elite/EliteShitai.fbx");
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
 	bossIdleAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossIdleAnimation);
+	rangedCorpseModel = mEngine->LoadModel("resources/Enkyori/EnkyoriShitai.fbx");
 
 	/*攻撃アニメーション*/
 	bossJanpingAttck = mEngine->LoadAnimation("resources/Boss/BossJanpingAttack.fbx", bossModel);
@@ -805,6 +808,16 @@ void GameScene::SpawnEnemy() {
 		type
 	);
 
+	// 敵の種類によって死体モデルを設定
+	if (type == Enemy::Type::kRanged) {
+
+		newEnemy.SetCorpseModel(rangedCorpseModel);
+	}
+	else {
+
+		newEnemy.SetCorpseModel(zakoCorpseModel);
+	}
+
 	// 遠距離敵だけ弾モデルを設定
 	if (type == Enemy::Type::kRanged) {
 
@@ -870,6 +883,9 @@ void GameScene::SpawnEliteEnemy() {
 			spawnPosition,
 			Enemy::Type::kElite
 		);
+
+		// エリート敵専用の死体モデル
+		elite.SetCorpseModel(eliteCorpseModel);
 
 		mEnemies.push_back(elite);
 	}
