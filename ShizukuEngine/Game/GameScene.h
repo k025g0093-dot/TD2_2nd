@@ -110,8 +110,12 @@ private:
 		float radius = 0.5f;
 		// ボスを追尾しているか
 		bool homing = false;
-		// 生成後、プレイヤーが一度玉から離れたか
-		bool canLaunch = false;
+		// 地面から上昇しているか
+		bool rising = true;
+		// 玉が到達する高さ
+		float targetHeight = 1.5f;
+		// 玉の上昇速度
+		float riseSpeed = 2.0f;
 		// 爆発までの残り時間
 		float lifeTimer = 10.0f;
 		// 爆発中かどうか

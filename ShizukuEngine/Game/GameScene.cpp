@@ -1453,17 +1453,26 @@ void GameScene::CollectCorpses() {
 	center.x /= static_cast<float>(corpseCount);
 	center.z /= static_cast<float>(corpseCount);
 
-	// 地面から浮かせる
-	center.y = 1.5f;
-
 	// 玉の生成
 	SoulOrb orb{};
+
+	// 玉は地面の下から出現
+	center.y = -0.5f;
 
 	orb.position = center;
 
 	// 玉に対応する墓の位置
 	orb.gravePosition = center;
 	orb.gravePosition.y = 0.0f;
+
+	// 地面から上昇する設定
+	orb.rising = true;
+
+	// 到達する高さ
+	orb.targetHeight = 1.5f;
+
+	// 上昇速度
+	orb.riseSpeed = 2.0f;
 
 	// 死体の数
 	orb.corpseCount = corpseCount;
@@ -1478,11 +1487,8 @@ void GameScene::CollectCorpses() {
 		maxRadius
 	);
 
-	// 最初は浮遊状態
+	// 上昇が完了するまでは発射しない
 	orb.homing = false;
-
-	// 生成直後は発射できない
-	orb.canLaunch = false;
 
 	// 玉を追加
 	mOrbs.push_back(orb);
@@ -1545,6 +1551,24 @@ void GameScene::UpdateOrbs(float dt) {
 		SoulOrb& orb = *it;
 
 		// ----------------------------------------
+		// 玉が地面から上昇する処理
+		// ----------------------------------------
+		if (orb.rising && !orb.exploding) {
+
+			// 少しずつ上昇する
+			orb.position.y += orb.riseSpeed * dt;
+
+			// 目標の高さに到達したら停止
+			if (orb.position.y >= orb.targetHeight) {
+
+				orb.position.y = orb.targetHeight;
+
+				// 上昇完了
+				orb.rising = false;
+			}
+		}
+
+		// ----------------------------------------
 		// 爆発中の処理
 		// ----------------------------------------
 		if (orb.exploding) {
@@ -1566,7 +1590,7 @@ void GameScene::UpdateOrbs(float dt) {
 		// ----------------------------------------
 		// 浮遊中の玉の寿命
 		// ----------------------------------------
-		if (!orb.homing) {
+		if (!orb.rising && !orb.homing) {
 
 			// 爆発までの時間を減らす
 			orb.lifeTimer -= dt;
@@ -1603,9 +1627,12 @@ void GameScene::UpdateOrbs(float dt) {
 		}
 
 		// ----------------------------------------
-		// 浮遊中の玉
+		// 玉の発射判定
 		// ----------------------------------------
-		if (!orb.homing &&
+		
+		// 上昇完了後だけ発射できる
+		if (!orb.rising &&
+			!orb.homing &&
 			!mPlayer.IsDead() &&
 			!mBoss.IsDead()) {
 
@@ -1613,26 +1640,18 @@ void GameScene::UpdateOrbs(float dt) {
 			float dx = playerPos.x - orb.position.x;
 			float dz = playerPos.z - orb.position.z;
 
-			// 接触判定の範囲
+			// 玉に触れる範囲
 			float touchRange = orb.radius + playerRadius;
 
-			// 玉に触れているか
-			bool isTouching = dx * dx + dz * dz <= touchRange * touchRange;
+			// プレイヤーが玉に触れているか
+			bool isTouching =
+				dx * dx + dz * dz <=
+				touchRange * touchRange;
 
-			// 生成直後、まだ発射できない場合
-			if (!orb.canLaunch) {
+			// 触れていればそのまま発射
+			if (isTouching) {
 
-				// 一度玉から離れたら発射可能
-				if (!isTouching) {
-					orb.canLaunch = true;
-				}
-			}
-			else {
-
-				// 再び玉に触れたら発射
-				if (isTouching) {
-					orb.homing = true;
-				}
+				orb.homing = true;
 			}
 		}
 
