@@ -163,11 +163,15 @@ private:
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
 
+	/*墓石のモデル*/
+	int mGraveModel = -1;
+
 	/*敵のアニメーションの番号（アニメーターは敵ごとに作る）*/
 	int enemyModel = -1;
 	int enemyIdle = -1;
 	int enemyRun = -1;
 	int enemyAttack = -1;
+	int enemyCorpseModel = -1;
 	int enemySkullModel = -1;
 	int mBoneRighitIndex = -1;
 
@@ -177,10 +181,12 @@ private:
 	int eliteIdle = -1;
 	int eliteRun = -1;
 	int eliteAttack = -1;
+	int eliteCorpseModel = -1;
 
 	int bossModel = -1;
 	int bossAnimation = -1;
 	int bossRun = -1;
+	int bossEat = -1;
 
 
 	/*ポーズ中の背景で使用するもの*/
@@ -258,6 +264,12 @@ private:
 	bool isActive = true;
 
 	bool isBoomber = false;
+
+	/*前のフレームで回避中だったか（回避を始めた瞬間だけ数えるため）*/
+	bool mPrevDodging = false;
+
+	/*死体を埋めて玉を作れたか*/
+	bool isCreateOrb = false;
 
 	bool isClear = false;
 	/*チュートリアルをすべてクリアしたか*/

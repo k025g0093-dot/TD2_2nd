@@ -120,6 +120,9 @@ public:
 	void SetRunAnimation(int animation) { mRunAnimation = animation; }
 	void SetAttackAnimation(int animation) { mAttackAnimation = animation; }
 
+	/*倒されたときに表示する死体のモデル*/
+	void SetCorpseModel(int model) { mCorpseModel = model; }
+
 	/*この敵が使っているアニメーター（削除するときに解放する）*/
 	int GetAnimator() const { return mAnimation; }
 
@@ -240,6 +243,9 @@ private:
 	int mIdleAnimation = -1;
 	int mRunAnimation = -1;
 	int mAttackAnimation = -1;
+
+	/*死体のモデル*/
+	int mCorpseModel = -1;
 
 	/*今再生しているアニメーション*/
 	int mPlayingAnimation = -1;

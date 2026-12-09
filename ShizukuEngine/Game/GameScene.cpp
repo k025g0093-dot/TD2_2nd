@@ -66,6 +66,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	enemyIdle = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemy);
 	enemyRun = mEngine->LoadAnimation("resources/Zako/ZakoRun.fbx", enemy);
 	enemyAttack = mEngine->LoadAnimation("resources/Zako/ZakoAttack.fbx", enemy);
+	enemyCorpseModel = mEngine->LoadModel("resources/Zako/ZakoShitai.fbx");
 
 	// 遠距離敵
 	rangedModel = mEngine->LoadSkinnedModel("resources/Enkyori/Enkyori.fbx");
@@ -82,10 +83,12 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	rangedRun = mEngine->LoadAnimation("resources/Enkyori/EnkyoriRun.fbx", rangedModel);
 	/*遠距離は専用の攻撃モーションがないのでエリートの攻撃モーションを使う*/
 	rangedAttack = mEngine->LoadAnimation("resources/Elite/EliteAttack.fbx", rangedModel);
+	rangedCorpseModel = mEngine->LoadModel("resources/Enkyori/EnkyoriShitai.fbx");
 
 	// エリート敵
 	eliteRun = mEngine->LoadAnimation("resources/Elite/EliteRun.fbx", eliteModel);
 	eliteAttack = mEngine->LoadAnimation("resources/Elite/EliteAttack.fbx", eliteModel);
+	eliteCorpseModel = mEngine->LoadModel("resources/Elite/EliteShitai.fbx");
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
@@ -810,6 +813,7 @@ void GameScene::SpawnEnemy() {
 	int useIdle = enemyIdle;
 	int useRun = enemyRun;
 	int useAttack = enemyAttack;
+	int useCorpseModel = enemyCorpseModel;
 
 	// 遠距離敵の場合は専用モデルに変更
 	if (type == Enemy::Type::kRanged) {
@@ -818,6 +822,7 @@ void GameScene::SpawnEnemy() {
 		useIdle = rangedIdle;
 		useRun = rangedRun;
 		useAttack = rangedAttack;
+		useCorpseModel = rangedCorpseModel;
 	}
 
 	/*敵ごとにアニメーターを作る*/
@@ -846,6 +851,9 @@ void GameScene::SpawnEnemy() {
 	newEnemy.SetIdleAnimation(useIdle);
 	newEnemy.SetRunAnimation(useRun);
 	newEnemy.SetAttackAnimation(useAttack);
+
+	/*倒されたときの死体のモデル*/
+	newEnemy.SetCorpseModel(useCorpseModel);
 
 	// 遠距離敵だけ弾モデルを設定
 	if (type == Enemy::Type::kRanged) {
@@ -922,6 +930,9 @@ void GameScene::SpawnEliteEnemy() {
 		elite.SetIdleAnimation(eliteIdle);
 		elite.SetRunAnimation(eliteRun);
 		elite.SetAttackAnimation(eliteAttack);
+
+		/*倒されたときの死体のモデル*/
+		elite.SetCorpseModel(eliteCorpseModel);
 
 		mEnemies.push_back(elite);
 	}

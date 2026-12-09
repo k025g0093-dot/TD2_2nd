@@ -35,6 +35,8 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
 
+	mGraveModel = mEngine->LoadModel("resources/Gravestone/Gravestone.fbx");
+
 	mEnemyBulletModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
 
 	mPlayer.Initialize(player, playerIdol, weapon, Vector3{ 0.0f,0.0f,0.0f });
@@ -63,6 +65,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	enemyIdle = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemyModel);
 	enemyRun = mEngine->LoadAnimation("resources/Zako/ZakoRun.fbx", enemyModel);
 	enemyAttack = mEngine->LoadAnimation("resources/Zako/ZakoAttack.fbx", enemyModel);
+	enemyCorpseModel = mEngine->LoadModel("resources/Zako/ZakoShitai.fbx");
 
 	enemySkullModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
 
@@ -71,17 +74,20 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	eliteIdle = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
 	eliteRun = mEngine->LoadAnimation("resources/Elite/EliteRun.fbx", eliteModel);
 	eliteAttack = mEngine->LoadAnimation("resources/Elite/EliteAttack.fbx", eliteModel);
+	eliteCorpseModel = mEngine->LoadModel("resources/Elite/EliteShitai.fbx");
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
 	bossAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossAnimation);
 	bossRun = mEngine->LoadAnimation("resources/Boss/BossRun.fbx", bossModel);
+	bossEat = mEngine->LoadAnimation("resources/Boss/BossEat.fbx", bossModel);
 
 
 	/*チュートリアルのフラグをボス側にセット*/
 	mBoss.SetFlagIsTutorial(true);
 	mBoss.SetRunAnimation(bossRun);
+	mBoss.SetEatAnimation(bossEat);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
@@ -238,7 +244,20 @@ void Tutorial::Draw() {
 	/*武器の持ち方調整用GUI*/
 	DrawHoldGUI();
 	DrawAnimationLog();
+	// 玉と墓の描画
 	for (const SoulOrb& orb : mOrbs) {
+
+		// まだ発射されていない玉だけ墓を描画
+		if (!orb.homing && !orb.exploding) {
+
+			mEngine->DrawModel(
+				mGraveModel,
+				orb.gravePosition,
+				{ 0.0f, 0.0f, 0.0f },
+				{ 1.0f, 1.0f, 1.0f },
+				{ 1.0f, 1.0f, 1.0f, 1.0f }
+			);
+		}
 
 		mEngine->DrawSphere(
 			orb.position,
@@ -404,7 +423,10 @@ void Tutorial::Run(float dt) {
 		);
 
 		// ボスが生きている場合だけ更新
-		if (!mBoss.IsDead()) {
+		// 死体を食べるチュートリアルまでは動かさない
+		// （死体を食べている間はUpdateBossCorpseBehaviorの中で更新するので、ここで更新すると2回進んでしまう）
+		if (!mBoss.IsDead() &&
+			tutorialState > TutorialState::kBossEat) {
 
 			mBoss.Update(mPlayer.GetPosition(), dt);
 
@@ -547,6 +569,9 @@ void Tutorial::SpawnEnemy() {
 	newEnemy.SetRunAnimation(enemyRun);
 	newEnemy.SetAttackAnimation(enemyAttack);
 
+	/*倒されたときの死体のモデル*/
+	newEnemy.SetCorpseModel(enemyCorpseModel);
+
 	if (type == Enemy::Type::kRanged) {
 		newEnemy.SetBulletModel(mEnemyBulletModel);
 
@@ -623,6 +648,9 @@ void Tutorial::SpawnEliteEnemy() {
 		elite.SetIdleAnimation(eliteIdle);
 		elite.SetRunAnimation(eliteRun);
 		elite.SetAttackAnimation(eliteAttack);
+
+		/*倒されたときの死体のモデル*/
+		elite.SetCorpseModel(eliteCorpseModel);
 
 		mEnemies.push_back(elite);
 	}
@@ -1068,6 +1096,10 @@ void Tutorial::CollectCorpses() {
 
 	orb.position = center;
 
+	// 玉に対応する墓の位置
+	orb.gravePosition = center;
+	orb.gravePosition.y = 0.0f;
+
 	// 死体の数
 	orb.corpseCount = corpseCount;
 
@@ -1089,6 +1121,9 @@ void Tutorial::CollectCorpses() {
 
 	// 玉を追加
 	mOrbs.push_back(orb);
+
+	/*チュートリアル用：実際に玉を作れたときだけ進める*/
+	isCreateOrb = true;
 
 	// 回収した死体を削除
 	mEnemies.erase(
@@ -1227,7 +1262,6 @@ void Tutorial::UpdateOrbs(float dt) {
 			bool isTouching = dx * dx + dz * dz <= touchRange * touchRange;
 
 			// 生成直後、まだ発射できない場合
-			if (isBoomber) {
 				if (tutorialState == Tutorial::TutorialState::kAttackBoss) {
 					if (!orb.canLaunch) {
 
@@ -1243,7 +1277,6 @@ void Tutorial::UpdateOrbs(float dt) {
 						}
 					}
 				}
-			}
 		}
 
 		// 触れていない玉はその場に浮く
@@ -1500,10 +1533,13 @@ void Tutorial::UpdateTutorial() {
 
 		/*回避のゲージUI表示*/
 
-		if (cmd.isDodge) {
+		/*ボタンを押している間ずっと数えないように、回避を始めた瞬間だけ数える*/
+		bool isDodging = mPlayer.IsDodging();
+		if (isDodging && !mPrevDodging) {
 			mDodgingCount++;
-			mGaugeWidth += 40;
+			mGaugeWidth = mGaugeMax * static_cast<float>(mDodgingCount) / 3.0f;
 		}
+		mPrevDodging = isDodging;
 		if (mDodgingCount >= 3) {
 			/*TODO成功時の音声再生*/
 			mGaugeWidth = mGaugeMax;
@@ -1627,8 +1663,8 @@ void Tutorial::UpdateTutorial() {
 	{
 		uiIndex = 7;
 
-		/*オーブを作成する*/
-		if (isCollectPressed) {
+		/*オーブを作成する（LBを押しただけではなく、玉ができたときだけ進める）*/
+		if (isCreateOrb) {
 			isClear = true;
 		}
 
@@ -1644,6 +1680,8 @@ void Tutorial::UpdateTutorial() {
 			mGaugeDistance = 0.0f;
 			mGaugeWidth = 0.0f;
 			isClear = false;
+			/*これより前に爆発していた分で次のチュートリアルが進まないようにリセット*/
+			isBoomber = false;
 		}
 	}
 

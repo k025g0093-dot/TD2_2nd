@@ -169,11 +169,13 @@ private:
 	int enemyIdle = -1;
 	int enemyRun = -1;
 	int enemyAttack = -1;
+	int enemyCorpseModel = -1;
 
 	int rangedModel = -1;
 	int rangedIdle = -1;
 	int rangedRun = -1;
 	int rangedAttack = -1;
+	int rangedCorpseModel = -1;
 
 	int mEnemyBulletModel = -1;
 
@@ -181,6 +183,7 @@ private:
 	int eliteIdle = -1;
 	int eliteRun = -1;
 	int eliteAttack = -1;
+	int eliteCorpseModel = -1;
 
 	int bossModel = -1;
 	int bossAnimation = -1;

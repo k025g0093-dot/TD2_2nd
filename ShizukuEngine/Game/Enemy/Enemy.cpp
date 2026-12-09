@@ -477,15 +477,30 @@ void Enemy::Draw(ShizukuEngine* engine) {
 		mPlayingAnimation = nextAnimation;
 	}
 
-	// 敵のモデルを描画
-	engine->DrawSkinnedModel(
-		mModel,
-		mAnimation,
-		drawPosition,
-		drawRotation,
-		{ 1.0f, 1.0f, 1.0f },
-		color
-	);
+	/*死体のモデルがある場合は倒されたら死体のモデルに切り替える*/
+	if (IsDead() && mCorpseModel >= 0) {
+
+		// 死体のモデルは最初から倒れているので、横に倒さず地面に置く
+		engine->DrawModel(
+			mCorpseModel,
+			mPosition,
+			{ 0.0f, mRotationY, 0.0f },
+			{ 1.0f, 1.0f, 1.0f },
+			color
+		);
+	}
+	else {
+
+		// 敵のモデルを描画
+		engine->DrawSkinnedModel(
+			mModel,
+			mAnimation,
+			drawPosition,
+			drawRotation,
+			{ 1.0f, 1.0f, 1.0f },
+			color
+		);
+	}
 
 	if (!IsDead()) {
 		engine->DrawSocketModel(

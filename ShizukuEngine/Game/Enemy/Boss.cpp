@@ -108,9 +108,24 @@ void Boss::LookAtPlayer(const Vector3& playerPosition) {
 void Boss::Update(const Vector3& playerPosition, float dt) {
 
 	if (isTutorial) {
-		TutorialMove(playerPosition, dt);
-		MoveToCorpse(dt);
-		EatCorpse(dt);
+
+		/*今の状態の処理だけを行う（全部を毎フレーム呼ぶと食事タイマーがリセットされ続けて食べ終わらない）*/
+		switch (mState) {
+
+		case State::kMoveToCorpse:
+			MoveToCorpse(dt);
+			break;
+
+		case State::kEatCorpse:
+			EatCorpse(dt);
+			break;
+
+		default:
+			// 食べ終わった後などはプレイヤーを追いかける状態に戻す
+			mState = State::kMove;
+			TutorialMove(playerPosition, dt);
+			break;
+		}
 		return;
 	}
 
