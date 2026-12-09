@@ -157,22 +157,30 @@ private:
 	int playerDoged = -1;
 	int playerRun = -1;
 	int playerHealing = -1;
+	int playerFill = -1;
 	
 	int mGraveModel = -1;
 
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
 
+	/*敵のアニメーションの番号（アニメーターは敵ごとに作る）*/
 	int enemy = -1;
-	int enemyAnimation = -1;
+	int enemyIdle = -1;
+	int enemyRun = -1;
+	int enemyAttack = -1;
 
 	int rangedModel = -1;
-	int rangedAnimation = -1;
+	int rangedIdle = -1;
+	int rangedRun = -1;
+	int rangedAttack = -1;
 
 	int mEnemyBulletModel = -1;
 
 	int eliteModel = -1;
-	int eliteAnimation = -1;
+	int eliteIdle = -1;
+	int eliteRun = -1;
+	int eliteAttack = -1;
 
 	int bossModel = -1;
 	int bossAnimation = -1;
@@ -183,6 +191,8 @@ private:
 	int bossSweepAttack = -1;
 	int bossDashAttack = -1;
 	int bossShockWaveAttack = -1;
+	int bossRun = -1;
+	int bossEat = -1;
 	/*ボス周辺のモデル*/
 	int bossBarria = -1;
 

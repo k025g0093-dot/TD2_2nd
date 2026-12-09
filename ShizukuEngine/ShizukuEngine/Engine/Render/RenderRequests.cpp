@@ -302,7 +302,8 @@ void RenderRequests::Render3DTarget(
 				next.renderOrder != head.renderOrder ||
 				next.blendMode != head.blendMode ||
 				next.isParticle != head.isParticle ||
-				next.isSkinnedModel != head.isSkinnedModel
+				next.isSkinnedModel != head.isSkinnedModel ||
+				next.boneSlot != head.boneSlot
 				) {
 				break;
 			}

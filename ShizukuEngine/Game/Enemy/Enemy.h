@@ -115,6 +115,14 @@ public:
 	void SetSocktMatrix(Matrix4x4 mat) { mWeaponMatrix = mat; }
 	void SetBulletModel(int model) { mBulletModel = model; }
 
+	/*アニメーションの種類に応じたセッター*/
+	void SetIdleAnimation(int animation) { mIdleAnimation = animation; }
+	void SetRunAnimation(int animation) { mRunAnimation = animation; }
+	void SetAttackAnimation(int animation) { mAttackAnimation = animation; }
+
+	/*この敵が使っているアニメーター（削除するときに解放する）*/
+	int GetAnimator() const { return mAnimation; }
+
 	bool GetCorrosoin()const { return corrosion; }
 
 	// 死体モデルを設定
@@ -228,4 +236,19 @@ private:
 
 	// 死体専用モデル
 	int mCorpseModel = -1;
+	/*アニメーションの番号*/
+	int mIdleAnimation = -1;
+	int mRunAnimation = -1;
+	int mAttackAnimation = -1;
+
+	/*今再生しているアニメーション*/
+	int mPlayingAnimation = -1;
+
+	/*このフレームで移動したか*/
+	bool mIsMoving = false;
+
+	/*攻撃した後に攻撃モーションを見せる時間*/
+	float mAttackMotionTime = 0.6f;
+	float mAttackMotionTimer = 0.0f;
+
 };

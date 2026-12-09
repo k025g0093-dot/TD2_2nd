@@ -156,8 +156,17 @@ public:
     void SetDashAttackAnimation(int animation) {
         mDashAttack = animation;
     }
+
     void SetBossShockwaveAttackAnimation(int animation) {
         mBossShockwaveAttack = animation;
+    }
+
+    void SetRunAnimation(int animation) {
+        mBossRun = animation;
+    }
+
+    void SetEatAnimation(int animation) {
+        mBossEat = animation;
     }
 
     void SetBarriaModel(int model) {
@@ -231,6 +240,8 @@ private:
     int mSweepingAttack = -1;
     int mDashAttack = -1;
     int mBossShockwaveAttack = -1;
+    int mBossRun = -1;
+    int mBossEat = -1;
 
     /*ボス周辺のモデル*/
     int bossBarria = -1;

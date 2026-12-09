@@ -20,6 +20,7 @@ public:
 	void SetDodgeAnimation(int animation) { mDodgeAnimation = animation; }
 	void SetRunAnimation(int animation) { mRunAnimation = animation; }
 	void SetHealAnimation(int animation) { mHealAnimation = animation; }
+	void SetDeathAnimation(int animation) { mDeathAnimation = animation; }
 
 	bool IsAttaking() const { return mIsAttacking; }
 
@@ -66,6 +67,7 @@ private:
 	int mDodgeAnimation = -1;
 	int mRunAnimation = -1;
 	int mHealAnimation = -1;
+	int mDeathAnimation = -1;
 
 	/*ソケット式*/
 	int mWaponModel = -1;

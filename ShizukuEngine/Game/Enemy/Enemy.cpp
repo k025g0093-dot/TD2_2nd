@@ -31,6 +31,11 @@ void Enemy::Initialize(
 	mMeleeWaitTimer = 0.0f;
 	mIsPreparingMelee = false;
 
+	// アニメーションの状態を初期化
+	mPlayingAnimation = -1;
+	mIsMoving = false;
+	mAttackMotionTimer = 0.0f;
+
 	// 敵の種類で移動速度を変更
 	if (mType == Type::kChase) {
 
@@ -66,6 +71,14 @@ void Enemy::Update(const Vector3& playerPosition, float dt) {
 		InvincibilityTimer -= dt;
 	}
 
+	// 攻撃モーションの表示時間を減らす
+	if (mAttackMotionTimer > 0.0f) {
+		mAttackMotionTimer -= dt;
+	}
+
+	// 移動したかを調べるために更新前の位置を保存
+	Vector3 prevPosition = mPosition;
+
 	switch (mType) {
 
 		// 近距離型
@@ -86,6 +99,11 @@ void Enemy::Update(const Vector3& playerPosition, float dt) {
 		UpdateChase(playerPosition, dt);
 		break;
 	}
+
+	// 位置が変わっていれば移動中
+	float movedX = mPosition.x - prevPosition.x;
+	float movedZ = mPosition.z - prevPosition.z;
+	mIsMoving = (movedX * movedX + movedZ * movedZ) > 0.000001f;
 
 	UpdateBullets(dt);
 }
@@ -170,6 +188,9 @@ void Enemy::UpdateChase(
 
 				// 次の攻撃までのクールタイム
 				mMeleeAttackTimer = mMeleeAttackInterval;
+
+				// 攻撃後もしばらく攻撃モーションを見せる
+				mAttackMotionTimer = mAttackMotionTime;
 			}
 		}
 		// 攻撃準備を開始
@@ -258,6 +279,9 @@ void Enemy::UpdateRanged(
 
 		// 固定した目標位置へ発射
 		Shot(mShotTargetPosition);
+
+		// 撃った後もしばらく攻撃モーションを見せる
+		mAttackMotionTimer = mAttackMotionTime;
 
 		// 予測線を消す
 		mIsShotWarning = false;
@@ -425,7 +449,35 @@ void Enemy::Draw(ShizukuEngine* engine) {
 		}
 	}
 
-	// 生きている敵のモデルを描画
+	int nextAnimation = mIdleAnimation;
+	bool isLoop = true;
+
+	if (!IsDead()) {
+
+		/*移動中*/
+		if (mIsMoving) {
+			nextAnimation = mRunAnimation;
+			isLoop = true;
+		}
+
+		/*攻撃準備中（遠距離は予測線表示中）と攻撃した直後*/
+		if ((mIsPreparingMelee || mIsShotWarning || mAttackMotionTimer > 0.0f) && mAttackAnimation >= 0) {
+			nextAnimation = mAttackAnimation;
+			isLoop = false;
+		}
+	}
+
+	/*流したいものが今と違うときだけ切り替える*/
+	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {
+		engine->ChangeAnimation(
+			mAnimation,
+			nextAnimation,
+			isLoop
+		);
+		mPlayingAnimation = nextAnimation;
+	}
+
+	// 敵のモデルを描画
 	engine->DrawSkinnedModel(
 		mModel,
 		mAnimation,

@@ -158,22 +158,30 @@ private:
 	int playerDoged = -1;
 	int playerRun = -1;
 	int playerHealing = -1;
+	int playerFill = -1;
 
 	int weapon = -1;
 	int mRighitHandBoneIndex = -1;
 
+	/*敵のアニメーションの番号（アニメーターは敵ごとに作る）*/
 	int enemyModel = -1;
-	int enemyAnimation = -1;
+	int enemyIdle = -1;
+	int enemyRun = -1;
+	int enemyAttack = -1;
 	int enemySkullModel = -1;
 	int mBoneRighitIndex = -1;
 
 	int mEnemyBulletModel = -1;
 
 	int eliteModel = -1;
-	int eliteAnimation = -1;
+	int eliteIdle = -1;
+	int eliteRun = -1;
+	int eliteAttack = -1;
 
 	int bossModel = -1;
 	int bossAnimation = -1;
+	int bossRun = -1;
+
 
 	/*ポーズ中の背景で使用するもの*/
 	int poseUI = -1;

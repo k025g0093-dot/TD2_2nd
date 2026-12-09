@@ -30,6 +30,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	playerDoged = mEngine->LoadAnimation("resources/PlayerKuro/PlayerDoged.fbx", player);
 	playerRun = mEngine->LoadAnimation("resources/PlayerKuro/PlayerRun.fbx", player);
 	playerHealing = mEngine->LoadAnimation("resources/PlayerKuro/PlayerHeal.fbx", player);
+	playerFill = mEngine->LoadAnimation("resources/PlayerKuro/PlayerFill.fbx", player);
 
 
 	weapon = mEngine->LoadModel("resources/Shovel/Shovel.fbx");
@@ -44,6 +45,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	mPlayer.SetDodgeAnimation(playerDoged);
 	mPlayer.SetRunAnimation(playerRun);
 	mPlayer.SetHealAnimation(playerHealing);
+	mPlayer.SetDeathAnimation(playerFill);
 
 
 	/*武器などを持たせる時に使うもの*/
@@ -58,27 +60,35 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 
 	// 敵
 	enemyModel = mEngine->LoadSkinnedModel("resources/Zako/Zako.fbx");
-	enemyAnimation = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemyModel);
-	enemyAnimation = mEngine->CreateAnimator(enemyAnimation);
+	enemyIdle = mEngine->LoadAnimation("resources/Zako/Zako.fbx", enemyModel);
+	enemyRun = mEngine->LoadAnimation("resources/Zako/ZakoRun.fbx", enemyModel);
+	enemyAttack = mEngine->LoadAnimation("resources/Zako/ZakoAttack.fbx", enemyModel);
 
 	enemySkullModel = mEngine->LoadModel("resources/Skull/Skull.fbx");
 
 	// エリート敵
 	eliteModel = mEngine->LoadSkinnedModel("resources/Elite/Elite.fbx");
-	eliteAnimation = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
-	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
+	eliteIdle = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
+	eliteRun = mEngine->LoadAnimation("resources/Elite/EliteRun.fbx", eliteModel);
+	eliteAttack = mEngine->LoadAnimation("resources/Elite/EliteAttack.fbx", eliteModel);
 
 	// ボス
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
 	bossAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossAnimation);
+	bossRun = mEngine->LoadAnimation("resources/Boss/BossRun.fbx", bossModel);
+
 
 	/*チュートリアルのフラグをボス側にセット*/
 	mBoss.SetFlagIsTutorial(true);
+	mBoss.SetRunAnimation(bossRun);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 
-	// ザコ敵の初期化
+	// ザコ敵の初期化（残っている敵のアニメーターを解放してから消す）
+	for (const Enemy& enemy : mEnemies) {
+		mEngine->ReleaseAnimator(enemy.GetAnimator());
+	}
 	mEnemies.clear();
 
 	mOrbs.clear();
@@ -322,8 +332,10 @@ Tutorial::~Tutorial() {
 
 	/*アニメーターのメモリを消す*/
 	mEngine->ReleaseAnimator(playerIdol);
-	mEngine->ReleaseAnimator(enemyAnimation);
-	mEngine->ReleaseAnimator(eliteAnimation);
+	/*敵ごとに作ったアニメーターを解放*/
+	for (const Enemy& enemy : mEnemies) {
+		mEngine->ReleaseAnimator(enemy.GetAnimator());
+	}
 	mEngine->ReleaseAnimator(bossAnimation);
 
 }
@@ -444,7 +456,7 @@ void Tutorial::Run(float dt) {
 
 				if (enemy.GetType() == Enemy::Type::kRanged) {
 					mEnemySocketMatrix = mEngine->GetSocketMatrix(
-						mBoneRighitIndex, enemyAnimation,
+						mBoneRighitIndex, enemy.GetAnimator(),
 						mEnemtHoldPos,
 						mEnemylHoldRot,
 						mEnemylHoldScale,
@@ -517,21 +529,30 @@ void Tutorial::SpawnEnemy() {
 		type = Enemy::Type::kRanged;
 	}
 
+	/*敵ごとにアニメーターを作る*/
+	int enemyAnimator = mEngine->CreateAnimator(enemyIdle);
+
 	// ザコ敵生成
 	Enemy newEnemy;
 
 	newEnemy.Initialize(
 		enemyModel,
-		enemyAnimation,
+		enemyAnimator,
 		spawnPosition,
 		type
 	);
 
+	/*アニメーションの種類に応じてセッターでアニメーションを取得（遠距離も同じ攻撃モーション）*/
+	newEnemy.SetIdleAnimation(enemyIdle);
+	newEnemy.SetRunAnimation(enemyRun);
+	newEnemy.SetAttackAnimation(enemyAttack);
+
 	if (type == Enemy::Type::kRanged) {
 		newEnemy.SetBulletModel(mEnemyBulletModel);
-	}
 
-	newEnemy.SetWaeponModel(enemySkullModel);
+		/*手に持つドクロは遠距離だけ（近距離はソケット行列を更新しないので原点に描かれてしまう）*/
+		newEnemy.SetWaeponModel(enemySkullModel);
+	}
 
 	if (type == Enemy::Type::kRanged) {
 		mBoneRighitIndex = mEngine->GetBoneIndex(enemyModel, "RightWrist");
@@ -585,15 +606,23 @@ void Tutorial::SpawnEliteEnemy() {
 
 		spawnPosition.y = 0.0f;
 
+		/*敵ごとにアニメーターを作る*/
+		int eliteAnimator = mEngine->CreateAnimator(eliteIdle);
+
 		// エリート敵生成
 		Enemy elite;
 
 		elite.Initialize(
 			eliteModel,
-			eliteAnimation,
+			eliteAnimator,
 			spawnPosition,
 			Enemy::Type::kElite
 		);
+
+		/*アニメーションの種類に応じてセッターでアニメーションを取得*/
+		elite.SetIdleAnimation(eliteIdle);
+		elite.SetRunAnimation(eliteRun);
+		elite.SetAttackAnimation(eliteAttack);
 
 		mEnemies.push_back(elite);
 	}
@@ -1083,7 +1112,14 @@ void Tutorial::CollectCorpses() {
 				);
 
 				// 半径10以内の死体だけ削除
-				return distance <= collectRange;
+				bool isRemove = distance <= collectRange;
+
+				// 削除する敵のアニメーターを解放
+				if (isRemove) {
+					mEngine->ReleaseAnimator(enemy.GetAnimator());
+				}
+
+				return isRemove;
 			}
 		),
 		mEnemies.end()
@@ -1801,7 +1837,8 @@ void Tutorial::UpdateBossCorpseBehavior(float dt) {
 
 		if (it != mEnemies.end()) {
 			isClear = true;
-			// 食べた死体を削除
+			// 食べた死体のアニメーターを解放してから削除
+			mEngine->ReleaseAnimator(it->GetAnimator());
 			mEnemies.erase(it);
 
 			// HPを5回復
