@@ -91,14 +91,26 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	tutorial4 = mEngine->LoadTexture("resources/GameUI/Tutorial4.png");
 	tutorial5 = mEngine->LoadTexture("resources/GameUI/Tutorial5.png");
 	tutorial6 = mEngine->LoadTexture("resources/GameUI/Tutorial6.png");
+	tutorial7 = mEngine->LoadTexture("resources/GameUI/Tutorial7.png");
+	tutorial8 = mEngine->LoadTexture("resources/GameUI/Tutorial8.png");
+	tutorial9 = mEngine->LoadTexture("resources/GameUI/Tutorial9.png");
+	tutorial10 = mEngine->LoadTexture("resources/GameUI/Tutorial10.png");
+	tutorial11 = mEngine->LoadTexture("resources/GameUI/Tutorial11.png");
+	tutorial12 = mEngine->LoadTexture("resources/GameUI/Tutorial12.png");
 
 	tutorialUI = {
 		tutorial1,
 		tutorial2,
-		tutorial3 ,
-		tutorial4 ,
-		tutorial5 ,
-		tutorial6
+		tutorial3,
+		tutorial4,
+		tutorial5,
+		tutorial6,
+		tutorial7,
+		tutorial8,
+		tutorial9,
+		tutorial10,
+		tutorial11,
+		tutorial12
 	};
 
 	tutorialGaugeUI = mEngine->LoadTexture("resources/white1x1.png");
@@ -142,8 +154,7 @@ void Tutorial::Update(float dt) {
 			mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
 			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 		);
-	}
-	else {
+	} else {
 		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
 			mRighitHandBoneIndex, playerIdol,
 			mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
@@ -345,8 +356,7 @@ void Tutorial::Run(float dt) {
 				mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
 				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
 			);
-		}
-		else {
+		} else {
 			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
 				mRighitHandBoneIndex, playerIdol,
 				mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
@@ -428,8 +438,7 @@ void Tutorial::Run(float dt) {
 
 				}
 
-			}
-			else {
+			} else {
 				// 死体は腐敗時間を更新
 				enemy.UpdateCorpse(dt);
 			}
@@ -445,8 +454,7 @@ void Tutorial::Run(float dt) {
 		if (collectPressed && !mPlayer.IsDead()) {
 			CollectCorpses();
 		}
-	}
-	else {
+	} else {
 		UpdatePoseMode();
 	}
 
@@ -1144,8 +1152,7 @@ void Tutorial::UpdateOrbs(float dt) {
 						if (!isTouching) {
 							orb.canLaunch = true;
 						}
-					}
-					else {
+					} else {
 
 						// 再び玉に触れたら発射
 						if (isTouching) {
@@ -1224,8 +1231,7 @@ void Tutorial::UpdateOrbs(float dt) {
 
 			// 命中した玉を削除
 			it = mOrbs.erase(it);
-		}
-		else {
+		} else {
 
 			++it;
 		}
@@ -1265,13 +1271,11 @@ void Tutorial::UpdatePoseMode() {
 			mSelectAlpha = 0.5f;
 			mPauseCursorScale = { 300,100 };
 			mPauseCursorPos.y = 215;
-		}
-		else if (mSelectIndex == 1) {
+		} else if (mSelectIndex == 1) {
 			mSelectAlpha = 0.5f;
 			mPauseCursorScale = { 250, 100 };
 			mPauseCursorPos.y = 330;
-		}
-		else if (mSelectIndex == 2) {
+		} else if (mSelectIndex == 2) {
 			mSelectAlpha = 0.5f;
 			mPauseCursorScale = { 250, 100 };
 			mPauseCursorPos.y = 430;
@@ -1304,8 +1308,7 @@ void Tutorial::UpdatePoseMode() {
 	mSelectAlpha -= mAlphaSpeed;
 	if (mSelectAlpha < 0.2f) {
 		mAlphaSpeed *= -1;
-	}
-	else if (mSelectAlpha > 0.8f) {
+	} else if (mSelectAlpha > 0.8f) {
 		mAlphaSpeed *= -1;
 	}
 
@@ -1353,6 +1356,7 @@ void Tutorial::UpdateTutorial() {
 	switch (tutorialState)
 	{
 	case Tutorial::TutorialState::kMove:
+		/*移動チュートリアル*/
 	{
 		/*移動操作のUI表示*/
 		uiIndex = 0;
@@ -1373,7 +1377,7 @@ void Tutorial::UpdateTutorial() {
 	}
 	break;
 	case Tutorial::TutorialState::kCamereaMovement:
-
+		/*カメラ操作チュートリアル*/
 	{
 		uiIndex = 1;
 
@@ -1395,7 +1399,7 @@ void Tutorial::UpdateTutorial() {
 
 	break;
 	case Tutorial::TutorialState::kAvoidance:
-
+		/*回避チュートリアル*/
 	{
 		uiIndex = 2;
 
@@ -1418,32 +1422,35 @@ void Tutorial::UpdateTutorial() {
 
 	case Tutorial::TutorialState::kRecovery:
 		/*回復チュートリアル*/
+	{
+		uiIndex = 3;
 
-	if(mPlayer.GetHealCount()>=3&&
-		mPlayer.GetHP()>=mPlayer.GetMaxHP()
-		){
-		mPlayer.SetHP(60);
-	}
+		if (mPlayer.GetHealCount() >= 3 &&
+			mPlayer.GetHP() >= mPlayer.GetMaxHP()
+			) {
+			mPlayer.SetHP(60);
+		}
 
-	if (mPlayer.GetHealCount() <= 2) {
-		mDodgingCount++;
-		mGaugeWidth += 4;
-	}
-	if (mGaugeWidth >= mGaugeMax) {
+		if (mPlayer.GetHealCount() <= 2) {
+			mDodgingCount++;
+			mGaugeWidth += 4;
+		}
+		if (mGaugeWidth >= mGaugeMax) {
 
-		/*TODO成功時の音声再生*/
-		mGaugeWidth = mGaugeMax;
-		tutorialState = TutorialState::kAttackEnemy;
-		mGaugeDistance = 0.0f;
-		mGaugeWidth = 0.0f;
+			/*TODO成功時の音声再生*/
+			mGaugeWidth = mGaugeMax;
+			tutorialState = TutorialState::kAttackEnemy;
+			mGaugeDistance = 0.0f;
+			mGaugeWidth = 0.0f;
+		}
 	}
 
 	break;
 
 	case Tutorial::TutorialState::kAttackEnemy:
-
+		/*攻撃チュートリアル*/
 	{
-		uiIndex = 3;
+		uiIndex = 4;
 
 		mKillEnemyCount = 0;
 
@@ -1468,6 +1475,9 @@ void Tutorial::UpdateTutorial() {
 	break;
 
 	case TutorialState::kCorrosion:
+		/*腐敗チュートリアル*/
+	{
+		uiIndex = 5;
 		for (Enemy& enemy : mEnemies) {
 			if (enemy.GetCorrosoin()) {
 				mDodgingCount++;
@@ -1483,12 +1493,14 @@ void Tutorial::UpdateTutorial() {
 				mGaugeWidth = 0.0f;
 			}
 		}
-		break;
+	}
+
+	break;
 
 	case TutorialState::kAttackEliteEnemy:
-
+		/*精鋭チュートリアル*/
 	{
-		uiIndex = 3;
+		uiIndex = 6;
 		if (isActive) {
 			SpawnEliteEnemy();
 			isActive = false;
@@ -1516,9 +1528,9 @@ void Tutorial::UpdateTutorial() {
 	break;
 
 	case Tutorial::TutorialState::kCreatObres:
-
+		/*埋葬チュートリアル*/
 	{
-		uiIndex = 4;
+		uiIndex = 7;
 
 		/*オーブを作成する*/
 		if (isCollectPressed) {
@@ -1543,6 +1555,10 @@ void Tutorial::UpdateTutorial() {
 	break;
 
 	case Tutorial::TutorialState::kObresBomoer:
+		/*玉の爆発チュートリアル*/
+	{
+		uiIndex = 8;
+
 		if (isBoomber) {
 			mGaugeWidth += 4;
 		}
@@ -1556,9 +1572,13 @@ void Tutorial::UpdateTutorial() {
 			mGaugeWidth = 0.0f;
 			isClear = false;
 		}
-		break;
+	}
+	break;
 
 	case Tutorial::TutorialState::kBossEat:
+		/*死体食べチュートリアル*/
+	{
+		uiIndex = 9;
 
 		mBoss.CanSeekCorpse();
 		UpdateBossCorpseBehavior(mDt);
@@ -1576,12 +1596,14 @@ void Tutorial::UpdateTutorial() {
 			mGaugeWidth = 0.0f;
 			isClear = false;
 		}
+	}
 
-		break;
+	break;
 
 	case Tutorial::TutorialState::kAttackBoss:
+		/*玉攻撃チュートリアル*/
 	{
-		uiIndex = 5;
+		uiIndex = 10;
 		istutorialPheaseBossAttack = true;
 		if (isClear) {
 			mGaugeWidth += 5.0f;
@@ -1598,12 +1620,17 @@ void Tutorial::UpdateTutorial() {
 
 		}
 	}
+
 	break;
+
 	case TutorialState::kClear:
 		/*クリアして少しの余裕を持たしてゲームシーンへ*/
+	{
+		uiIndex = 11;
 
 		isAllClear = true;
-		break;
+	}
+	break;
 
 	default:
 		break;

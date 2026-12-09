@@ -185,13 +185,19 @@ private:
 
 	/*チュートリアルUI*/
 
-	std::array<int, 6> tutorialUI = { 0 };
+	std::array<int, 12> tutorialUI = { 0 };
 	int tutorial1 = -1;
 	int tutorial2 = -1;
 	int tutorial3 = -1;
 	int tutorial4 = -1;
 	int tutorial5 = -1;
 	int tutorial6 = -1;
+	int tutorial7 = -1;
+	int tutorial8 = -1;
+	int tutorial9 = -1;
+	int tutorial10 = -1;
+	int tutorial11 = -1;
+	int tutorial12 = -1;
 
 	int uiIndex = 0;
 
