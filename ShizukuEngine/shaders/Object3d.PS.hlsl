@@ -78,7 +78,7 @@ PixelShaderOutput main(VertexShaderOutput input)
     if (gMaterial.enableLighting != 0)
     {
         float3 toEye = normalize(gCamera.worldPosition - input.worldPosition);
-        float4 baseColor = gMaterial.color * textureColor; // ← float4のまま計算する（rgbを取り出さない）
+        float4 baseColor = gMaterial.color * textureColor * input.color;; // ← float4のまま計算する（rgbを取り出さない）
 
         float4 finalColor = float4(0.0f, 0.0f, 0.0f, 0.0f); // ← float4で初期化
 
