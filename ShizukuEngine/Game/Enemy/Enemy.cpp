@@ -416,18 +416,21 @@ void Enemy::Draw(ShizukuEngine* engine) {
 		// 死体の高さを調整
 		drawPosition.y = 0.0f;
 
-		// 腐敗状態によって色を変更
 		switch (mCorpseState) {
 
+			// 腐敗していない：モデル本来の色
 		case CorpseState::kFresh:
+			color = { 1.0f, 1.0f, 1.0f, 1.0f };
 			break;
 
+			// 腐りかけ：紫色
 		case CorpseState::kDecaying:
-			color = { 0.65f, 0.55f, 0.25f, 1.0f };
+			color = { 0.5f, 0.2f, 0.7f, 1.0f };
 			break;
 
+			// 完全に腐った：黒色
 		case CorpseState::kRotten:
-			color = { 0.25f, 0.40f, 0.20f, 1.0f };
+			color = { 0.1f, 0.1f, 0.1f, 1.0f };
 			break;
 
 		default:

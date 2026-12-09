@@ -824,7 +824,7 @@ void Boss::Draw(ShizukuEngine* engine) {
 		mPosition,
 		{ 0.0f, mRotationY, 0.0f },
 		mScale,
-		{ 1.0f, 1.0f, 1.0f, 1.0f }
+		{ 1.0f, 0.0f, 0.0f, 1.0f }
 	);
 
 
