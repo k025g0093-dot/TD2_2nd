@@ -205,13 +205,6 @@ private:
 	int poseBackground = -1;
 	int poseSelectUI = -1;
 
-	// 近距離敵の死体モデル
-	int zakoCorpseModel = -1;
-	// エリート敵の死体モデル
-	int eliteCorpseModel = -1;
-	// 遠距離敵の死体モデル
-	int rangedCorpseModel = -1;
-
 	//ゲームの状態
 	bool isFinished = false;
 	bool isClear = false;
