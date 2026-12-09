@@ -174,6 +174,8 @@ private:
 
 	int bossModel = -1;
 	int bossAnimation = -1;
+	int bossRun = -1;
+
 
 	/*ポーズ中の背景で使用するもの*/
 	int poseUI = -1;

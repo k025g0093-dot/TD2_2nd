@@ -72,9 +72,12 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
 	bossAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossAnimation);
+	bossRun = mEngine->LoadAnimation("resources/Boss/BossRun.fbx", bossModel);
+
 
 	/*チュートリアルのフラグをボス側にセット*/
 	mBoss.SetFlagIsTutorial(true);
+	mBoss.SetRunAnimation(bossRun);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
 

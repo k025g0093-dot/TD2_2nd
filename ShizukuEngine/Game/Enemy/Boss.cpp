@@ -771,6 +771,12 @@ void Boss::Draw(ShizukuEngine* engine) {
 		isLoop = false;
 	}
 
+	if (mState == State::kMove ||
+		mState == State::kMoveToCorpse) {
+		nextAnimation = mBossRun;
+		isLoop = true;
+	}
+
 	/*流したいものが今と違うときだけ切り替える*/
 	if (nextAnimation >= 0 && nextAnimation != mPlayingAnimation) {
 		engine->ChangeAnimation(

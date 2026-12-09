@@ -84,7 +84,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	bossSweepAttack = mEngine->LoadAnimation("resources/Boss/BossSweepingAttack.fbx", bossModel);
 	bossDashAttack = mEngine->LoadAnimation("resources/Boss/BossDashModel.fbx", bossModel);
 	bossShockWaveAttack = mEngine->LoadAnimation("resources/Boss/BossShockwaveAttack.fbx", bossModel);
-
+	bossRun=mEngine->LoadAnimation("resources/Boss/BossRun.fbx", bossModel);
 	/*ボス周辺モデル*/
 	bossBarria = mEngine->LoadModel("resources/Barrier/Barrier.fbx");
 
@@ -95,6 +95,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mBoss.SetSweepingAttackAnimation(bossSweepAttack);
 	mBoss.SetDashAttackAnimation(bossDashAttack);
 	mBoss.SetBossShockwaveAttackAnimation(bossShockWaveAttack);
+	mBoss.SetRunAnimation(bossRun);
 	/*モデルのセッター*/
 	mBoss.SetBarriaModel(bossBarria);
 
@@ -2025,7 +2026,7 @@ void GameScene::UpdateBossIntro() {
 	}
 	break;
 	case GameScene::kEnd:
-		mCinemaBarHeight--;
+		mCinemaBarHeight-=2;
 		if (mCinemaBarHeight <= 0) {
 			mCinemaBarHeight = 0;
 		}

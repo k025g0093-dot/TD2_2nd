@@ -183,6 +183,7 @@ private:
 	int bossSweepAttack = -1;
 	int bossDashAttack = -1;
 	int bossShockWaveAttack = -1;
+	int bossRun = -1;
 	/*ボス周辺のモデル*/
 	int bossBarria = -1;
 
