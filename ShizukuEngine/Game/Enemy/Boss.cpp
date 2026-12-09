@@ -780,7 +780,16 @@ void Boss::Draw(ShizukuEngine* engine) {
 		);
 		mPlayingAnimation = nextAnimation;
 	}
-
+	if (mShieldHP >= 0) {
+		engine->DrawModel(
+			bossBarria,
+			mPosition,
+			{ 0,mRotationY,0 },
+			{ 1,1,1 },
+			{ 1,1,1,0.2f },
+			false
+		);
+	}
 	// ボス本体
 	engine->DrawSkinnedModel(
 		mModel,
@@ -790,6 +799,8 @@ void Boss::Draw(ShizukuEngine* engine) {
 		mScale,
 		{ 1.0f, 1.0f, 1.0f, 1.0f }
 	);
+
+
 }
 
 void Boss::TakeDamage(int damage, bool ignoreInvincible) {

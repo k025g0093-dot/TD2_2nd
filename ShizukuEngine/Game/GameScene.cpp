@@ -85,13 +85,18 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	bossDashAttack = mEngine->LoadAnimation("resources/Boss/BossDashModel.fbx", bossModel);
 	bossShockWaveAttack = mEngine->LoadAnimation("resources/Boss/BossShockwaveAttack.fbx", bossModel);
 
+	/*ボス周辺モデル*/
+	bossBarria = mEngine->LoadModel("resources/Barrier/Barrier.fbx");
+
+
 	/*アニメーションのセッター*/
 	mBoss.SetJanpingAttackAnimation(bossJanpingAttck);
 	mBoss.SetIdolAnimation(bossIdleAnimation);
 	mBoss.SetSweepingAttackAnimation(bossSweepAttack);
 	mBoss.SetDashAttackAnimation(bossDashAttack);
 	mBoss.SetBossShockwaveAttackAnimation(bossShockWaveAttack);
-
+	/*モデルのセッター*/
+	mBoss.SetBarriaModel(bossBarria);
 
 	mBoss.Initialize(bossModel, bossAnimation, { 0.0f, -5.0f, 5.0f });
 

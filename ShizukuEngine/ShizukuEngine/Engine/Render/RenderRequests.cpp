@@ -159,7 +159,7 @@ void RenderRequests::Render3DTarget(
 			//ブレンドモードごとにまとめる
 			if (a.blendMode != b.blendMode)return a.blendMode < b.blendMode;
 			//バッチ化処理
-			if (a.model != b.model)return a.model < b.model;
+			//if (a.model != b.model)return a.model < b.model;
 			if (a.textureIndex != b.textureIndex)return a.textureIndex < b.textureIndex;
 
 

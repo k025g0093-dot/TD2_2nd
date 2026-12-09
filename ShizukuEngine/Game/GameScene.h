@@ -179,6 +179,9 @@ private:
 	int bossSweepAttack = -1;
 	int bossDashAttack = -1;
 	int bossShockWaveAttack = -1;
+	/*ボス周辺のモデル*/
+	int bossBarria = -1;
+
 
 	/*ポーズ中の背景で使用するもの*/
 	int poseUI = -1;

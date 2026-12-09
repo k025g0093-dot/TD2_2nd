@@ -160,6 +160,10 @@ public:
         mBossShockwaveAttack = animation;
     }
 
+    void SetBarriaModel(int model) {
+        bossBarria = model;
+    }
+
 private:
 
     // 通常移動
@@ -227,6 +231,9 @@ private:
     int mSweepingAttack = -1;
     int mDashAttack = -1;
     int mBossShockwaveAttack = -1;
+
+    /*ボス周辺のモデル*/
+    int bossBarria = -1;
 
     Vector3 mPosition{};
     Vector3 mChargeDirection{};
