@@ -1,4 +1,5 @@
 #include "Tutorial.h"
+#include "../ShizukuEngine/Engine/Sound/AudioManager.h"
 
 #include <cmath>
 #include <cstdio>
@@ -11,9 +12,13 @@
 void Tutorial::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
 
+	AudioManager::GetInstance().Initialize();
+
+	AudioManager::GetInstance().PlayBGM(
+		AudioManager::BGM::kTutorial
+	);
+
 	//モデル読み込み
-
-
 	field = mEngine->LoadModel("resources/Jimen/Jimen.fbx");
 	mSkyDomeDarkModel = mEngine->LoadModel("resources/SkyDomeDark/SkyDomeDark.fbx");
 
@@ -138,12 +143,7 @@ void Tutorial::Initialize(ShizukuEngine* engine) {
 
 void Tutorial::Update(float dt) {
 
-	// 仮
-	if (mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_Y)) {
-		isTutorialEnd = true;
-		mFade->Start(Fade::Status::FadeOut, 1.0f);
-		mPhese = Phese::kFadeOut;
-	}
+	AudioManager::GetInstance().Update();
 
 	mFade->Update();
 
@@ -347,7 +347,27 @@ void Tutorial::Run(float dt) {
 			mFollowCamera.UpdateRotate(cmd.aim)
 		);
 
+		// 更新前の回避状態を保存
+		bool wasDodging = mPlayer.IsDodging();
+
+		// プレイヤー更新
 		mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
+
+		// 攻撃した瞬間
+		if (mPlayer.IsAttackThisFrame()) {
+
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kAttack
+			);
+		}
+
+		// 回避を開始した瞬間
+		if (!wasDodging && mPlayer.IsDodging()) {
+
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kDodge
+			);
+		}
 
 		/*ソケットの更新処理*/
 		if (!mPlayer.IsAttaking()) {
@@ -913,8 +933,30 @@ void Tutorial::PlayerAttackCollision() {
 		enemyObb.size = { 2.0f,2.0f,2.0f };
 
 		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
+			// ダメージを与える前のHP
+			int oldHP = enemy.GetHP();
+
+			// ダメージ処理
 			enemy.TakeDamage(attackDamage);
 
+			// HPが実際に減った場合だけ音を鳴らす
+			if (enemy.GetHP() < oldHP) {
+
+				if (enemy.IsDead()) {
+
+					// 敵を倒した音
+					AudioManager::GetInstance().PlaySE(
+						AudioManager::SE::kEnemyDead
+					);
+				}
+				else {
+
+					// 敵の被ダメ音
+					AudioManager::GetInstance().PlaySE(
+						AudioManager::SE::kEnemyDamage
+					);
+				}
+			}
 
 			break;
 		}
@@ -979,6 +1021,11 @@ void Tutorial::CollectCorpses() {
 	if (corpseCount == 0) {
 		return;
 	}
+
+	// 埋める音
+	AudioManager::GetInstance().PlaySE(
+		AudioManager::SE::kBury
+	);
 
 	// 玉の出現位置
 	center.x /= static_cast<float>(corpseCount);
@@ -1250,7 +1297,10 @@ void Tutorial::UpdatePoseMode() {
 			nextIndex = mMaxSelectIndex;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 	if (mEngine->GetInput().GetKeyDown('S')
@@ -1261,7 +1311,10 @@ void Tutorial::UpdatePoseMode() {
 			nextIndex = 0;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 
@@ -1285,6 +1338,12 @@ void Tutorial::UpdatePoseMode() {
 	/*ポーズ中に選択したものでどのシーンにとぶか*/
 	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
 		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+
+		// 決定音
+		AudioManager::GetInstance().PlaySE(
+			AudioManager::SE::kDecide
+		);
+
 		switch (mSelectIndex)
 		{
 		case 0:

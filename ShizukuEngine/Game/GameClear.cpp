@@ -1,7 +1,14 @@
 #include "GameClear.h"
+#include "../ShizukuEngine/Engine/Sound/AudioManager.h"
 
 void GameClear::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
+
+	AudioManager::GetInstance().Initialize();
+
+	AudioManager::GetInstance().PlayBGM(
+		AudioManager::BGM::kClear
+	);
 
 	selectUI = mEngine->LoadTexture("resources/white1x1.png");
 	gameClearUI = mEngine->LoadTexture("resources/GameUI/GameClear.png");
@@ -13,6 +20,8 @@ void GameClear::Initialize(ShizukuEngine* engine) {
 }
 
 void GameClear::Update(float dt) {
+
+	AudioManager::GetInstance().Update();
 
 	mFade->Update();
 
@@ -77,7 +86,10 @@ void GameClear::UpdateGameClearUI() {
 			nextIndex = mMaxSelectIndex;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 	if (mEngine->GetInput().GetKeyDown('S')
@@ -88,7 +100,10 @@ void GameClear::UpdateGameClearUI() {
 			nextIndex = 0;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 
@@ -110,6 +125,12 @@ void GameClear::UpdateGameClearUI() {
 	/*ポーズ中に選択したものでどのシーンにとぶか*/
 	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
 		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+
+		// 決定音
+		AudioManager::GetInstance().PlaySE(
+			AudioManager::SE::kDecide
+		);
+
 		switch (mSelectIndex)
 		{
 		case 0:

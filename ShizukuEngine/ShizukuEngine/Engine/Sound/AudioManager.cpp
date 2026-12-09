@@ -1,6 +1,14 @@
 #include "AudioManager.h"
 
 #include <fstream>
+#include <algorithm>
+
+AudioManager& AudioManager::GetInstance() {
+
+    static AudioManager instance;
+
+    return instance;
+}
 
 AudioManager::~AudioManager() {
 
@@ -8,7 +16,103 @@ AudioManager::~AudioManager() {
 }
 
 void AudioManager::Initialize() {
-	// ここにBGM・SEの登録処理を追加する
+
+    // すでに初期化済みなら何もしない
+    if (mInitialized) {
+        return;
+    }
+
+    mInitialized = true;
+
+    // BGM個別音量
+    SetBGMVolume(BGM::kTitle, 0.2f);
+    SetBGMVolume(BGM::kTutorial, 0.7f);
+    SetBGMVolume(BGM::kGame, 0.2f);
+    SetBGMVolume(BGM::kClear, 0.7f);
+    SetBGMVolume(BGM::kGameOver, 0.7f);
+
+    // SE個別音量
+    SetSEVolume(SE::kSelect, 0.5f);
+    SetSEVolume(SE::kDecide, 0.5f);
+    SetSEVolume(SE::kAttack, 0.8f);
+    SetSEVolume(SE::kMove, 0.2f);
+    SetSEVolume(SE::kDodge, 0.7f);
+    SetSEVolume(SE::kEnemyDamage, 0.8f);
+    SetSEVolume(SE::kEnemyDead, 0.8f);
+    SetSEVolume(SE::kBury, 0.6f);
+    SetSEVolume(SE::kBarrierBreak, 1.0f);
+
+    // BGM登録
+    RegisterBGM(
+        BGM::kTitle,
+        "resources/Sound/BGM/Title.mp3"
+    );
+
+    RegisterBGM(
+        BGM::kTutorial,
+        "resources/Sound/BGM/Tutorial.mp3"
+    );
+
+    RegisterBGM(
+        BGM::kGame,
+        "resources/Sound/BGM/Game.mp3"
+    );
+
+    RegisterBGM(
+        BGM::kClear,
+        "resources/Sound/BGM/Clear.mp3"
+    );
+
+    RegisterBGM(
+        BGM::kGameOver,
+        "resources/Sound/BGM/GameOver.mp3"
+    );
+
+    // SE登録
+    RegisterSE(
+        SE::kSelect,
+        "resources/Sound/SE/Select.wav"
+    );
+
+    RegisterSE(
+        SE::kDecide,
+        "resources/Sound/SE/Decide.wav"
+    );
+
+    RegisterSE(
+        SE::kAttack,
+        "resources/Sound/SE/Attack.mp3"
+    );
+
+    RegisterSE(
+        SE::kMove,
+        "resources/Sound/SE/Move.mp3"
+    );
+
+    RegisterSE(
+        SE::kDodge,
+        "resources/Sound/SE/Dodge.mp3"
+    );
+
+    RegisterSE(
+        SE::kEnemyDamage,
+        "resources/Sound/SE/EnemyDamage.mp3"
+    );
+
+    RegisterSE(
+        SE::kEnemyDead,
+        "resources/Sound/SE/EnemyDead.mp3"
+    );
+
+    RegisterSE(
+        SE::kBury,
+        "resources/Sound/SE/Bury.mp3"
+    );
+
+    RegisterSE(
+        SE::kBarrierBreak,
+        "resources/Sound/SE/BarrierBreak.mp3"
+    );
 }
 
 void AudioManager::RegisterBGM(
@@ -114,6 +218,9 @@ void AudioManager::PlayBGM(BGM bgm) {
     // 前のBGMを停止
     StopBGM();
 
+    // このBGMの音量を設定
+    mSound.SetBGMVolume(mBGMVolumes[index]);
+
     // 新しいBGMをループ再生
     mSound.PlayBGM(mBGMs[index]);
 
@@ -152,7 +259,10 @@ void AudioManager::PlaySE(SE se) {
     }
 
     // SE再生
-    mSound.PlaySE(mSEs[index]);
+    mSound.PlaySE(
+        mSEs[index],
+        mSEVolumes[index]
+    );
 }
 
 void AudioManager::SetBGMVolume(float volume) {
@@ -204,4 +314,61 @@ void AudioManager::Finalize() {
             mSELoaded[i] = false;
         }
     }
+}
+
+void AudioManager::SetBGMVolume(
+    BGM bgm,
+    float volume) {
+
+    size_t index = static_cast<size_t>(bgm);
+
+    if (index >= kBGMCount) {
+        return;
+    }
+
+    mBGMVolumes[index] = std::clamp(
+        volume, 0.0f, 1.0f
+    );
+
+    // 現在再生中のBGMならすぐに反映
+    if (mCurrentBGM == static_cast<int>(index)) {
+        mSound.SetBGMVolume(mBGMVolumes[index]);
+    }
+}
+
+void AudioManager::SetSEVolume(
+    SE se,
+    float volume) {
+
+    size_t index = static_cast<size_t>(se);
+
+    if (index >= kSECount) {
+        return;
+    }
+
+    mSEVolumes[index] = std::clamp(
+        volume, 0.0f, 1.0f
+    );
+}
+
+void AudioManager::StartMoveSE() {
+
+    const size_t index =
+        static_cast<size_t>(SE::kMove);
+
+    // 音が登録されていなければ何もしない
+    if (!mSELoaded[index]) {
+        return;
+    }
+
+    // 移動音を再生
+    mSound.PlayMoveLoop(
+        mSEs[index],
+        0.5f
+    );
+}
+
+void AudioManager::StopMoveSE() {
+
+    mSound.StopMoveLoop();
 }

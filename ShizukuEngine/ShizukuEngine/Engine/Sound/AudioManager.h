@@ -40,7 +40,8 @@ public:
 
 public:
 
-    AudioManager() = default;
+    static AudioManager& GetInstance();
+
     ~AudioManager();
 
     // 初期化（BGM・SEの読み込み）
@@ -83,6 +84,18 @@ public:
     // 音データを解放
     void Finalize();
 
+    // BGM個別音量
+    void SetBGMVolume(BGM bgm, float volume);
+
+    // SE個別音量
+    void SetSEVolume(SE se, float volume);
+
+    // 移動音のループ開始
+    void StartMoveSE();
+
+    // 移動音の停止
+    void StopMoveSE();
+
 private:
 
     // BGMの数
@@ -108,4 +121,16 @@ private:
 
     // 現在再生中のBGM
     int mCurrentBGM = -1;
+
+    // 1回だけ初期化するためのフラグ
+    bool mInitialized = false;
+
+    // 外部から直接生成できないようにする
+    AudioManager() = default;
+
+    // BGMごとの音量
+    std::array<float, kBGMCount> mBGMVolumes{};
+
+    // SEごとの音量
+    std::array<float, kSECount> mSEVolumes{};
 };
