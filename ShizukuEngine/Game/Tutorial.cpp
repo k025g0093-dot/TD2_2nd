@@ -1433,7 +1433,7 @@ void Tutorial::UpdateTutorial() {
 
 		if (mPlayer.GetHealCount() <= 2) {
 			mDodgingCount++;
-			mGaugeWidth += 4;
+			mGaugeWidth++;
 		}
 		if (mGaugeWidth >= mGaugeMax) {
 
@@ -1481,7 +1481,7 @@ void Tutorial::UpdateTutorial() {
 		for (Enemy& enemy : mEnemies) {
 			if (enemy.GetCorrosoin()) {
 				mDodgingCount++;
-				mGaugeWidth += 4;
+				mGaugeWidth +=0.5f;
 			}
 
 			if (mGaugeWidth >= mGaugeMax) {
@@ -1538,7 +1538,7 @@ void Tutorial::UpdateTutorial() {
 		}
 
 		if (isClear) {
-			mGaugeWidth += 4.0f;
+			mGaugeWidth ++;
 		}
 
 		if (mGaugeWidth >= mGaugeMax) {
@@ -1560,7 +1560,7 @@ void Tutorial::UpdateTutorial() {
 		uiIndex = 8;
 
 		if (isBoomber) {
-			mGaugeWidth += 4;
+			mGaugeWidth++;
 		}
 
 		if (mGaugeWidth >= mGaugeMax) {
@@ -1584,7 +1584,7 @@ void Tutorial::UpdateTutorial() {
 		UpdateBossCorpseBehavior(mDt);
 
 		if (isClear) {
-			mGaugeWidth += 4;
+			mGaugeWidth++;
 		}
 
 		if (mGaugeWidth >= mGaugeMax) {
@@ -1606,7 +1606,7 @@ void Tutorial::UpdateTutorial() {
 		uiIndex = 10;
 		istutorialPheaseBossAttack = true;
 		if (isClear) {
-			mGaugeWidth += 4;
+			mGaugeWidth++;
 		}
 
 		if (mGaugeWidth >= mGaugeMax) {
