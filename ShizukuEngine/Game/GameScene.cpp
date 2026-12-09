@@ -69,14 +69,21 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 
 	// 遠距離敵
 	rangedModel = mEngine->LoadSkinnedModel("resources/Enkyori/Enkyori.fbx");
-	rangedIdle = mEngine->LoadAnimation("resources/Enkyori/Enkyori.fbx", rangedModel);
+	rangedAnimation = mEngine->LoadAnimation("resources/Enkyori/Enkyori.fbx", rangedModel);
+	rangedAnimation = mEngine->CreateAnimator(rangedAnimation);
+	zakoCorpseModel = mEngine->LoadModel("resources/Zako/ZakoShitai.fbx");
+
+	// エリート敵
+	eliteModel = mEngine->LoadSkinnedModel("resources/Elite/Elite.fbx");
+	eliteAnimation = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
+	eliteAnimation = mEngine->CreateAnimator(eliteAnimation);
+	eliteCorpseModel = mEngine->LoadModel("resources/Elite/EliteShitai.fbx");
+
 	rangedRun = mEngine->LoadAnimation("resources/Enkyori/EnkyoriRun.fbx", rangedModel);
 	/*遠距離は専用の攻撃モーションがないのでエリートの攻撃モーションを使う*/
 	rangedAttack = mEngine->LoadAnimation("resources/Elite/EliteAttack.fbx", rangedModel);
 
 	// エリート敵
-	eliteModel = mEngine->LoadSkinnedModel("resources/Elite/Elite.fbx");
-	eliteIdle = mEngine->LoadAnimation("resources/Elite/Elite.fbx", eliteModel);
 	eliteRun = mEngine->LoadAnimation("resources/Elite/EliteRun.fbx", eliteModel);
 	eliteAttack = mEngine->LoadAnimation("resources/Elite/EliteAttack.fbx", eliteModel);
 
@@ -84,6 +91,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
 	bossIdleAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossIdleAnimation);
+	rangedCorpseModel = mEngine->LoadModel("resources/Enkyori/EnkyoriShitai.fbx");
 
 	/*攻撃アニメーション*/
 	bossJanpingAttck = mEngine->LoadAnimation("resources/Boss/BossJanpingAttack.fbx", bossModel);
@@ -825,6 +833,15 @@ void GameScene::SpawnEnemy() {
 		type
 	);
 
+	// 敵の種類によって死体モデルを設定
+	if (type == Enemy::Type::kRanged) {
+
+		newEnemy.SetCorpseModel(rangedCorpseModel);
+	}
+	else {
+
+		newEnemy.SetCorpseModel(zakoCorpseModel);
+	}
 	/*アニメーションの種類に応じてセッターでアニメーションを取得*/
 	newEnemy.SetIdleAnimation(useIdle);
 	newEnemy.SetRunAnimation(useRun);
@@ -899,6 +916,8 @@ void GameScene::SpawnEliteEnemy() {
 			Enemy::Type::kElite
 		);
 
+		// エリート敵専用の死体モデル
+		elite.SetCorpseModel(eliteCorpseModel);
 		/*アニメーションの種類に応じてセッターでアニメーションを取得*/
 		elite.SetIdleAnimation(eliteIdle);
 		elite.SetRunAnimation(eliteRun);

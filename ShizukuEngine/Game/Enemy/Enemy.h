@@ -125,6 +125,11 @@ public:
 
 	bool GetCorrosoin()const { return corrosion; }
 
+	// 死体モデルを設定
+	void SetCorpseModel(int model) {
+		mCorpseModel = model;
+	}
+
 private:
 
 	// 近距離型・エリート型
@@ -229,6 +234,8 @@ private:
 
 	bool corrosion = false;
 
+	// 死体専用モデル
+	int mCorpseModel = -1;
 	/*アニメーションの番号*/
 	int mIdleAnimation = -1;
 	int mRunAnimation = -1;

@@ -413,29 +413,39 @@ void Enemy::Draw(ShizukuEngine* engine) {
 	// 死亡した場合
 	if (IsDead()) {
 
-		// X軸を90度回転させて横に倒す
-		drawRotation.x = 3.14159265f / 2.0f;
-
-		// 地面に近づける
-		drawPosition.y = 0.3f;
+		// 死体の高さを調整
+		drawPosition.y = 0.0f;
 
 		// 腐敗状態によって色を変更
 		switch (mCorpseState) {
+
 		case CorpseState::kFresh:
 			break;
 
 		case CorpseState::kDecaying:
-			// 腐りかけ：黄土色
 			color = { 0.65f, 0.55f, 0.25f, 1.0f };
 			break;
 
 		case CorpseState::kRotten:
-			// 腐っている：暗い緑色
 			color = { 0.25f, 0.40f, 0.20f, 1.0f };
 			break;
 
 		default:
 			break;
+		}
+
+		// 死体モデルが設定されていれば描画
+		if (mCorpseModel >= 0) {
+
+			engine->DrawModel(
+				mCorpseModel,
+				drawPosition,
+				drawRotation,
+				{ 1.0f, 1.0f, 1.0f },
+				color
+			);
+
+			return;
 		}
 	}
 
