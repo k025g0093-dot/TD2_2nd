@@ -209,8 +209,8 @@ private:
 
 	/*ソケット式ワールドマトリックス*/
 
-	Vector3 mIdolHoldPos = { -0.110, 0.10f, 0.03f };
-	Vector3 mIdolHoldRot = { -0.120f, -1.570f, -1.540 };
+	Vector3 mIdolHoldPos = { -0.03f, -0.020f, 0.03f };
+	Vector3 mIdolHoldRot = { -0.120f, -1.8f,  0.27f };
 	Vector3 mIdolHoldScale = { 1.0f, 1.0f, 1.0f };
 
 	Vector3 mAttackHoldPos = { 0, 0, 0 };

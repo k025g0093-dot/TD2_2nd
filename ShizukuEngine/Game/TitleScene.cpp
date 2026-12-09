@@ -10,9 +10,8 @@ void TitleScene::Initialize(ShizukuEngine* engine) {
 	mSelectUI = mEngine->LoadTexture("resources/white1x1.png");
 	mTitleUI = mEngine->LoadTexture("resources/GameUI/TitleUi.png");
 	mTutorialClearTitle = mEngine->LoadTexture("resources/GameUI/TutorialClealTitleUi.png");
-}
 
-void TitleScene::Update(float dt) {
+
 	std::ifstream outputTutorialData("resources/tutorialData.csv");
 	std::string line;
 
@@ -32,6 +31,11 @@ void TitleScene::Update(float dt) {
 	else {
 		std::cerr << "ファイルが存在しません" << std::endl;
 	}
+
+}
+
+void TitleScene::Update(float dt) {
+
 
 	mFade->Update();
 

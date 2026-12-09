@@ -131,6 +131,8 @@ public:
         return mTutorialHp < 0;
     }
 
+    void SetPosition(Vector3 pos) { mPosition = pos; }
+
     /*各アニメーションのセッター*/
 
     void SetFlagIsTutorial(bool flag) {

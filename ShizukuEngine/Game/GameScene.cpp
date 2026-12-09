@@ -20,7 +20,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	playerIdol = mEngine->LoadAnimation("resources/PlayerKuro/PlayerIdle.fbx", player);
 	playerIdol = mEngine->CreateAnimator(playerIdol);
 	playerAttack = mEngine->LoadAnimation("resources/PlayerKuro/PlayerAttack.fbx", player);
-	playerDoged=mEngine->LoadAnimation("resources/PlayerKuro/PlayerDoged.fbx", player);
+	playerDoged = mEngine->LoadAnimation("resources/PlayerKuro/PlayerDoged.fbx", player);
 	playerRun = mEngine->LoadAnimation("resources/PlayerKuro/PlayerRun.fbx", player);
 	playerHealing = mEngine->LoadAnimation("resources/PlayerKuro/PlayerHeal.fbx", player);
 
@@ -71,12 +71,12 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	bossModel = mEngine->LoadSkinnedModel("resources/Boss/Boss.fbx");
 	bossIdleAnimation = mEngine->LoadAnimation("resources/Boss/Boss.fbx", bossModel);
 	bossAnimation = mEngine->CreateAnimator(bossIdleAnimation);
-	
+
 	/*攻撃アニメーション*/
 	bossJanpingAttck = mEngine->LoadAnimation("resources/Boss/BossJanpingAttack.fbx", bossModel);
-	bossSweepAttack = mEngine->LoadAnimation("resources/Boss/BossSweepingAttack.fbx",bossModel);
-	bossDashAttack = mEngine->LoadAnimation("resources/Boss/BossDashModel.fbx",bossModel);
-	bossShockWaveAttack = mEngine->LoadAnimation("resources/Boss/BossShockwaveAttack.fbx",bossModel);
+	bossSweepAttack = mEngine->LoadAnimation("resources/Boss/BossSweepingAttack.fbx", bossModel);
+	bossDashAttack = mEngine->LoadAnimation("resources/Boss/BossDashModel.fbx", bossModel);
+	bossShockWaveAttack = mEngine->LoadAnimation("resources/Boss/BossShockwaveAttack.fbx", bossModel);
 
 	/*アニメーションのセッター*/
 	mBoss.SetJanpingAttackAnimation(bossJanpingAttck);
@@ -86,7 +86,7 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 	mBoss.SetBossShockwaveAttackAnimation(bossShockWaveAttack);
 
 
-	mBoss.Initialize(bossModel, bossAnimation, { 5.0f, 0.0f, 5.0f });
+	mBoss.Initialize(bossModel, bossAnimation, { 0.0f, -5.0f, 5.0f });
 
 	// ザコ敵の初期化
 	mEnemies.clear();
@@ -122,76 +122,81 @@ void GameScene::Update(float dt) {
 
 	mFade->Update();
 
-	/*武器のソケットを一回更新するためのコード*/
-	if (!mPlayer.IsAttaking()) {
-		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-			mRighitHandBoneIndex, playerIdol,
-			mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
-			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
-		);
-	}
-	else {
-		mPlayerSocketMatrix = mEngine->GetSocketMatrix(
-			mRighitHandBoneIndex, playerIdol,
-			mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
-			mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
-		);
-	}
-	/*ソケットのマトリックスを入れる*/
-	mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
-	/*ポーズモードに入る*/
-	if (mEngine->GetInput().GetKeyDown(VK_ESCAPE) ||
-		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_START)
-		) {
-		isPoseMode = !isPoseMode;
-	}
+	UpdateBossIntro();
 
-	switch (mPhese)
-	{
-	case Phese::kFadeIn:
+	if (isIntorEnd) {
 
-		if (mFade->IsFinished()) {
-			mPhese = Phese::kMain;
+
+		/*武器のソケットを一回更新するためのコード*/
+		if (!mPlayer.IsAttaking()) {
+			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+				mRighitHandBoneIndex, playerIdol,
+				mIdolHoldPos, mIdolHoldRot, mIdolHoldScale,
+				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+			);
+		}
+		else {
+			mPlayerSocketMatrix = mEngine->GetSocketMatrix(
+				mRighitHandBoneIndex, playerIdol,
+				mAttackHoldPos, mAttackHoldRot, mIdolHoldScale,
+				mPlayer.GetPosition(), { 0,mPlayer.GetRotationY(),0 }, mPlayer.GetScale()
+			);
+		}
+		/*ソケットのマトリックスを入れる*/
+		mPlayer.SetWeaponMatrix(mPlayerSocketMatrix);
+		/*ポーズモードに入る*/
+		if (mEngine->GetInput().GetKeyDown(VK_ESCAPE) ||
+			mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_START)
+			) {
+			isPoseMode = !isPoseMode;
 		}
 
-		break;
-	case Phese::kMain:
+		switch (mPhese)
+		{
+		case Phese::kFadeIn:
 
-		Run(dt);
+			if (mFade->IsFinished()) {
+				mPhese = Phese::kMain;
+			}
 
-		// プレイヤーのHPが0になったら終了
-		if (mPlayer.IsDead()) {
-			isClear = false;
-			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			mPhese = Phese::kFadeOut;
-		}
+			break;
+		case Phese::kMain:
 
-		if (mBoss.IsDead()) {
-			isClear = true;
-			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			mPhese = Phese::kFadeOut;
-		}
+			Run(dt);
+
+			// プレイヤーのHPが0になったら終了
+			if (mPlayer.IsDead()) {
+				isClear = false;
+				mFade->Start(Fade::Status::FadeOut, 1.0f);
+				mPhese = Phese::kFadeOut;
+			}
+
+			if (mBoss.IsDead()) {
+				isClear = true;
+				mFade->Start(Fade::Status::FadeOut, 1.0f);
+				mPhese = Phese::kFadeOut;
+			}
 
 #ifdef DEBUG
-		if (mEngine->GetInput().GetKeyDown(VK_CONTROL)) {
-			mFade->Start(Fade::Status::FadeOut, 1.0f);
-			isClear = true;
-			mPhese = Phese::kFadeOut;
-		}
+			if (mEngine->GetInput().GetKeyDown(VK_CONTROL)) {
+				mFade->Start(Fade::Status::FadeOut, 1.0f);
+				isClear = true;
+				mPhese = Phese::kFadeOut;
+			}
 #endif // DEBUG
 
-		break;
-	case Phese::kFadeOut:
+			break;
+		case Phese::kFadeOut:
 
-		if (mFade->IsFinished()) {
-			isFinished = true;
+			if (mFade->IsFinished()) {
+				isFinished = true;
+			}
+
+			break;
+		default:
+			break;
 		}
-
-		break;
-	default:
-		break;
 	}
-
 }
 
 void GameScene::Draw() {
@@ -471,6 +476,8 @@ void GameScene::Draw() {
 			poseUI
 		);
 	}
+
+	DrawEffect();
 
 }
 
@@ -1798,3 +1805,94 @@ void GameScene::DrawAnimationLog() {
 	ImGui::End();
 #endif
 }
+
+
+
+
+void GameScene::StartBossIntro() {
+
+	/*ボスのスタート地点*/
+
+	mCinemaBarHeight = 0;
+
+
+
+}
+
+void GameScene::UpdateBossIntro() {
+
+	/*ボスの演出更新*/
+
+	switch (mBossIntor)
+	{
+	case GameScene::kStart:
+		mCinemaBarHeight++;
+		if (mCinemaBarHeight >= mMaxCinemaBarHeight) {
+			mCinemaBarHeight = mMaxCinemaBarHeight;
+			mBossIntor = BossIntoro::kUpdate;
+		}
+		break;
+	case GameScene::kUpdate:
+	{
+		Vector3 IntorPos = mBoss.GetPosition();
+		IntorPos.y +=0.3f;
+		mBoss.SetPosition(IntorPos);
+
+		if (mBoss.GetPosition().y >= 0) {
+
+			mBoss.SetPosition({ 0,0,5 });
+
+			if (!isRiseStarted) {
+				mEngine->ChangeAnimation(bossAnimation, bossShockWaveAttack, false);
+				isRiseStarted = true;
+			}
+
+			if (mEngine->IsAnimationFinished(bossAnimation)) {
+				mEngine->ChangeAnimation(bossAnimation, bossIdleAnimation, true);
+
+
+				mBossIntor = BossIntoro::kEnd;
+				isIntorEnd = true;
+				isRiseStarted = false;
+			}
+		}
+	}
+		break;
+	case GameScene::kEnd:
+		mCinemaBarHeight--;
+		if (mCinemaBarHeight <= 0) {
+			mCinemaBarHeight = 0;
+		}
+		break;
+
+	default:
+		break;
+	}
+
+
+
+
+}
+void GameScene::EndBossIntro() {
+
+	/*演出の描画*/
+
+
+
+}
+
+void GameScene::DrawEffect() {
+
+	mEngine->DrawSprite(
+		{ 0,0 }, 0, 1280, mCinemaBarHeight,
+		{ 0.0f, 0.0f, 0.0f, 1.0f },
+		poseBackground
+	);
+	mEngine->DrawSprite(
+		{ 0,720 }, 0, 1280, (mCinemaBarHeight * -1.0f),
+		{ 0.0f, 0.0f, 0.0f, 1.0f },
+		poseBackground
+	);
+
+}
+

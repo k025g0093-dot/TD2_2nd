@@ -22,6 +22,12 @@ public:
 		kTitle,
 	};
 
+	enum BossIntoro {
+		kStart,
+		kUpdate,
+		kEnd,
+	};
+
 	void Initialize(ShizukuEngine* engine)override;
 	void Update(float dt)override;
 	void Draw()override;
@@ -70,6 +76,13 @@ private:
 	void DrawHoldGUI();
 
 	void DrawAnimationLog();
+
+	void IntorEvrent();
+
+	void StartBossIntro();
+	void UpdateBossIntro();
+	void EndBossIntro();
+	void DrawEffect();
 
 private:
 
@@ -182,8 +195,8 @@ private:
 
 	/*ソケット式ワールドマトリックス*/
 	
-	Vector3 mIdolHoldPos = { -0.110, 0.10f, 0.03f };
-	Vector3 mIdolHoldRot = { -0.120f, -1.570f, -1.540 };
+	Vector3 mIdolHoldPos = { -0.03f, -0.020f, 0.03f };
+	Vector3 mIdolHoldRot = { -0.120f, -1.8f,  0.27f };
 	Vector3 mIdolHoldScale = { 1.0f, 1.0f, 1.0f };
 
 	Vector3 mAttackHoldPos = { 0, 0, 0 };
@@ -194,10 +207,18 @@ private:
 
 	Vector2 mPauseCursorPos = { 150,215 };
 	Vector2 mPauseCursorScale = { 300,100 };
+	
 	PouseMode pouseMode = PouseMode::kPlay;
+	BossIntoro mBossIntor = BossIntoro::kStart;
+
 	int mSelectIndex = 0;
 	int mMaxSelectIndex = 3;
 	float mSelectAlpha = 0.7f;
 	float mAlphaSpeed = 0.012f;
+
+	float mCinemaBarHeight = 0.0f;
+	float mMaxCinemaBarHeight = 100.0f;
+	bool isIntorEnd = false;
+	bool isRiseStarted = false;
 };
 
