@@ -6,6 +6,7 @@
 #include <wrl.h>
 #include <cassert>
 #include <vector>
+#include <cstdint>
 
 #include <mfapi.h>          // MFの基本機能
 #include <mfidl.h>          // MFのインターフェース定義
@@ -42,35 +43,75 @@ struct FormatChunk
 
 struct SoundData
 {
-	WAVEFORMATEX wfex;
-	BYTE* pBuffer;
-	unsigned int bufferSize;
+    WAVEFORMATEX wfex{};
+    BYTE* pBuffer = nullptr;
+    unsigned int bufferSize = 0;
 };
 
 class Sound
 {
 public:
 
-	Sound();
-	~Sound();
+    Sound();
+    ~Sound();
 
-	SoundData SoundLoad(const char* filename);
+    // コピー禁止
+    Sound(const Sound&) = delete;
+    Sound& operator=(const Sound&) = delete;
 
-	void SoundUnLoad(SoundData* soundData);
-	/**/
-	void SoundPlayer(
-		const SoundData& soundData, bool loop = false);
-	ComPtr<IXAudio2>xAudio2;
+    // 音の読み込み
+    SoundData SoundLoad(const char* filename);
+
+    // 音データの解放
+    void SoundUnLoad(SoundData* soundData);
+
+    // 既存の再生関数
+    void SoundPlayer(
+        const SoundData& soundData,
+        bool loop = false
+    );
+
+    // BGM再生
+    void PlayBGM(const SoundData& soundData);
+
+    // BGM停止
+    void StopBGM();
+
+    // SE再生
+    void PlaySE(const SoundData& soundData);
+
+    // BGM音量
+    void SetBGMVolume(float volume);
+
+    // SE音量
+    void SetSEVolume(float volume);
+
+    // SEの再生終了を確認して解放
+    void Update();
+
+    // 全ての音を停止
+    void StopAll();
+
+    // XAudio2
+    ComPtr<IXAudio2> xAudio2;
 
 private:
 
-	SoundData SoundLoadWave(const char* filename);
-	SoundData SoundLoadMP3(const char* filename);
+    SoundData SoundLoadWave(const char* filename);
+    SoundData SoundLoadMP3(const char* filename);
 
-	IXAudio2MasteringVoice* masterVoice = nullptr;;
+    IXAudio2MasteringVoice* masterVoice = nullptr;
 
-	bool isInitialized = false;  // 初期化完了フラグ
-	float masterVolume = 1.0f;
+    // 再生中のBGM
+    IXAudio2SourceVoice* mBGMVoice = nullptr;
 
+    // 再生中のSE
+    std::vector<IXAudio2SourceVoice*> mSEVoices;
+
+    float mBGMVolume = 1.0f;
+    float mSEVolume = 1.0f;
+
+    bool isInitialized = false;
+    bool mComInitialized = false;
+    bool mMFInitialized = false;
 };
-
