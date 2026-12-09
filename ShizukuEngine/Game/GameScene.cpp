@@ -1,4 +1,5 @@
 #include "GameScene.h"
+#include "../ShizukuEngine/Engine/Sound/AudioManager.h"
 
 #include <cmath>
 #include <cstdio>
@@ -11,6 +12,12 @@
 
 void GameScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
+
+	AudioManager::GetInstance().Initialize();
+
+	AudioManager::GetInstance().PlayBGM(
+		AudioManager::BGM::kGame
+	);
 
 	//モデル読み込み
 	field = mEngine->LoadModel("resources/Jimen/Jimen.fbx");
@@ -119,6 +126,8 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 }
 
 void GameScene::Update(float dt) {
+
+	AudioManager::GetInstance().Update();
 
 	mFade->Update();
 	UpdateBossIntro();
@@ -484,6 +493,10 @@ void GameScene::Draw() {
 }
 
 GameScene::~GameScene() {
+
+	// シーン終了時に移動音を停止
+	AudioManager::GetInstance().StopMoveSE();
+
 	delete mFade;
 	mFade = nullptr;
 
@@ -517,7 +530,60 @@ void GameScene::Run(float dt) {
 			mFollowCamera.UpdateRotate(cmd.aim)
 		);
 
+		// 更新前の回避状態を保存
+		bool wasDodging = mPlayer.IsDodging();
+
+		// 更新前のプレイヤー位置を保存
+		Vector3 oldPlayerPosition = mPlayer.GetPosition();
+
+		// プレイヤー更新
 		mPlayer.Update(cmd, mFollowCamera.GetYaw(), dt);
+
+		// 更新後の位置
+		Vector3 newPlayerPosition = mPlayer.GetPosition();
+
+		// 移動した距離を計算
+		float moveX =
+			newPlayerPosition.x - oldPlayerPosition.x;
+
+		float moveZ =
+			newPlayerPosition.z - oldPlayerPosition.z;
+
+		float moveDistanceSq =
+			moveX * moveX + moveZ * moveZ;
+
+		// 通常移動しているか
+		bool isMoving =
+			moveDistanceSq > 0.000001f &&
+			!mPlayer.IsDodging() &&
+			!mPlayer.IsDead();
+
+		// 移動中ならループ開始
+		if (isMoving) {
+
+			AudioManager::GetInstance().StartMoveSE();
+		}
+		else {
+
+			// 停止・回避中なら移動音を止める
+			AudioManager::GetInstance().StopMoveSE();
+		}
+
+		// 攻撃した瞬間
+		if (mPlayer.IsAttackThisFrame()) {
+
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kAttack
+			);
+		}
+
+		// 回避を開始した瞬間
+		if (!wasDodging && mPlayer.IsDodging()) {
+
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kDodge
+			);
+		}
 
 		/*ソケットの更新処理*/
 		if (!mPlayer.IsAttaking()) {
@@ -602,6 +668,9 @@ void GameScene::Run(float dt) {
 		}
 	}
 	else {
+		// ポーズ中は移動音を停止
+		AudioManager::GetInstance().StopMoveSE();
+
 		UpdatePoseMode();
 	}
 
@@ -1198,7 +1267,30 @@ void GameScene::PlayerAttackCollision() {
 		enemyObb.size = { 2.0f,2.0f,2.0f };
 
 		if (mEngine->IsOBBToOBB(weaponObb, enemyObb)) {
+			// ダメージを与える前のHP
+			int oldHP = enemy.GetHP();
+
+			// ダメージ処理
 			enemy.TakeDamage(attackDamage);
+
+			// HPが実際に減った場合だけ音を鳴らす
+			if (enemy.GetHP() < oldHP) {
+
+				if (enemy.IsDead()) {
+
+					// 敵を倒した音
+					AudioManager::GetInstance().PlaySE(
+						AudioManager::SE::kEnemyDead
+					);
+				}
+				else {
+
+					// 敵の被ダメ音
+					AudioManager::GetInstance().PlaySE(
+						AudioManager::SE::kEnemyDamage
+					);
+				}
+			}
 
 			break;
 		}
@@ -1226,8 +1318,37 @@ void GameScene::PlayerAttackCollision() {
 			bossDamage = 2;
 		}
 
+		// 攻撃前のボスHP
+		int oldHP = mBoss.GetHP();
+
+		// 攻撃前のシールドHP
+		int oldShieldHP = mBoss.GetShieldHP();
+
 		// ボスへダメージを与える
 		mBoss.TakeDamage(bossDamage);
+
+		// シールドが破壊された場合
+		if (oldShieldHP > 0 &&
+			mBoss.GetShieldHP() == 0) {
+
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kBarrierBreak
+			);
+		}
+		// ボス本体がダメージを受けた場合
+		else if (mBoss.GetHP() < oldHP) {
+
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kEnemyDamage
+			);
+		}
+		// シールドがダメージを受けた場合
+		else if (mBoss.GetShieldHP() < oldShieldHP) {
+
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kEnemyDamage
+			);
+		}
 	}
 }
 
@@ -1317,6 +1438,11 @@ void GameScene::CollectCorpses() {
 	if (corpseCount == 0) {
 		return;
 	}
+
+	// 埋める音
+	AudioManager::GetInstance().PlaySE(
+		AudioManager::SE::kBury
+	);
 
 	// 玉の出現位置
 	center.x /= static_cast<float>(corpseCount);
@@ -1564,10 +1690,20 @@ void GameScene::UpdateOrbs(float dt) {
 		// ----------------------------------------
 		if (distance <= hitRange) {
 
-			// 玉はボスの無敵時間を無視する
-			// 玉が当たっても無敵時間は発生しない
+			// 玉が当たる前のシールドHP
+			int oldShieldHP = mBoss.GetShieldHP();
+
+			// 玉によるダメージ
 			mBoss.TakeDamage(orb.power, true);
 
+			// バリアが割れた場合
+			if (oldShieldHP > 0 &&
+				mBoss.GetShieldHP() == 0) {
+
+				AudioManager::GetInstance().PlaySE(
+					AudioManager::SE::kBarrierBreak
+				);
+			}
 			// 命中した玉を削除
 			it = mOrbs.erase(it);
 		}
@@ -1708,7 +1844,10 @@ void GameScene::UpdatePoseMode() {
 			nextIndex = mMaxSelectIndex;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 	if (mEngine->GetInput().GetKeyDown('S')
@@ -1719,7 +1858,10 @@ void GameScene::UpdatePoseMode() {
 			nextIndex = 0;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 
@@ -1745,6 +1887,12 @@ void GameScene::UpdatePoseMode() {
 	/*ポーズ中に選択したものでどのシーンにとぶか*/
 	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
 		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+
+		// 決定音
+		AudioManager::GetInstance().PlaySE(
+			AudioManager::SE::kDecide
+		);
+
 		switch (mSelectIndex)
 		{
 		case 0:

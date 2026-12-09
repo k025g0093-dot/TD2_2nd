@@ -1,7 +1,16 @@
 #include "TitleScene.h"
+#include "../ShizukuEngine/Engine/Sound/AudioManager.h"
 
 void TitleScene::Initialize(ShizukuEngine* engine) {
 	mEngine = engine;
+
+	// AudioManager初期化
+	AudioManager::GetInstance().Initialize();
+
+	// タイトルBGM
+	AudioManager::GetInstance().PlayBGM(
+		AudioManager::BGM::kTitle
+	);
 
 	mFade = new Fade();
 	mFade->Initialize(mEngine);
@@ -36,6 +45,7 @@ void TitleScene::Initialize(ShizukuEngine* engine) {
 
 void TitleScene::Update(float dt) {
 
+	AudioManager::GetInstance().Update();
 
 	mFade->Update();
 
@@ -100,7 +110,10 @@ void TitleScene::UpdateTitleUI() {
 			nextIndex = mMaxSelectIndex;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 	if (mEngine->GetInput().GetKeyDown('S')
@@ -116,7 +129,10 @@ void TitleScene::UpdateTitleUI() {
 			nextIndex = 0;
 		}
 		if (nextIndex != mSelectIndex) {
-			/*音楽再生用*/
+			// 選択音
+			AudioManager::GetInstance().PlaySE(
+				AudioManager::SE::kSelect
+			);
 		}
 	}
 	if (nextIndex != mSelectIndex) {
@@ -139,6 +155,12 @@ void TitleScene::UpdateTitleUI() {
 	/*ポーズ中に選択したものでどのシーンにとぶか*/
 	if (mEngine->GetInput().GetKeyDown(VK_SPACE) ||
 		mEngine->GetInput().GetPadButtonDown(XINPUT_GAMEPAD_A)) {
+
+		// 決定音
+		AudioManager::GetInstance().PlaySE(
+			AudioManager::SE::kDecide
+		);
+
 		switch (mSelectIndex)
 		{
 		case 0:

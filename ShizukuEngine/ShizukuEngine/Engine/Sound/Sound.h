@@ -78,7 +78,7 @@ public:
     void StopBGM();
 
     // SE再生
-    void PlaySE(const SoundData& soundData);
+    void PlaySE(const SoundData& soundData, float volume = 1.0f);
 
     // BGM音量
     void SetBGMVolume(float volume);
@@ -94,6 +94,12 @@ public:
 
     // XAudio2
     ComPtr<IXAudio2> xAudio2;
+
+    // 移動音をループ再生
+    void PlayMoveLoop(const SoundData& soundData, float volume);
+
+    // 移動音を停止
+    void StopMoveLoop();
 
 private:
 
@@ -114,4 +120,7 @@ private:
     bool isInitialized = false;
     bool mComInitialized = false;
     bool mMFInitialized = false;
+
+    // 移動音専用の再生ボイス
+    IXAudio2SourceVoice* mMoveVoice = nullptr;
 };

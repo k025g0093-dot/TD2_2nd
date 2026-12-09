@@ -1,5 +1,5 @@
 #include "Sound.h"
-
+#include <algorithm>
 
 Sound::Sound() {
 
@@ -285,7 +285,8 @@ void Sound::StopBGM() {
 }
 
 void Sound::PlaySE(
-    const SoundData& soundData) {
+    const SoundData& soundData,
+    float volume) {
 
     if (!isInitialized ||
         soundData.pBuffer == nullptr ||
@@ -307,7 +308,14 @@ void Sound::PlaySE(
         return;
     }
 
-    voice->SetVolume(mSEVolume);
+    // SE全体の音量 × このSE個別の音量
+    float finalVolume = std::clamp(
+        mSEVolume * volume,
+        0.0f,
+        1.0f
+    );
+
+    voice->SetVolume(finalVolume);
 
     XAUDIO2_BUFFER buffer{};
     buffer.pAudioData = soundData.pBuffer;
@@ -393,6 +401,9 @@ void Sound::Update() {
 
 void Sound::StopAll() {
 
+    // 移動音を停止
+    StopMoveLoop();
+
     // BGM停止
     StopBGM();
 
@@ -408,4 +419,68 @@ void Sound::StopAll() {
     }
 
     mSEVoices.clear();
+}
+
+void Sound::PlayMoveLoop(
+    const SoundData& soundData,
+    float volume) {
+
+    // すでに移動音が鳴っているなら再生し直さない
+    if (mMoveVoice != nullptr) {
+        return;
+    }
+
+    if (!isInitialized ||
+        soundData.pBuffer == nullptr ||
+        soundData.bufferSize == 0) {
+        return;
+    }
+
+    HRESULT hr = xAudio2->CreateSourceVoice(
+        &mMoveVoice,
+        &soundData.wfex
+    );
+
+    if (FAILED(hr) || mMoveVoice == nullptr) {
+        mMoveVoice = nullptr;
+        return;
+    }
+
+    // 移動音の音量
+    float finalVolume = std::clamp(
+        volume, 0.0f, 1.0f
+    );
+
+    mMoveVoice->SetVolume(finalVolume);
+
+    XAUDIO2_BUFFER buffer{};
+    buffer.pAudioData = soundData.pBuffer;
+    buffer.AudioBytes = soundData.bufferSize;
+    buffer.Flags = XAUDIO2_END_OF_STREAM;
+
+    // 無限ループ
+    buffer.LoopCount = XAUDIO2_LOOP_INFINITE;
+
+    hr = mMoveVoice->SubmitSourceBuffer(&buffer);
+
+    if (SUCCEEDED(hr)) {
+        hr = mMoveVoice->Start();
+    }
+
+    if (FAILED(hr)) {
+        StopMoveLoop();
+    }
+}
+
+void Sound::StopMoveLoop() {
+
+    if (mMoveVoice == nullptr) {
+        return;
+    }
+
+    mMoveVoice->Stop();
+    mMoveVoice->FlushSourceBuffers();
+    mMoveVoice->DestroyVoice();
+
+    mMoveVoice = nullptr;
 }
