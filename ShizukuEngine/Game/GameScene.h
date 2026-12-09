@@ -76,12 +76,11 @@ private:
 	void DrawHoldGUI();
 
 	void DrawAnimationLog();
-
+	
 	void IntorEvrent();
 
-	void StartBossIntro();
+	void UpdateCamera();
 	void UpdateBossIntro();
-	void EndBossIntro();
 	void DrawEffect();
 
 private:
@@ -220,5 +219,12 @@ private:
 	float mMaxCinemaBarHeight = 100.0f;
 	bool isIntorEnd = false;
 	bool isRiseStarted = false;
+
+	float horizontalDistance = 3;
+	float cutInDistance = 10;
+
+	float cutinTimer = 0;
+	float returnTimer = 1;
+
 };
 

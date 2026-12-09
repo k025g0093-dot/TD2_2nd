@@ -121,10 +121,12 @@ void GameScene::Initialize(ShizukuEngine* engine) {
 void GameScene::Update(float dt) {
 
 	mFade->Update();
-
 	UpdateBossIntro();
 
-	if (isIntorEnd) {
+	if (!isIntorEnd) {
+		mBoss.CutinRot(mPlayer.GetPosition());
+	}
+	else {
 
 
 		/*武器のソケットを一回更新するためのコード*/
@@ -1809,15 +1811,7 @@ void GameScene::DrawAnimationLog() {
 
 
 
-void GameScene::StartBossIntro() {
 
-	/*ボスのスタート地点*/
-
-	mCinemaBarHeight = 0;
-
-
-
-}
 
 void GameScene::UpdateBossIntro() {
 
@@ -1835,9 +1829,9 @@ void GameScene::UpdateBossIntro() {
 	case GameScene::kUpdate:
 	{
 		Vector3 IntorPos = mBoss.GetPosition();
-		IntorPos.y +=0.3f;
+		IntorPos.y += 0.3f;
 		mBoss.SetPosition(IntorPos);
-
+		UpdateCamera();
 		if (mBoss.GetPosition().y >= 0) {
 
 			mBoss.SetPosition({ 0,0,5 });
@@ -1857,7 +1851,7 @@ void GameScene::UpdateBossIntro() {
 			}
 		}
 	}
-		break;
+	break;
 	case GameScene::kEnd:
 		mCinemaBarHeight--;
 		if (mCinemaBarHeight <= 0) {
@@ -1869,17 +1863,8 @@ void GameScene::UpdateBossIntro() {
 		break;
 	}
 
-
-
-
 }
-void GameScene::EndBossIntro() {
 
-	/*演出の描画*/
-
-
-
-}
 
 void GameScene::DrawEffect() {
 
@@ -1896,3 +1881,22 @@ void GameScene::DrawEffect() {
 
 }
 
+
+void GameScene::UpdateCamera() {
+
+	Vector3 playerPos = mPlayer.GetPosition();
+	Vector3 bossPos = mBoss.GetPosition();
+
+	float dx = bossPos.x - mEngine->GetCamera().GetPosition().x;
+	float dy = horizontalDistance - mEngine->GetCamera().GetPosition().y;
+	float dz = bossPos.z - mEngine->GetCamera().GetPosition().z;
+
+	float lenght = std::sqrt(dx * dx + dz * dz);
+	if (lenght <= 0.001f) {
+		lenght = 1;
+	}
+
+	mEngine->GetCamera().SetCameraRot({ atan2(-dy,lenght),atan2(dx,dz),0 });
+	mEngine->GetCamera().SetCameraPos({ bossPos.x,horizontalDistance + lenght * 0.02f,bossPos.z - lenght });
+
+}

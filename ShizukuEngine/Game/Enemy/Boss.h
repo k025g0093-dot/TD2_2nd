@@ -133,6 +133,8 @@ public:
 
     void SetPosition(Vector3 pos) { mPosition = pos; }
 
+    void CutinRot(const Vector3& playerPosition);
+
     /*各アニメーションのセッター*/
 
     void SetFlagIsTutorial(bool flag) {

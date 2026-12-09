@@ -1142,3 +1142,18 @@ void Boss::Heal(int amount) {
 		mMaxHP
 	);
 }
+
+void Boss::CutinRot(const Vector3& playerPosition) {
+	float dx = playerPosition.x - mPosition.x;
+	float dz = playerPosition.z - mPosition.z;
+
+	float distance = GetDistance(playerPosition);
+
+	if (distance > 0.001f) {
+
+		float dirX = dx / distance;
+		float dirZ = dz / distance;
+
+		mRotationY = std::atan2(dirX, dirZ);
+	}
+}
